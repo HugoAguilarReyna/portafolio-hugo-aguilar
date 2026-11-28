@@ -113,16 +113,6 @@
       "demo_sha256": "cdc6d7c930ecea96f9a61ccfbcdc18fa3bc96b9968e084d5b24a4dbe01d00ab5"
     },
     {
-      "project_id": "modernizacion-sas-python",
-      "area": "Ingeniería de datos",
-      "estado": "previsto",
-      "codigo_url": "",
-      "demo_url": "",
-      "resultados_declarados": "No hay resultados: el caso está definido y pendiente de desarrollo. No se ejecutó ninguna migración ni se declaran tiempos ni ahorros.",
-      "limites_declarados": "Caso previsto: no existe un proceso migrado ni una conciliación ejecutada, de modo que no hay nada que reproducir todavía. La licencia de SAS impide redistribuir el código original; el arnés solo puede publicarse con datos sintéticos y una muestra autorizada, nunca con código SAS propietario ni datos confidenciales.",
-      "demo_sha256": ""
-    },
-    {
       "project_id": "asistente-investigacion",
       "area": "IA generativa y LLMs",
       "estado": "desarrollo",
@@ -150,7 +140,7 @@
       "demo_url": "dashboards/data-incident-commander/index.html",
       "resultados_declarados": "El demo permite inspeccionar tres escenarios, el radio de impacto, cuatro remediaciones, la matriz de validaciones y la traza del flujo. También permite solicitar una recomendación consultiva de OpenAI si la API está configurada. La persona puede aprobar o rechazar; la reparación aprobada se simula en una copia temporal y el recibo queda visible durante la sesión. Las métricas del agente de backend corresponden a la corrida simulada con «mock-agente-v1», no a un modelo real: de 12 incidentes cierra 10 (83.3 %) y los dos adversariales (i09 e i10) quedan bloqueados por política antes de cerrar plan, con cero escrituras externas. El baseline determinista de referencia, que solo propone «quarantine», acierta 7 de los 10 casos no adversariales.",
       "limites_declarados": "La interfaz publicada conserva una consulta consultiva de una sola llamada; la aprobación y reparación simulada pertenecen al flujo determinista. El agente del backend sí selecciona herramientas de solo lectura dentro de un bucle acotado, pero no aprueba, cambia estados ni repara. Su evaluación utiliza un proveedor simulado; no se verificó en un VPS ni con un modelo real. Las puntuaciones comparan opciones hipotéticas del demo, no métricas operativas. Los recibos viven en memoria y desaparecen al reiniciar. No se escriben archivos, bases de datos, Atlas ni sistemas externos.",
-      "demo_sha256": "a2206be471ceff54fa4cda5e6f373e5e062c15af2d9772ea4337b570433414a8"
+      "demo_sha256": "b9200d1aa754f94fa8f22b8f9831f650458c7b42fdd1f39746fc57f7f80f9efd"
     },
     {
       "project_id": "the-ripple-room",
