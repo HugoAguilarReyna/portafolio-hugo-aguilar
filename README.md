@@ -320,7 +320,7 @@ afirmación en [`docs/MATRIZ_EVIDENCIA_PROYECTOS.csv`](docs/MATRIZ_EVIDENCIA_PRO
 npm ci
 npx playwright install chromium
 npm run verificar                 # 96 casos con la API simulada
-npm run verificar:agente-flujo    # 27 comprobaciones del flujo del agente
+npm run verificar:agente-flujo    # 31 comprobaciones del flujo del agente
 npm run verificar:config          # build de producción: URL /api y Gaza
 npm run verificar:produccion      # comportamiento: ninguna petición a una API local
 npm run verificar:real            # + fase real aislada (requiere API y datos)
@@ -331,7 +331,7 @@ para cambiarlo) y verifica las 18 fichas en escritorio y móvil, la navegación
 SPA y los estados de error, vacío y reintento de los cuatro tableros. La batería
 predeterminada usa respuestas interceptadas con contratos explícitos y se
 informa como **simulada**; no certifica la API real. La última ejecución local:
-**96/96** casos, más **27/27** del flujo del agente, **8/8** de configuración de
+**96/96** casos, más **31/31** del flujo del agente, **8/8** de configuración de
 producción y **5/5** de comportamiento de producción.
 
 `npm run verificar:real` añade 8 casos contra una API con datos reales, en un
@@ -350,11 +350,12 @@ La pestaña **«Flujo del agente»** de Incident Commander usa el endpoint
 `POST /api/v1/incident-commander/runs/{id}/agent` y muestra la entrada, el LLM, la
 herramienta elegida, el resultado, la validación y la recomendación pendiente de
 revisión humana. Como la API entrega la traza al finalizar, la interfaz la rotula
-como **reproducción de la corrida**; también distingue la **simulación
-determinista local** y el **flujo determinista de la API**. No muestra prompts,
+como **reproducción de la corrida**. El modo del resultado se distingue de forma
+explícita: **modelo real**, **simulación**, **respaldo determinista** o **error**;
+la simulación local también se marca como simulación. No muestra prompts,
 razonamiento interno, secretos ni filas crudas. La verificación intercepta la API
-y comprueba que no hay llamada automática al cargar, que el baseline no usa LLM y
-que a 390 px no hay desbordes.
+y comprueba que no hay llamada automática al cargar, que el baseline no usa LLM,
+que se distinguen los cuatro modos y que a 390 px no hay desbordes.
 
 
 

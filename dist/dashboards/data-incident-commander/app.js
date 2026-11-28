@@ -257,6 +257,18 @@ el('run-button').addEventListener('click',runInvestigation);el('approve-button')
     else delete nodo.dataset.kind;
   }
 
+  function esSimulado(datos) {
+    return /mock|simulad/i.test(String(datos.modelo || '')) || datos.modo === 'simulado';
+  }
+
+  function etiquetaResultado(datos) {
+    if (datos.modo === 'determinista' || datos.flujo === 'determinista') {
+      return ['RESULTADO · RESPALDO DETERMINISTA', 'determinista'];
+    }
+    if (esSimulado(datos)) return ['RESULTADO · SIMULACIÓN', 'sim'];
+    return ['RESULTADO · MODELO REAL', 'real'];
+  }
+
   function estado(id, value, texto) {
     const nodo = el(id);
     if (!nodo) return;
@@ -480,18 +492,23 @@ el('run-button').addEventListener('click',runInvestigation);el('approve-button')
           const ev = datos.detail && Array.isArray(datos.detail.eventos) ? datos.detail.eventos : [];
           if (ev.length) await animar(ev, { estado: 'detenido', eventos: ev, traza: [] });
         }
-        modo('SIN RECOMENDACIÓN', 'sim');
+        modo('RESULTADO · ERROR', 'error');
         return;
       }
-      const simulado = /mock|simulad/i.test(String(datos.modelo || '')) || datos.modo === 'simulado';
-      modo(simulado ? 'REPRODUCCIÓN · SIMULACIÓN' : 'REPRODUCCIÓN · MODELO CONFIGURADO', 'replay');
+      const simulado = esSimulado(datos);
+      const [etiqueta, kind] = etiquetaResultado(datos);
+      modo(etiqueta, kind);
       el('flow-note').textContent = 'La API devolvió la traza al finalizar; se reproduce paso a paso. ' +
-        (simulado ? 'Corrida simulada: no es un modelo real. ' : 'Corrida con el modelo configurado. ') +
+        (simulado
+          ? 'Resultado de simulación: no es un modelo real. '
+          : datos.modo === 'determinista' || datos.flujo === 'determinista'
+            ? 'Respaldo determinista: sin LLM, con herramientas de solo lectura. '
+            : 'Resultado de un modelo real. ') +
         'La recomendación sigue pendiente de revisión humana.';
       await animar(datos.eventos, datos);
     } catch (error) {
       el('flow-note').textContent = 'La corrida no respondió; no se modificó nada. Puedes reintentar.';
-      modo('ERROR DE EJECUCIÓN', 'sim');
+      modo('RESULTADO · ERROR', 'error');
     } finally {
       el('flow-agent-button').disabled = false;
     }
@@ -509,18 +526,18 @@ el('run-button').addEventListener('click',runInvestigation);el('approve-button')
         });
         if (!res.ok) throw new Error('determinista');
         datos = await leerJson(res);
-        modo('FLUJO DETERMINISTA · API', 'sim');
-        el('flow-note').textContent = 'Flujo determinista de la API: sin LLM, sin cuota de modelo y con las mismas herramientas de lectura.';
+        modo('RESULTADO · RESPALDO DETERMINISTA', 'determinista');
+        el('flow-note').textContent = 'Respaldo determinista de la API: sin LLM, sin cuota de modelo y con las mismas herramientas de lectura.';
       } else {
         datos = eventosLocales();
-        modo('SIMULACIÓN DETERMINISTA · LOCAL', 'sim');
+        modo('RESULTADO · SIMULACIÓN', 'sim');
         el('flow-note').textContent = 'Simulación local determinista: no llama a la API ni consume cuota. La recomendación es de la demo, no una inferencia.';
       }
       await animar(datos.eventos, datos);
     } catch {
       const datos = eventosLocales();
-      modo('SIMULACIÓN DETERMINISTA · LOCAL', 'sim');
-      el('flow-note').textContent = 'La API no estaba disponible; se muestra la simulación local determinista.';
+      modo('RESULTADO · SIMULACIÓN', 'sim');
+      el('flow-note').textContent = 'La API no estaba disponible; se muestra la simulación local determinista. No es un modelo real ni un respaldo ejecutado por la API.';
       await animar(datos.eventos, datos);
     } finally {
       el('flow-baseline-button').disabled = false;

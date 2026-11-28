@@ -222,7 +222,10 @@ body{background:radial-gradient(ellipse at 82% 0%,#e8eafa 0,transparent 40%),var
 .flow-mode{font:7px ui-monospace,Consolas,"Courier New",monospace;letter-spacing:.8px;color:var(--muted);border:1px solid var(--line2);border-radius:5px;padding:6px 8px;white-space:nowrap;background:var(--panel2)}
 .flow-mode[data-kind="replay"]{color:var(--violet);border-color:#9d8ed0}
 .flow-mode[data-kind="live"]{color:var(--teal);border-color:var(--teal)}
+.flow-mode[data-kind="real"]{color:#477d68;border-color:#9dc9b4}
+.flow-mode[data-kind="determinista"]{color:#6276cc;border-color:#b7c2ea}
 .flow-mode[data-kind="sim"]{color:var(--orange);border-color:#d2a276}
+.flow-mode[data-kind="error"]{color:#bb5d68;border-color:#d9aab0}
 .flow-toolbar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:11px 0 13px;padding-bottom:11px;border-bottom:1px solid var(--line)}
 .flow-toolbar .llm-button{margin:0}
 .flow-toolbar .secondary-button{padding:9px 11px;font-size:9px}

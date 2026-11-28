@@ -63,6 +63,8 @@ const EXITO = {
   observabilidad: { langsmith: 'desactivado' },
 };
 
+const REAL = { ...EXITO, modelo: 'gpt-4.1-mini' };
+
 const BASELINE = {
   ...EXITO, modo: 'determinista', flujo: 'determinista', modelo: null,
   recomendacion: { plan: 'quarantine', name: 'Cuarentena + recarga de fuente' },
@@ -77,7 +79,7 @@ const comprobar = (condicion, mensaje) => {
   else fallos.push(mensaje);
 };
 
-async function preparar(navegador, { local = false } = {}) {
+async function preparar(navegador, { local = false, agente = EXITO, errorAgente = null } = {}) {
   const pagina = await navegador.newPage({ viewport: { width: 1440, height: 1100 } });
   const llamadas = { agente: 0, determinista: 0 };
   const errores = [];
@@ -99,7 +101,11 @@ async function preparar(navegador, { local = false } = {}) {
         return;
       }
       llamadas.agente += 1;
-      await ruta.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(EXITO) });
+      await ruta.fulfill({
+        status: errorAgente ? errorAgente.status : 200,
+        contentType: 'application/json',
+        body: JSON.stringify(errorAgente ? errorAgente.body : agente),
+      });
       return;
     }
     await ruta.fulfill({ status: 404, contentType: 'application/json', body: '{}' });
@@ -126,7 +132,7 @@ try {
     comprobar(await pagina.locator('#agent-flow-panel').isVisible(), 'la pestaña muestra el flujo');
     comprobar((await pagina.locator('#view-tab-flujo').getAttribute('aria-selected')) === 'true', 'la pestaña declara aria-selected');
     await pagina.locator('#flow-agent-button').click();
-    await pagina.waitForFunction(() => /REPRODUCCIÓN/.test(document.querySelector('#flow-mode')?.textContent || ''), null, { timeout: 20000 });
+    await pagina.waitForFunction(() => /RESULTADO/.test(document.querySelector('#flow-mode')?.textContent || ''), null, { timeout: 20000 });
     await pagina.waitForFunction(() => /pasos/.test(document.querySelector('#flow-meta')?.textContent || ''), null, { timeout: 20000 });
     comprobar(llamadas.agente === 1, 'una llamada explícita al agente');
     comprobar((await pagina.locator('#flow-mode').innerText()).includes('SIMULACIÓN'), 'distingue una corrida simulada');
@@ -142,9 +148,35 @@ try {
 
     await pagina.waitForFunction(() => /pasos/.test(document.querySelector('#flow-meta')?.textContent || ''), null, { timeout: 20000 });
     await pagina.locator('#flow-baseline-button').click();
-    await pagina.waitForFunction(() => /DETERMINISTA/.test(document.querySelector('#flow-mode')?.textContent || ''));
+    await pagina.waitForFunction(() => /RESULTADO · RESPALDO DETERMINISTA/.test(document.querySelector('#flow-mode')?.textContent || ''));
     comprobar(llamadas.determinista === 1, 'el baseline llama al endpoint determinista');
-    comprobar((await pagina.locator('#flow-note').innerText()).includes('sin LLM'), 'identifica el flujo determinista');
+    comprobar((await pagina.locator('#flow-note').innerText()).includes('sin LLM'), 'identifica el respaldo determinista');
+    await pagina.close();
+  }
+
+  {
+    const { pagina, errores } = await preparar(navegador, { agente: REAL });
+    await pagina.locator('#run-button').click();
+    await pagina.waitForFunction(() => !document.querySelector('#flow-agent-button').disabled);
+    await pagina.locator('#view-tab-flujo').click();
+    await pagina.locator('#flow-agent-button').click();
+    await pagina.waitForFunction(() => /RESULTADO · MODELO REAL/.test(document.querySelector('#flow-mode')?.textContent || ''), null, { timeout: 20000 });
+    comprobar((await pagina.locator('#flow-note').innerText()).includes('modelo real'), 'distingue un resultado de modelo real');
+    comprobar(errores.length === 0, 'sin errores en la corrida real: ' + errores.join(' | '));
+    await pagina.close();
+  }
+
+  {
+    const { pagina, errores } = await preparar(navegador, {
+      errorAgente: { status: 502, body: { detail: 'Fallo simulado del proveedor.' } },
+    });
+    await pagina.locator('#run-button').click();
+    await pagina.waitForFunction(() => !document.querySelector('#flow-agent-button').disabled);
+    await pagina.locator('#view-tab-flujo').click();
+    await pagina.locator('#flow-agent-button').click();
+    await pagina.waitForFunction(() => /RESULTADO · ERROR/.test(document.querySelector('#flow-mode')?.textContent || ''), null, { timeout: 20000 });
+    comprobar((await pagina.locator('#flow-note').innerText()).includes('Fallo simulado'), 'distingue un resultado de error');
+    comprobar(errores.length === 0, 'sin errores de consola al mostrar el error: ' + errores.join(' | '));
     await pagina.close();
   }
 
@@ -153,7 +185,7 @@ try {
     await pagina.locator('#view-tab-flujo').click();
     comprobar(await pagina.locator('#flow-agent-button').isDisabled(), 'sin run el agente está deshabilitado');
     await pagina.locator('#flow-baseline-button').click();
-    await pagina.waitForFunction(() => /SIMULACIÓN DETERMINISTA · LOCAL/.test(document.querySelector('#flow-mode')?.textContent || ''));
+    await pagina.waitForFunction(() => /RESULTADO · SIMULACIÓN/.test(document.querySelector('#flow-mode')?.textContent || ''));
     await pagina.waitForFunction(() => /pasos/.test(document.querySelector('#flow-meta')?.textContent || ''), null, { timeout: 20000 });
     comprobar(llamadas.agente === 0 && llamadas.determinista === 0, 'la simulación local no llama a la API');
     comprobar((await pagina.locator('#flow-events').innerText()).includes('perfil_copia'), 'la simulación local muestra acciones');
