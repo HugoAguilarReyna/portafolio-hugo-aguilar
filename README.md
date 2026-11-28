@@ -56,7 +56,7 @@ su repositorio público.
 
 | # | Proyecto | Estado | Categoría | Repositorio |
 |---|---|---|---|---|
-| 1 | Data Incident Commander | En desarrollo | Data Reliability | [`data-incident-commander`](https://github.com/Dev-HugoAguilar/data-incident-commander) |
+| 1 | Data Incident Commander | En desarrollo | Data Reliability | [`portfolio-api/app/incident_commander`](https://github.com/HugoAguilarReyna/portfolio-api/tree/main/app/incident_commander) |
 | 2 | The Ripple Room — disrupciones de semiconductores | En desarrollo | Simulación / Supply Chain | [`ripple-room-supply-chain`](https://github.com/Dev-HugoAguilar/ripple-room-supply-chain) |
 | 3 | Kilómetro Cero — control de red de envíos | En desarrollo | Logística | [`kilometro-cero-logistics`](https://github.com/Dev-HugoAguilar/kilometro-cero-logistics) |
 | 4 | DockMind — pronóstico y planificación de inventario | En desarrollo | Operaciones | [`dockmind-demand-planning`](https://github.com/Dev-HugoAguilar/dockmind-demand-planning) |
@@ -109,7 +109,10 @@ existe, de modo que una fila nunca apunta a un destino inexistente.
 | Integración de modelos de lenguaje por API | ✅ | [`portfolio-api`](https://github.com/HugoAguilarReyna/portfolio-api) (cliente compartido, configuración solo en servidor), [`portafolio-hugo-aguilar`](https://github.com/HugoAguilarReyna/portafolio-hugo-aguilar/tree/main/dist/dashboards) (seis interfaces que llaman a la API del mismo origen) |
 | Diseño de prompts contextuales | ✅ | Briefing Banxico envía la pregunta y los fragmentos recuperados; NL-to-SQL solicita un plan JSON limitado al catálogo; las consultas consultivas de los otros tableros reciben el escenario activo. Las llamadas son explícitas y opcionales. |
 | Arquitecturas RAG | ✅ | Briefing Banxico: corpus versionado, recuperación léxica, citas verificadas y abstención. **Sin embeddings**: la recuperación no es vectorial. |
-| Sistemas de decisión supervisados | ✅ | Data Incident Commander conserva un flujo determinista y una pausa de aprobación humana; el LLM da una recomendación consultiva de una sola llamada. Kilómetro Cero, The Ripple Room y DockMind también conservan sus motores deterministas. **No son agentes autónomos ni ejecutan acciones con el LLM.** |
+| Sistemas de decisión supervisados | ✅ | Data Incident Commander ejecuta un grafo LangGraph con herramientas de solo lectura, recomendación consultiva y parada antes de cualquier escritura; Kilómetro Cero, The Ripple Room y DockMind conservan sus motores deterministas. **Ninguno aprueba ni ejecuta acciones con el LLM.** |
+| LangGraph / LangChain | ✅ | [`portfolio-api`](https://github.com/HugoAguilarReyna/portfolio-api) `app/incident_commander/grafo.py`: estado de la corrida, nodos de modelo y herramienta, paradas por pasos, tiempo y presupuesto, y validación de evidencia. |
+| LangSmith | ◐ | Integración opcional en el grafo, apagada por omisión. No se ejecutó una traza real contra el servicio porque el entorno no tiene clave; la prueba cubre el apagado y los metadatos sanitizados. |
+| MCP | ◐ | Documentado en [`docs/MCP-ANALISTA.md`](https://github.com/HugoAguilarReyna/portfolio-api/blob/main/docs/MCP-ANALISTA.md) como herramienta futura `banxico_buscar_fragmentos`; no hay consumidor concreto y no se implementó servidor ni cliente. |
 | Validación de entradas y salidas | ✅ | NL-to-SQL valida el plan antes de construir SQL de solo lectura; Banxico valida citas; Incident Commander, Kilómetro Cero, Ripple Room y DockMind limitan las respuestas al catálogo y al contexto permitido. |
 
 ### Ingeniería de datos, bases de datos y cloud
@@ -123,7 +126,7 @@ existe, de modo que una fila nunca apunta a un destino inexistente.
 | Docker | ✅ | [`portfolio-api`](https://github.com/HugoAguilarReyna/portfolio-api) (`Dockerfile`) |
 | Docker Compose | ✅ | [`deploy/docker-compose.yml`](deploy/docker-compose.yml) (sitio + API con un solo origen público) y el `docker-compose.yml` del monorepo de trabajo, que no se publica |
 | FastAPI | ✅ | [`portfolio-api`](https://github.com/HugoAguilarReyna/portfolio-api) y los servicios de dominio de varios repositorios |
-| Pydantic | ✅ | [`portfolio-api`](https://github.com/HugoAguilarReyna/portfolio-api), [`demand-forecasting-m5`](https://github.com/HugoAguilarReyna/demand-forecasting-m5), [`data-incident-commander`](https://github.com/Dev-HugoAguilar/data-incident-commander), [`banxico-evidence-briefing`](https://github.com/HugoAguilarReyna/banxico-evidence-briefing), [`nl2sql-economic-copilot`](https://github.com/Dev-HugoAguilar/nl2sql-economic-copilot) |
+| Pydantic | ✅ | [`portfolio-api`](https://github.com/HugoAguilarReyna/portfolio-api), [`demand-forecasting-m5`](https://github.com/HugoAguilarReyna/demand-forecasting-m5), [`portfolio-api/app/incident_commander`](https://github.com/HugoAguilarReyna/portfolio-api/tree/main/app/incident_commander), [`banxico-evidence-briefing`](https://github.com/HugoAguilarReyna/banxico-evidence-briefing), [`nl2sql-economic-copilot`](https://github.com/Dev-HugoAguilar/nl2sql-economic-copilot) |
 | APIs REST | ✅ | [`portfolio-api`](https://github.com/HugoAguilarReyna/portfolio-api) (`/api/v1/…`) y las aplicaciones que la consumen |
 | Git | ✅ | Los repositorios enlazados, con commits convencionales |
 
@@ -249,7 +252,7 @@ documentan en los repositorios enlazados.
 | APIs y almacenamiento | FastAPI, Pydantic, MongoDB | `portfolio-api` | [`app/main.py`](https://github.com/HugoAguilarReyna/portfolio-api/blob/main/app/main.py) |
 | Dominio instalable | Python, SQLite, pydantic-settings | `nl2sql-economic-copilot` | [`src/app/nl_sql`](https://github.com/Dev-HugoAguilar/nl2sql-economic-copilot/tree/main/src/app/nl_sql) |
 | Visualización e interfaces | React, Vite, TypeScript, D3.js, SVG | `cdmx-traffic-atlas`, `vidas-en-transito` | [`app/src`](https://github.com/Dev-HugoAguilar/cdmx-traffic-atlas/tree/main/app/src) y [`web/hexmap.js`](https://github.com/Dev-HugoAguilar/vidas-en-transito/blob/main/web/hexmap.js) |
-| Simulación y decisiones supervisadas | Python, reglas deterministas, aprobación humana | `data-incident-commander`, `ripple-room-supply-chain` | [`service.py`](https://github.com/Dev-HugoAguilar/data-incident-commander/blob/main/src/app/incident_commander/service.py) y [`simulation.py`](https://github.com/Dev-HugoAguilar/ripple-room-supply-chain/blob/main/source/simulation.py) |
+| Simulación y decisiones supervisadas | Python, LangGraph, reglas deterministas, aprobación humana | `portfolio-api`, `ripple-room-supply-chain` | [`grafo.py`](https://github.com/HugoAguilarReyna/portfolio-api/blob/main/app/incident_commander/grafo.py) y [`simulation.py`](https://github.com/Dev-HugoAguilar/ripple-room-supply-chain/blob/main/source/simulation.py) |
 | Verificación | pytest, jsdom, Playwright | varios | [`qa/`](https://github.com/Dev-HugoAguilar/dockmind-demand-planning/tree/main/qa) y [`tools/verificar-taxonomia.mjs`](tools/verificar-taxonomia.mjs) |
 
 **Nivel de cada tecnología**: *implementada* cuando hay código ejecutable en el
@@ -316,7 +319,8 @@ afirmación en [`docs/MATRIZ_EVIDENCIA_PROYECTOS.csv`](docs/MATRIZ_EVIDENCIA_PRO
 ```bash
 npm ci
 npx playwright install chromium
-npm run verificar                 # 104 casos con la API simulada
+npm run verificar                 # 96 casos con la API simulada
+npm run verificar:agente-flujo    # 24 comprobaciones del flujo del agente
 npm run verificar:config          # build de producción: URL /api y Gaza
 npm run verificar:produccion      # comportamiento: ninguna petición a una API local
 npm run verificar:real            # + fase real aislada (requiere API y datos)
@@ -326,7 +330,9 @@ npm run verificar:real            # + fase real aislada (requiere API y datos)
 para cambiarlo) y verifica las 18 fichas en escritorio y móvil, la navegación
 SPA y los estados de error, vacío y reintento de los cuatro tableros. La batería
 predeterminada usa respuestas interceptadas con contratos explícitos y se
-informa como **simulada**; no certifica la API real.
+informa como **simulada**; no certifica la API real. La última ejecución local:
+**96/96** casos, más **24/24** del flujo del agente, **8/8** de configuración de
+producción y **5/5** de comportamiento de producción.
 
 `npm run verificar:real` añade 8 casos contra una API con datos reales, en un
 navegador aparte. Antes de ejecutarlos se comprueba CORS: si el origen del sitio
@@ -335,10 +341,20 @@ motivo, en lugar de agotar la espera. Cada caso registra URL, estado HTTP y la
 cabecera CORS efectiva de cada petición.
 
 El workflow `Fichas y estados en navegador` ejecuta la batería en cada PR y
-conserva `artifacts/verificacion-fichas.json` y
-`artifacts/verificacion-produccion.json` incluso cuando falla un caso; el
+conserva `artifacts/verificacion-fichas.json`, `artifacts/verificacion-produccion.json`
+y las capturas `artifacts/agent-flow-*.png` incluso cuando falla un caso; el
 workflow `Despliegue integrado` construye las dos imágenes y levanta el stack
 completo. [Alcance y reproducción](docs/CORRECCION_HALLAZGOS_2026-11-19.md).
+
+La pestaña **«Flujo del agente»** de Incident Commander usa el endpoint
+`POST /api/v1/incident-commander/runs/{id}/agent` y muestra la entrada, el LLM, la
+herramienta elegida, el resultado, la validación y la recomendación pendiente de
+revisión humana. Como la API entrega la traza al finalizar, la interfaz la rotula
+como **reproducción de la corrida**; también distingue la **simulación
+determinista local** y el **flujo determinista de la API**. No muestra prompts,
+razonamiento interno, secretos ni filas crudas. La verificación intercepta la API
+y comprueba que no hay llamada automática al cargar, que el baseline no usa LLM y
+que a 390 px no hay desbordes.
 
 
 
@@ -372,13 +388,17 @@ El diagnóstico piloto de recuperación, con sus fallos publicados, vive en
 
 ## Integración de las fases F1, F2 y F3 ya publicadas
 
-Esta corrección parte de `portfolio-api` en `f7b5099` y del sitio en `abdce09`.
+La corrección parte de `portfolio-api` en `f7b5099` y del sitio en `abdce09`.
 Se conservan las cuotas compartidas por IP y globales, los 51 casos de NL-to-SQL,
-los 32 de Banxico y el agente de Incident Commander con herramientas de solo
-lectura, presupuesto y máximo de pasos. El evaluador simulado de citas de F2 se
-adapta al contrato literal de esta corrección. No se ejecutan proveedores reales.
+los 32 de Banxico y el agente de Incident Commander con un grafo LangGraph de
+herramientas de solo lectura, presupuesto, tiempo máximo y validación de evidencia.
+El evaluador simulado de citas de F2 se adapta al contrato literal de esta
+corrección. No se ejecutan proveedores reales.
 
 Las interfaces conservan sus recorridos. El endpoint `/agent` no se presenta como
-una reparación autónoma: la evaluación del backend usa un doble simulado y no
-modifica el flujo de aprobación ni despacha acciones externas. El código de las
-tres capacidades recientes se enlaza a la API canónica desde las fichas.
+una reparación autónoma: el agente elige herramientas y recomienda, pero no
+aprueba, no cambia el estado del run ni despacha acciones externas. La aprobación
+humana y la simulación en memoria siguen en el flujo determinista. La evaluación
+del backend usa un doble simulado y no se presenta como calidad de un modelo real.
+El código de las tres capacidades recientes se enlaza a la API canónica desde las
+fichas.

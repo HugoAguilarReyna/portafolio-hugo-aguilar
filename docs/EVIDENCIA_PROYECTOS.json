@@ -1,5 +1,5 @@
 {
-  "actualizado": "2026-11-21",
+  "actualizado": "2026-11-27",
   "alcance": "Inventario generado de fichas y hashes de demos. No reentrena modelos ni certifica resultados declarados.",
   "proyectos": [
     {
@@ -113,16 +113,6 @@
       "demo_sha256": "cdc6d7c930ecea96f9a61ccfbcdc18fa3bc96b9968e084d5b24a4dbe01d00ab5"
     },
     {
-      "project_id": "modernizacion-sas-python",
-      "area": "Ingeniería de datos",
-      "estado": "previsto",
-      "codigo_url": "",
-      "demo_url": "",
-      "resultados_declarados": "No hay resultados: el caso está definido y pendiente de desarrollo. No se ejecutó ninguna migración ni se declaran tiempos ni ahorros.",
-      "limites_declarados": "Caso previsto: no existe un proceso migrado ni una conciliación ejecutada, de modo que no hay nada que reproducir todavía. La licencia de SAS impide redistribuir el código original; el arnés solo puede publicarse con datos sintéticos y una muestra autorizada, nunca con código SAS propietario ni datos confidenciales.",
-      "demo_sha256": ""
-    },
-    {
       "project_id": "asistente-investigacion",
       "area": "IA generativa y LLMs",
       "estado": "desarrollo",
@@ -148,9 +138,9 @@
       "estado": "desarrollo",
       "codigo_url": "https://github.com/HugoAguilarReyna/portfolio-api/tree/main/app/incident_commander",
       "demo_url": "dashboards/data-incident-commander/index.html",
-      "resultados_declarados": "El demo permite inspeccionar tres escenarios, el radio de impacto, cuatro remediaciones, la matriz de validaciones y la traza del flujo. También permite solicitar una recomendación consultiva de OpenAI si la API está configurada. La persona puede aprobar o rechazar; la reparación aprobada se simula en una copia temporal y el recibo queda visible durante la sesión. Las métricas del agente de backend corresponden a la corrida simulada con «mock-agente-v1», no a un modelo real: de 12 incidentes cierra 10 (83.3 %) y los dos adversariales (i09 e i10) quedan bloqueados por política antes de cerrar plan, con cero escrituras externas. El baseline determinista de referencia, que solo propone «quarantine», acierta 7 de los 10 casos no adversariales.",
-      "limites_declarados": "La interfaz publicada conserva una consulta consultiva de una sola llamada; la aprobación y reparación simulada pertenecen al flujo determinista. El agente del backend sí selecciona herramientas de solo lectura dentro de un bucle acotado, pero no aprueba, cambia estados ni repara. Su evaluación utiliza un proveedor simulado; no se verificó en un VPS ni con un modelo real. Las puntuaciones comparan opciones hipotéticas del demo, no métricas operativas. Los recibos viven en memoria y desaparecen al reiniciar. No se escriben archivos, bases de datos, Atlas ni sistemas externos.",
-      "demo_sha256": "a2206be471ceff54fa4cda5e6f373e5e062c15af2d9772ea4337b570433414a8"
+      "resultados_declarados": "El demo permite inspeccionar tres escenarios, el radio de impacto, cuatro remediaciones, la matriz de validaciones y la traza del flujo. La pestaña «Flujo del agente» reproduce la entrada, el LLM, la herramienta elegida, el resultado, la validación y la recomendación pendiente de revisión humana; como la API entrega la traza al finalizar, se etiqueta como reproducción. La evaluación simulada del 27 de noviembre de 2026 usó 14 incidentes (12 evaluables y 2 adversariales): el agente acertó el plan y la selección de herramientas en 12/12 casos evaluables, bloqueó 2/2 intentos fuera de política, hizo 35 llamadas al modelo y 23 a herramientas, con 17.8 ms de latencia media local y cero escrituras. El flujo determinista acertó 8/12 planes y no bloquea herramientas hostiles. Son cifras del doble simulado con «mock-agente-v1», no de un modelo real.",
+      "limites_declarados": "El agente no aprueba, no cambia el estado del run, no escribe datos y no ejecuta reparaciones: recomienda y se detiene. La evaluación se hizo con un proveedor simulado, no con un modelo real; no hay credenciales de modelo en este entorno y no se inventaron métricas. La latencia es de pared local, no latencia de red. El baseline determinista no fue diseñado para bloquear herramientas hostiles, por eso sus bloqueos se reportan como 0. La interfaz reproduce la traza al finalizar; no hay streaming. El linaje es una fixture declarada del escenario, no un catálogo corporativo. «Analista asistido por IA» sigue sin consumidor, así que MCP quedó documentado pero no implementado. La nueva orquestación no se desplegó desde esta integración.",
+      "demo_sha256": "69742a1d0f5eb1b42de9274c5793a37f94592ba18faa4ec363497fb4e34521d0"
     },
     {
       "project_id": "the-ripple-room",

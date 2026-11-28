@@ -32,11 +32,11 @@ function drawPlanOptions(){const host=el('plan-options');if(!host)return;host.re
 function drawHeatmap(){const svg=el('heatmap');svg.replaceChildren();const names=['Cuarentena','Backfill','Recarga total','Imputación'],x0=184,y0=51,cw=72,ch=29;names.forEach((n,i)=>svg.append(svgEl('text',{x:x0+i*cw+cw/2,y:33,'text-anchor':'middle',class:'heat-label'},n)));checks.forEach((label,r)=>{svg.append(svgEl('text',{x:0,y:y0+r*ch+13,class:'heat-label'},label));checkGrid[r].forEach((v,c)=>{const x=x0+c*cw,cls=v==='P'?'pass':v==='W'?'warn':'fail',estado=v==='P'?'pasa':v==='W'?'revisar':'bloquea',rect=svgEl('rect',{x,y:y0+r*ch,width:cw-5,height:22,rx:4,class:'heat-cell '+cls+(c===['quarantine','backfill','fullreload','forward'].indexOf(selectedPlan)?' selected-cell':''),'data-col':c});rect.setAttribute('tabindex','0');rect.setAttribute('role','img');rect.setAttribute('aria-label',label+' · '+names[c]+': '+estado);rect.append(svgEl('title',{},label+' · '+names[c]+': '+estado));svg.append(rect);svg.append(svgEl('text',{x:x+(cw-5)/2,y:y0+r*ch+14,class:'heat-text'},v==='P'?'✓':v==='W'?'!':'×'))})});svg.append(svgEl('text',{x:x0,y:244,class:'svg-sub'},'Los criterios son reglas de la demo, no certificaciones de producción.'))}
 function drawTrace(){const svg=el('trace');svg.replaceChildren();const lanes=['Orquestador','Profiler SQL','Analista de linaje','Planner','Evaluador','Revisión humana'],ys=[28,66,104,142,180,218],xpoints=[137,283,429,575,721,835];ys.forEach((y,i)=>{svg.append(svgEl('text',{x:2,y:y+12,class:'trace-lane-label'},lanes[i]));svg.append(svgEl('line',{x1:122,x2:912,y1:y+20,y2:y+20,class:'trace-lane'}))});const events=traceItems.length?traceItems:[{name:'abrir run',status:'pending'},{name:'perfilado',status:'pending'},{name:'impacto',status:'pending'},{name:'propuesta',status:'pending'},{name:'6 criterios',status:'pending'},{name:'aprobación',status:'pending'}];events.forEach((it,i)=>{const y=ys[i],x=xpoints[i],state=it.status==='done'?'done':it.status==='wait'?'wait':'';if(i<events.length-1)svg.append(svgEl('path',{d:'M'+(x+94)+' '+(y+10)+' C'+(x+110)+' '+(y+10)+' '+(xpoints[i+1]-18)+' '+(ys[i+1]+10)+' '+xpoints[i+1]+' '+(ys[i+1]+10),class:'trace-connector '+(it.status==='done'?'done':'')}));const rect=svgEl('rect',{x,y,width:i===5?77:96,height:21,rx:5,class:'trace-event '+state});rect.setAttribute('tabindex','0');rect.setAttribute('role','img');rect.setAttribute('aria-label',lanes[i]+': '+it.name+'. '+(it.time||'pendiente'));rect.append(svgEl('title',{},lanes[i]+': '+it.name+' · '+(it.time||'pendiente')));svg.append(rect);svg.append(svgEl('text',{x:x+7,y:y+9,class:'trace-event-label'},it.name));svg.append(svgEl('text',{x:x+7,y:y+18,class:'trace-event-time'},it.time||'pendiente'))})}
 function selectPlan(id){selectedPlan=id;const p=plans.find(x=>x.id===id);if(!p)return;setText('plan-name',p.name);setText('plan-copy',p.copy);el('plan-detail').style.borderColor=p.color+'55';el('plan-detail').style.background=p.color+'0d';el('plan-detail').querySelector('.plan-mark').style.background=p.color;el('plan-detail').querySelector('.plan-mark').style.boxShadow='0 0 10px '+p.color;document.querySelector('.recommended').textContent=p.label;document.querySelector('.recommended').style.color=p.color;const unsafe=id==='forward';setText('approval-note',unsafe?'Bloqueado por política: el agente no imputará valores al origen.':runStatus==='done'?'Disponible para revisión; solo opera en la copia temporal.':'Disponible al terminar la investigación y las pruebas.');el('approve-button').disabled=runStatus!=='done'||approved||unsafe;el('reject-button').disabled=runStatus!=='done'||approved;document.querySelectorAll('.pc-hit').forEach(node=>node.setAttribute('aria-pressed',String(node.dataset.plan===id)));drawParallel();drawHeatmap()}
-function updateScenario(){SERVER_RUNS.clear();window.__dicReiniciarConsulta&&window.__dicReiniciarConsulta();const s=scenarios[current];setText('incident-title',s.title);setText('incident-description',s.description);setText('severity',s.severity);setText('rule-name',s.rule);setText('expected-value',s.expected);setText('actual-value',s.actual);setText('quality-value',s.quality);setText('quality-delta',s.delta);setText('impact-value',s.impact);setText('impact-delta',s.products);setText('proposal-title',s.proposal);setText('proposal-desc',s.proposalDesc);el('rule-progress').style.width=s.rulePct+'%';el('approve-button').disabled=true;el('reject-button').disabled=true;approved=false;runStatus='pending';traceItems=[];setText('incident-state','Investigación pendiente');setText('incident-sub','No se han ejecutado herramientas');el('incident-orb').className='status-orb';setText('duration-value','—');setText('duration-delta','estimado 42 s');setText('trace-state','LISTA PARA INICIAR');el('trace-state').className='trace-state';setText('trace-details','');const icon=document.createElement('span');icon.className='trace-icon';icon.textContent='⌁';const div=document.createElement('div');div.innerHTML='<b>Sin ejecución todavía</b><p>Inicia una investigación para ver los pasos del orquestador, las herramientas de solo lectura y las pruebas del plan.</p>';const runtime=document.createElement('span');runtime.className='trace-runtime';runtime.textContent='—';el('trace-details').append(icon,div,runtime);setText('approval-note','Disponible al terminar la investigación y las pruebas.');el('approve-button').disabled=true;setText('edge-count','1');setText('incident-sub','No se han ejecutado herramientas');setText('artifact-json',JSON.stringify(makeArtifact(),null,2));drawSankey();drawParallel();drawHeatmap();drawTrace()}
+function updateScenario(){SERVER_RUNS.clear();window.__dicReiniciarConsulta&&window.__dicReiniciarConsulta();window.__dicReiniciarAgente&&window.__dicReiniciarAgente();const s=scenarios[current];setText('incident-title',s.title);setText('incident-description',s.description);setText('severity',s.severity);setText('rule-name',s.rule);setText('expected-value',s.expected);setText('actual-value',s.actual);setText('quality-value',s.quality);setText('quality-delta',s.delta);setText('impact-value',s.impact);setText('impact-delta',s.products);setText('proposal-title',s.proposal);setText('proposal-desc',s.proposalDesc);el('rule-progress').style.width=s.rulePct+'%';el('approve-button').disabled=true;el('reject-button').disabled=true;approved=false;runStatus='pending';traceItems=[];setText('incident-state','Investigación pendiente');setText('incident-sub','No se han ejecutado herramientas');el('incident-orb').className='status-orb';setText('duration-value','—');setText('duration-delta','estimado 42 s');setText('trace-state','LISTA PARA INICIAR');el('trace-state').className='trace-state';setText('trace-details','');const icon=document.createElement('span');icon.className='trace-icon';icon.textContent='⌁';const div=document.createElement('div');div.innerHTML='<b>Sin ejecución todavía</b><p>Inicia una investigación para ver los pasos del orquestador, las herramientas de solo lectura y las pruebas del plan.</p>';const runtime=document.createElement('span');runtime.className='trace-runtime';runtime.textContent='—';el('trace-details').append(icon,div,runtime);setText('approval-note','Disponible al terminar la investigación y las pruebas.');el('approve-button').disabled=true;setText('edge-count','1');setText('incident-sub','No se han ejecutado herramientas');setText('artifact-json',JSON.stringify(makeArtifact(),null,2));drawSankey();drawParallel();drawHeatmap();drawTrace()}
 function makeArtifact(){const s=scenarios[current],p=plans.find(x=>x.id===selectedPlan);return{run_id:SERVER_RUNS.get('run_id')||'DI-2026-0417',scenario:current,mode:'local_simulation',source:'World Bank WDI · '+SNAPSHOT.observations.length+' observaciones reales · corte '+SNAPSHOT.snapshot_date,injected_fault:s.facts,agent_mode:'deterministic_workflow_demo',write_authority:'none',tools:['read_only_profiler','lineage_lookup_fixture','contract_validator','sandbox_replay'],selected_plan:p.name,status:approved?'sandbox_simulation_completed':runStatus,tests:runStatus==='done'?{passed:12,failed:0,scope:'in_memory_copy'}:{status:'not_run'},human_approval:approved,external_writes:0}}
 function showToast(msg){const t=el('toast');t.textContent=msg;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2400)}
 function wait(ms){return new Promise(r=>setTimeout(r,ms))}
-async function runInvestigation(){if(runStatus==='running')return;runStatus='running';runStarted=performance.now();el('run-button').disabled=true;try{if(!FORCE_LOCAL){const res=await fetch(apiUrl('/runs'),{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({scenario_id:current})});if(res.ok){const payload=await res.json();SERVER_RUNS.set('run_id',payload.run_id);window.__dicHabilitarConsulta&&window.__dicHabilitarConsulta();}}}catch{}el('run-button').textContent='Investigando…';setText('incident-state','Investigación en curso');setText('incident-sub','5 pasos · herramientas de solo lectura');el('incident-orb').className='status-orb running';el('trace-state').className='trace-state active';setText('trace-state','EJECUCIÓN EN CURSO');const labels=['abrir run','perfilado SQL','impacto de linaje','plan versionado','12 validaciones','aprobación humana'],notes=['Run local creado; autoridad de escritura = ninguna.',(SNAPSHOT.observations.length+(current==='missing'?-1:current==='duplicate'?3:0))+' filas en copia; defecto reproducido en fixture.','3 dependencias rastreadas; 2 productos requieren verificación.','Propuesta con datos de entrada y alcance acotado.','Contrato, unicidad, rollback y trazabilidad aprobados.','El flujo se pausa hasta la decisión de una persona.'];for(let i=0;i<labels.length-1;i++){traceItems=labels.map((name,j)=>({name,status:j<i?'done':j===i?'wait':'pending',time:j<i?'00:'+String((j+1)*4).padStart(2,'0'):j===i?'activo':'—'}));drawTrace();setText('trace-details','');const icon=document.createElement('span');icon.className='trace-icon';icon.textContent='↳';const div=document.createElement('div');div.innerHTML='<b>'+labels[i]+': '+(i===0?'iniciado':'completado')+'</b><p>'+notes[i]+'</p>';const runtime=document.createElement('span');runtime.className='trace-runtime';runtime.textContent='paso '+(i+1)+' / 5';el('trace-details').append(icon,div,runtime);await wait(470)}traceItems=labels.map((name,j)=>({name,status:j<5?'done':'wait',time:j<5?'00:'+String((j+1)*4).padStart(2,'0'):'paused'}));drawTrace();runStatus='done';const sec=((performance.now()-runStarted)/1000).toFixed(1);setText('duration-value',sec);setText('duration-delta','6 pasos trazados');setText('incident-state','Diagnóstico completo');setText('incident-sub','Pausado antes de cualquier escritura');el('incident-orb').className='status-orb done';el('trace-state').className='trace-state complete';setText('trace-state','HUMAN-IN-THE-LOOP · PAUSADO');setText('trace-details','');const ic=document.createElement('span');ic.className='trace-icon';ic.textContent='✓';const dv=document.createElement('div');dv.innerHTML='<b>Plan listo para revisión humana</b><p>'+scenarios[current].proposal+' · 12 validaciones pasan · sin escritura externa.</p>';const rt=document.createElement('span');rt.className='trace-runtime';rt.textContent=sec+' s';el('trace-details').append(ic,dv,rt);el('approve-button').disabled=selectedPlan==='forward';el('reject-button').disabled=false;setText('approval-note',selectedPlan==='forward'?'Bloqueado por política: el agente no imputará valores al origen.':'La autoridad del agente sigue limitada a la copia de demostración.');setText('artifact-json',JSON.stringify(makeArtifact(),null,2));el('run-button').disabled=false;el('run-button').innerHTML='Investigación completada <span>✓</span>'}
+async function runInvestigation(){if(runStatus==='running')return;runStatus='running';runStarted=performance.now();el('run-button').disabled=true;try{if(!FORCE_LOCAL){const res=await fetch(apiUrl('/runs'),{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({scenario_id:current})});if(res.ok){const payload=await res.json();SERVER_RUNS.set('run_id',payload.run_id);window.__dicHabilitarConsulta&&window.__dicHabilitarConsulta();window.__dicHabilitarAgente&&window.__dicHabilitarAgente();}}}catch{}el('run-button').textContent='Investigando…';setText('incident-state','Investigación en curso');setText('incident-sub','5 pasos · herramientas de solo lectura');el('incident-orb').className='status-orb running';el('trace-state').className='trace-state active';setText('trace-state','EJECUCIÓN EN CURSO');const labels=['abrir run','perfilado SQL','impacto de linaje','plan versionado','12 validaciones','aprobación humana'],notes=['Run local creado; autoridad de escritura = ninguna.',(SNAPSHOT.observations.length+(current==='missing'?-1:current==='duplicate'?3:0))+' filas en copia; defecto reproducido en fixture.','3 dependencias rastreadas; 2 productos requieren verificación.','Propuesta con datos de entrada y alcance acotado.','Contrato, unicidad, rollback y trazabilidad aprobados.','El flujo se pausa hasta la decisión de una persona.'];for(let i=0;i<labels.length-1;i++){traceItems=labels.map((name,j)=>({name,status:j<i?'done':j===i?'wait':'pending',time:j<i?'00:'+String((j+1)*4).padStart(2,'0'):j===i?'activo':'—'}));drawTrace();setText('trace-details','');const icon=document.createElement('span');icon.className='trace-icon';icon.textContent='↳';const div=document.createElement('div');div.innerHTML='<b>'+labels[i]+': '+(i===0?'iniciado':'completado')+'</b><p>'+notes[i]+'</p>';const runtime=document.createElement('span');runtime.className='trace-runtime';runtime.textContent='paso '+(i+1)+' / 5';el('trace-details').append(icon,div,runtime);await wait(470)}traceItems=labels.map((name,j)=>({name,status:j<5?'done':'wait',time:j<5?'00:'+String((j+1)*4).padStart(2,'0'):'paused'}));drawTrace();runStatus='done';const sec=((performance.now()-runStarted)/1000).toFixed(1);setText('duration-value',sec);setText('duration-delta','6 pasos trazados');setText('incident-state','Diagnóstico completo');setText('incident-sub','Pausado antes de cualquier escritura');el('incident-orb').className='status-orb done';el('trace-state').className='trace-state complete';setText('trace-state','HUMAN-IN-THE-LOOP · PAUSADO');setText('trace-details','');const ic=document.createElement('span');ic.className='trace-icon';ic.textContent='✓';const dv=document.createElement('div');dv.innerHTML='<b>Plan listo para revisión humana</b><p>'+scenarios[current].proposal+' · 12 validaciones pasan · sin escritura externa.</p>';const rt=document.createElement('span');rt.className='trace-runtime';rt.textContent=sec+' s';el('trace-details').append(ic,dv,rt);el('approve-button').disabled=selectedPlan==='forward';el('reject-button').disabled=false;setText('approval-note',selectedPlan==='forward'?'Bloqueado por política: el agente no imputará valores al origen.':'La autoridad del agente sigue limitada a la copia de demostración.');setText('artifact-json',JSON.stringify(makeArtifact(),null,2));el('run-button').disabled=false;el('run-button').innerHTML='Investigación completada <span>✓</span>'}
 async function approve(){
  el('approval-modal').hidden=true;let receipt='RCPT-0417';
  if(selectedPlan==='forward'){showToast('La política bloqueó la imputación; no se ejecutó.');return}
@@ -228,4 +228,327 @@ el('run-button').addEventListener('click',runInvestigation);el('approve-button')
   window.__dicHabilitarConsulta = habilitarConsulta;
   window.__dicReiniciarConsulta = reiniciarConsulta;
   boton.addEventListener('click', consultarOpenAI);
+})();
+/* ============================================================================
+   FLUJO DEL AGENTE · LangGraph, eventos observables y reproducción
+   ----------------------------------------------------------------------------
+   La API devuelve la traza al terminar; por eso la animación se etiqueta como
+   reproducción. El flujo determinista se puede ejecutar contra la API o, si no
+   hay run conectado, reproducirse localmente como simulación. No se muestran
+   prompts, razonamiento interno, credenciales ni filas crudas.
+   ========================================================================== */
+(() => {
+  const panel = el('agent-flow-panel');
+  if (!panel) return;
+
+  const reducirMovimiento = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const ETIQUETAS = {
+    entrada: 'entrada', modelo: 'modelo', seleccion: 'selección',
+    herramienta: 'herramienta', resultado: 'resultado', validacion: 'validación',
+    recomendacion: 'recomendación', revision_humana: 'revisión humana',
+    rechazo: 'rechazo', parada: 'parada', salida_invalida: 'salida inválida',
+  };
+  let animando = false;
+
+  function modo(texto, kind) {
+    const nodo = el('flow-mode');
+    nodo.textContent = texto;
+    if (kind) nodo.dataset.kind = kind;
+    else delete nodo.dataset.kind;
+  }
+
+  function estado(id, value, texto) {
+    const nodo = el(id);
+    if (!nodo) return;
+    nodo.dataset.state = value;
+    if (texto !== undefined) {
+      const small = nodo.querySelector('small');
+      if (small) small.textContent = texto;
+    }
+  }
+
+  function eventoLista(evento) {
+    const li = document.createElement('li');
+    li.dataset.kind = evento.tipo || 'evento';
+    const seq = document.createElement('span');
+    seq.className = 'flow-event-seq';
+    seq.textContent = String(evento.seq ?? '·').padStart(2, '0');
+    const kind = document.createElement('span');
+    kind.className = 'flow-event-kind';
+    kind.textContent = ETIQUETAS[evento.tipo] || evento.tipo || 'evento';
+    const summary = document.createElement('span');
+    summary.className = 'flow-event-summary';
+    summary.textContent = (evento.herramienta ? evento.herramienta + ': ' : '') + (evento.resumen || 'Evento sin resumen.');
+    li.append(seq, kind, summary);
+    el('flow-events').append(li);
+    el('flow-events').scrollTop = el('flow-events').scrollHeight;
+  }
+
+  function pintarResultado(datos) {
+    const rec = datos.recomendacion || null;
+    const detenido = datos.estado === 'detenido' || !rec;
+    el('flow-plan').textContent = rec ? (rec.name || rec.plan || 'Recomendación') : 'Sin recomendación';
+    el('flow-recommendation-text').textContent = detenido
+      ? (datos.motivo_parada ? 'Corrida detenida: ' + datos.motivo_parada.replaceAll('_', ' ') + '.' : 'La corrida se detuvo sin una recomendación verificable.')
+      : 'Pendiente de revisión humana. No se aprobó ni se ejecutó nada.';
+    estado('flow-recommendation', detenido ? 'error' : 'wait');
+    const evidencia = Array.isArray(datos.evidencia) ? datos.evidencia : [];
+    const lista = el('flow-evidence');
+    lista.replaceChildren(...evidencia.slice(0, 6).map((item) => {
+      const li = document.createElement('li');
+      li.textContent = String(item);
+      return li;
+    }));
+    el('flow-justification').textContent = datos.justificacion || '';
+    const modelo = datos.modelo || (datos.modo === 'determinista' ? 'sin LLM' : 'modelo');
+    const meta = [
+      modelo,
+      String(datos.pasos ?? 0) + ' pasos',
+      String(datos.llamadas_modelo ?? 0) + ' llamadas al modelo',
+      String(datos.llamadas_herramientas ?? 0) + ' herramientas',
+      String(datos.tokens_consumidos ?? 0) + '/' + String(datos.presupuesto_tokens ?? 0) + ' tokens',
+      '0 escrituras',
+    ];
+    el('flow-meta').textContent = meta.join(' · ');
+    el('flow-disclaimer').textContent = 'Reproducción de la corrida. La API entrega la traza al finalizar; la animación no es streaming. ' +
+      'No se muestran prompts, razonamiento interno, secretos ni datos sensibles. ' +
+      (datos.observabilidad && datos.observabilidad.langsmith === 'activado'
+        ? 'LangSmith activado con metadatos sanitizados. '
+        : 'LangSmith desactivado. ') +
+      'La aprobación y la simulación pertenecen al flujo determinista. Escrituras externas: 0.';
+  }
+
+  function aplicarEvento(evento) {
+    const tipo = evento.tipo;
+    if (tipo === 'entrada') {
+      estado('flow-input', 'active', evento.resumen);
+    } else if (tipo === 'modelo') {
+      estado('flow-input', 'done');
+      estado('flow-llm', 'active', evento.resumen);
+    } else if (tipo === 'seleccion') {
+      estado('flow-llm', 'done');
+      estado('flow-tool', 'wait', evento.herramienta || 'Herramienta elegida por el modelo.');
+      el('flow-tool-text').textContent = evento.resumen || 'Herramienta elegida.';
+    } else if (tipo === 'herramienta') {
+      estado('flow-tool', 'done', evento.resumen);
+      estado('flow-result', 'active', 'Resultado pendiente de volver al modelo.');
+    } else if (tipo === 'resultado') {
+      estado('flow-result', 'done', evento.resumen || 'Resultado devuelto al modelo.');
+    } else if (tipo === 'validacion') {
+      estado('flow-validation', evento.estado_validacion === 'aprobada' ? 'done' : 'error', evento.resumen);
+    } else if (tipo === 'recomendacion') {
+      estado('flow-validation', 'done');
+      el('flow-plan').textContent = evento.plan || 'Recomendación';
+      estado('flow-recommendation', 'wait', 'Pendiente de revisión humana; no se ejecutó nada.');
+    } else if (tipo === 'revision_humana') {
+      estado('flow-recommendation', 'wait', evento.resumen);
+    } else if (tipo === 'parada' || tipo === 'rechazo' || tipo === 'salida_invalida') {
+      estado('flow-validation', 'error', evento.resumen);
+    }
+  }
+
+  function eventosDesdeTraza(traza) {
+    return (Array.isArray(traza) ? traza : []).map((paso, i) => ({
+      seq: i + 1,
+      tipo: paso.tipo,
+      resumen: paso.tipo === 'herramienta'
+        ? 'Herramienta ' + (paso.herramienta || 'desconocida') + ' ejecutada.'
+        : paso.tipo === 'final'
+          ? 'Recomendación ' + (paso.plan || '') + '.'
+          : paso.tipo === 'rechazo'
+            ? 'Petición rechazada por el servidor.'
+            : 'Paso ' + paso.tipo + '.',
+      herramienta: paso.herramienta,
+      plan: paso.plan,
+    }));
+  }
+
+  async function animar(eventos, datos) {
+    if (animando) return;
+    animando = true;
+    el('flow-events').replaceChildren();
+    estado('flow-input', 'done');
+    estado('flow-llm', 'idle');
+    estado('flow-tool', 'idle');
+    estado('flow-result', 'idle');
+    estado('flow-validation', 'idle');
+    estado('flow-recommendation', 'idle');
+    el('flow-evidence').replaceChildren();
+    el('flow-justification').textContent = '';
+    const lista = Array.isArray(eventos) && eventos.length ? eventos : eventosDesdeTraza(datos && datos.traza);
+    for (const evento of lista) {
+      eventoLista(evento);
+      aplicarEvento(evento);
+      await wait(reducirMovimiento ? 0 : 330);
+    }
+    pintarResultado(datos || {});
+    animando = false;
+  }
+
+  function eventosLocales() {
+    const s = scenarios[current];
+    const ev = [];
+    const add = (tipo, resumen, extra) => ev.push({ seq: ev.length + 1, tipo, resumen, ...extra });
+    add('entrada', 'Incidente ' + s.title + ' recibido; simulación determinista local.');
+    add('herramienta', 'Perfil agregado de la copia: filas, cobertura y duplicados.', { herramienta: 'perfil_copia' });
+    add('resultado', 'Perfil devuelto al orquestador.', { herramienta: 'perfil_copia' });
+    add('herramienta', 'Linaje declarado: activos aguas abajo del indicador.', { herramienta: 'linaje' });
+    add('resultado', 'Linaje devuelto al orquestador.', { herramienta: 'linaje' });
+    add('herramienta', 'Validaciones de contrato y política sobre la copia.', { herramienta: 'validaciones' });
+    add('resultado', 'Validaciones devueltas al orquestador.', { herramienta: 'validaciones' });
+    add('validacion', 'Cuarentena permitida; imputación bloqueada por política.', { estado_validacion: 'aprobada' });
+    add('recomendacion', 'Recomendación determinista: quarantine.', { plan: 'quarantine' });
+    add('revision_humana', 'Pendiente de revisión humana; sin escrituras.', { estado_revision: 'pendiente' });
+    return {
+      modo: 'determinista-local', modelo: null, estado: 'completado',
+      recomendacion: { plan: 'quarantine', name: 'Cuarentena + recarga de fuente' },
+      justificacion: 'La copia se aísla y se recarga desde la fuente; la imputación está bloqueada.',
+      evidencia: [
+        'perfil_copia: ' + s.description,
+        'linaje: activos aguas abajo declarados en la demo.',
+        'validaciones: ' + s.rule + ' requiere revisión.',
+      ],
+      eventos: ev, traza: [], pasos: 1, llamadas_modelo: 0, llamadas_herramientas: 3,
+      tokens_consumidos: 0, presupuesto_tokens: 0, external_writes: 0,
+      observabilidad: { langsmith: 'desactivado' },
+    };
+  }
+
+  function reiniciar() {
+    modo('SIN EJECUCIÓN');
+    el('flow-note').textContent = 'Inicia una investigación para habilitar el agente. La recomendación es consultiva: no aprueba, no ejecuta y no escribe.';
+    el('flow-input-text').textContent = scenarios[current].title + ' · ' + scenarios[current].rule;
+    el('flow-llm-text').textContent = 'Elige la siguiente consulta con la evidencia acumulada.';
+    el('flow-tool-text').textContent = 'Pendiente de ejecución.';
+    el('flow-result-text').textContent = 'El resumen vuelve al modelo; no se muestran filas crudas.';
+    el('flow-validation-text').textContent = 'Nombre, argumentos, política y vínculo de evidencia.';
+    el('flow-plan').textContent = 'Pendiente';
+    el('flow-recommendation-text').textContent = 'La decisión final sigue siendo humana.';
+    el('flow-evidence').replaceChildren();
+    el('flow-justification').textContent = '';
+    el('flow-meta').textContent = '—';
+    [['flow-input', 'idle'], ['flow-llm', 'idle'], ['flow-tool', 'idle'], ['flow-result', 'idle'], ['flow-validation', 'idle'], ['flow-recommendation', 'idle']]
+      .forEach(([id, value]) => estado(id, value));
+    el('flow-events').replaceChildren();
+    const idle = document.createElement('li');
+    idle.className = 'flow-event-idle';
+    idle.textContent = 'Todavía no hay eventos. Ejecuta el agente o el flujo determinista.';
+    el('flow-events').append(idle);
+    el('flow-agent-button').disabled = !SERVER_RUNS.get('run_id');
+    el('flow-baseline-button').disabled = false;
+    el('flow-disclaimer').textContent = 'La API entrega la traza al finalizar: la animación es una reproducción de la corrida, no streaming. No se muestran prompts, razonamiento interno, secretos ni datos sensibles. Escrituras externas: 0. La aprobación y la simulación pertenecen al flujo determinista.';
+  }
+
+  function habilitar() {
+    if (!SERVER_RUNS.get('run_id')) return;
+    el('flow-agent-button').disabled = false;
+    el('flow-note').textContent = 'Run conectado. El agente elige herramientas de solo lectura; la recomendación es consultiva y consume la cuota de IA.';
+  }
+
+  async function leerJson(res) {
+    try { return await res.json(); } catch { return {}; }
+  }
+
+  function detalle(datos) {
+    if (!datos) return '';
+    if (typeof datos.detail === 'string') return datos.detail;
+    if (datos.detail && typeof datos.detail.detail === 'string') return datos.detail.detail;
+    return '';
+  }
+
+  async function ejecutarAgente() {
+    const runId = SERVER_RUNS.get('run_id');
+    if (!runId) { el('flow-note').textContent = 'Inicia una investigación con la API para ejecutar el agente.'; return; }
+    if (animando) return;
+    el('flow-agent-button').disabled = true;
+    modo('EJECUTANDO AGENTE…', 'live');
+    el('flow-note').textContent = 'El modelo está eligiendo herramientas de solo lectura…';
+    try {
+      const res = await fetch(apiUrl('/runs/' + encodeURIComponent(runId) + '/agent'), {
+        method: 'POST', headers: { Accept: 'application/json' },
+      });
+      const datos = await leerJson(res);
+      if (!res.ok) {
+        const espera = res.headers.get('Retry-After');
+        const extra = detalle(datos);
+        el('flow-note').textContent = (res.status === 429
+          ? 'Límite de IA alcanzado.' + (espera ? ' Reintenta en ' + espera + ' s.' : '')
+          : res.status === 503
+            ? 'El agente no está configurado en este despliegue; puedes usar el flujo determinista.'
+            : 'La corrida no devolvió una recomendación válida.') + (extra ? ' ' + extra : '');
+        if (res.status === 422 || res.status === 502 || res.status === 504) {
+          const ev = datos.detail && Array.isArray(datos.detail.eventos) ? datos.detail.eventos : [];
+          if (ev.length) await animar(ev, { estado: 'detenido', eventos: ev, traza: [] });
+        }
+        modo('SIN RECOMENDACIÓN', 'sim');
+        return;
+      }
+      modo('REPRODUCCIÓN DE LA CORRIDA', 'replay');
+      el('flow-note').textContent = 'La API devolvió la traza al finalizar; se reproduce paso a paso. La recomendación sigue pendiente de revisión humana.';
+      await animar(datos.eventos, datos);
+    } catch (error) {
+      el('flow-note').textContent = 'La corrida no respondió; no se modificó nada. Puedes reintentar.';
+      modo('ERROR DE EJECUCIÓN', 'sim');
+    } finally {
+      el('flow-agent-button').disabled = false;
+    }
+  }
+
+  async function ejecutarDeterminista() {
+    if (animando) return;
+    el('flow-baseline-button').disabled = true;
+    const runId = SERVER_RUNS.get('run_id');
+    try {
+      let datos;
+      if (runId) {
+        const res = await fetch(apiUrl('/runs/' + encodeURIComponent(runId) + '/agent?flujo=determinista'), {
+          method: 'POST', headers: { Accept: 'application/json' },
+        });
+        if (!res.ok) throw new Error('determinista');
+        datos = await leerJson(res);
+        modo('FLUJO DETERMINISTA · API', 'sim');
+        el('flow-note').textContent = 'Flujo determinista de la API: sin LLM, sin cuota de modelo y con las mismas herramientas de lectura.';
+      } else {
+        datos = eventosLocales();
+        modo('SIMULACIÓN DETERMINISTA · LOCAL', 'sim');
+        el('flow-note').textContent = 'Simulación local determinista: no llama a la API ni consume cuota. La recomendación es de la demo, no una inferencia.';
+      }
+      await animar(datos.eventos, datos);
+    } catch {
+      const datos = eventosLocales();
+      modo('SIMULACIÓN DETERMINISTA · LOCAL', 'sim');
+      el('flow-note').textContent = 'La API no estaba disponible; se muestra la simulación local determinista.';
+      await animar(datos.eventos, datos);
+    } finally {
+      el('flow-baseline-button').disabled = false;
+    }
+  }
+
+  const tabs = [...document.querySelectorAll('[data-view]')];
+  function seleccionarVista(vista, focus = false) {
+    tabs.forEach((tab) => {
+      const activo = tab.dataset.view === vista;
+      tab.classList.toggle('active', activo);
+      tab.setAttribute('aria-selected', String(activo));
+      tab.tabIndex = activo ? 0 : -1;
+      if (activo && focus) tab.focus();
+    });
+    el('incident-panel').hidden = vista === 'flujo';
+    panel.hidden = vista !== 'flujo';
+  }
+  tabs.forEach((tab) => tab.addEventListener('click', () => seleccionarVista(tab.dataset.view)));
+  document.querySelector('.view-tabs')?.addEventListener('keydown', (event) => {
+    if (!['ArrowRight', 'ArrowLeft', 'Home', 'End'].includes(event.key)) return;
+    const i = tabs.findIndex((tab) => tab.dataset.view === (panel.hidden ? 'investigacion' : 'flujo'));
+    if (i < 0) return;
+    event.preventDefault();
+    const next = event.key === 'Home' ? 0 : event.key === 'End' ? tabs.length - 1 : event.key === 'ArrowRight' ? (i + 1) % tabs.length : (i - 1 + tabs.length) % tabs.length;
+    seleccionarVista(tabs[next].dataset.view, true);
+  });
+
+  el('flow-agent-button').addEventListener('click', ejecutarAgente);
+  el('flow-baseline-button').addEventListener('click', ejecutarDeterminista);
+  window.__dicHabilitarAgente = habilitar;
+  window.__dicReiniciarAgente = reiniciar;
+  reiniciar();
 })();
