@@ -114,6 +114,8 @@ const navegador = await chromium.launch();
 try {
   {
     const { pagina, llamadas, errores } = await preparar(navegador);
+    comprobar((await pagina.locator('.topbar').count()) === 0, 'la cabecera superior fue retirada');
+    comprobar(!(await pagina.locator('body').innerText()).includes('AGENTOPS LAB'), 'no queda el rótulo de AgentOps Lab');
     comprobar(await pagina.locator('#agent-flow-panel').isHidden(), 'el flujo empieza fuera de la vista');
     comprobar(await pagina.locator('#flow-agent-button').isDisabled(), 'el agente empieza deshabilitado');
     comprobar(llamadas.agente === 0, 'no se llama al agente al cargar');
