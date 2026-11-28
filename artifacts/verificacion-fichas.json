@@ -1,28 +1,25 @@
 {
-  "run_id": "dd632e52-c5d6-448d-9bc7-006fcecfaf10",
+  "run_id": "c281f075-a7a2-44ae-a183-3ebe23f1ce61",
   "version": "4.1.0",
   "site": "http://127.0.0.1:8000",
   "api": "http://127.0.0.1:8010",
   "git": {
-    "sha": "70ee0358245620f67f0484d5bc1f990ba49b96cb",
+    "sha": "3f9e7afc99658a13730c6e17548aac02ffe05229",
     "dirty": true,
-    "cambios_reales": 10,
-    "cambios_solo_fin_de_linea": 29,
+    "cambios_reales": 7,
+    "cambios_solo_fin_de_linea": 26,
     "archivos": [
-      "README.md",
-      "artifacts/verificacion-fichas.json",
+      "artifacts/agent-flow-desktop.png",
+      "artifacts/agent-flow-mobile.png",
       "dist/content.js",
-      "dist/dashboards/data-incident-commander/app.js",
-      "dist/dashboards/data-incident-commander/index.html",
-      "dist/dashboards/data-incident-commander/styles.css",
       "dist/index.html",
       "dist/prototipo/index.html",
-      "package.json",
-      "tools/verificar-fichas.mjs"
+      "docs/EVIDENCIA_PROYECTOS.json",
+      "docs/MATRIZ_EVIDENCIA_PROYECTOS.csv"
     ]
   },
-  "date": "2026-11-28T16:31:02.542Z",
-  "duration_ms": 166700,
+  "date": "2026-11-28T17:33:54.703Z",
+  "duration_ms": 195490,
   "status": "COMPLETADO",
   "error_fatal": null,
   "expected": 96,
@@ -39,7 +36,7 @@
   },
   "real_api": "NO EJECUTADO: usar --api-real con API y datos accesibles",
   "real_api_preflight": null,
-  "verifier_sha256": "19b504858f0967425df18b05d8a306ecb20a828f1e2fe13cf731ae6ed1f7d6ab",
+  "verifier_sha256": "c9ce385f6c203d8c419c92d675db5f4d7602598890fa23d4ba7fbae57f526faf",
   "fixtures_sha256": "abd90b420c0a4beb3097e37aa03c052d94899f91a3dd6769bbd70ab02ff4ac7a",
   "fixturePaths": [
     "cnbv/banca-multiple/catalogo",
@@ -74,7 +71,7 @@
       "viewport": "escritorio",
       "escenario": "entrada-directa",
       "estado": "APROBADO",
-      "duration_ms": 8157,
+      "duration_ms": 8937,
       "evidence": {
         "api": "simulada-vacia-o-no-disponible",
         "network": [],
@@ -113,7 +110,7 @@
       "viewport": "escritorio",
       "escenario": "spa-clic-atras-adelante",
       "estado": "APROBADO",
-      "duration_ms": 733,
+      "duration_ms": 1376,
       "evidence": {
         "api": "simulada-vacia-o-no-disponible",
         "network": [],
@@ -151,19 +148,19 @@
       "viewport": "movil",
       "escenario": "entrada-directa",
       "estado": "APROBADO",
-      "duration_ms": 617,
+      "duration_ms": 726,
       "evidence": {
         "api": "simulada-vacia-o-no-disponible",
         "network": [],
         "requests": [
           {
-            "url": "http://127.0.0.1:8000/api/v1/visitas/registrar",
+            "url": "http://127.0.0.1:8000/api/v1/visitas/proyecto",
             "origin": "http://127.0.0.1:8000",
             "status": 200,
             "cors": null
           },
           {
-            "url": "http://127.0.0.1:8000/api/v1/visitas/proyecto",
+            "url": "http://127.0.0.1:8000/api/v1/visitas/registrar",
             "origin": "http://127.0.0.1:8000",
             "status": 200,
             "cors": null
@@ -173,6 +170,12 @@
             "origin": "http://127.0.0.1:8000",
             "status": 200,
             "cors": null
+          },
+          {
+            "url": "http://127.0.0.1:8010/api/v1/cnbv/banca-multiple/catalogo",
+            "origin": "http://127.0.0.1:8010",
+            "status": 200,
+            "cors": "http://127.0.0.1:8000"
           }
         ],
         "requestsWithoutFixture": []
@@ -184,7 +187,7 @@
       "viewport": "movil",
       "escenario": "spa-clic-atras-adelante",
       "estado": "APROBADO",
-      "duration_ms": 721,
+      "duration_ms": 921,
       "evidence": {
         "api": "simulada-vacia-o-no-disponible",
         "network": [],
@@ -222,96 +225,7 @@
       "viewport": "escritorio",
       "escenario": "entrada-directa",
       "estado": "APROBADO",
-      "duration_ms": 507,
-      "evidence": {
-        "api": "simulada-vacia-o-no-disponible",
-        "network": [],
-        "requests": [
-          {
-            "url": "http://127.0.0.1:8000/api/v1/visitas/proyecto",
-            "origin": "http://127.0.0.1:8000",
-            "status": 200,
-            "cors": null
-          },
-          {
-            "url": "http://127.0.0.1:8000/api/v1/visitas/registrar",
-            "origin": "http://127.0.0.1:8000",
-            "status": 200,
-            "cors": null
-          },
-          {
-            "url": "http://127.0.0.1:8000/api/v1/visitas",
-            "origin": "http://127.0.0.1:8000",
-            "status": 200,
-            "cors": null
-          },
-          {
-            "url": "http://127.0.0.1:8010/api/v1/atlas-vial/catalogo",
-            "origin": "http://127.0.0.1:8010",
-            "status": 200,
-            "cors": "http://127.0.0.1:8000"
-          },
-          {
-            "url": "http://127.0.0.1:8010/api/v1/atlas-vial/geometria",
-            "origin": "http://127.0.0.1:8010",
-            "status": 200,
-            "cors": "http://127.0.0.1:8000"
-          }
-        ],
-        "requestsWithoutFixture": []
-      }
-    },
-    {
-      "fase": "determinista",
-      "project_id": "atlas-vial",
-      "viewport": "escritorio",
-      "escenario": "spa-clic-atras-adelante",
-      "estado": "APROBADO",
-      "duration_ms": 730,
-      "evidence": {
-        "api": "simulada-vacia-o-no-disponible",
-        "network": [],
-        "requests": [
-          {
-            "url": "http://127.0.0.1:8000/api/v1/visitas/registrar",
-            "origin": "http://127.0.0.1:8000",
-            "status": 200,
-            "cors": null
-          },
-          {
-            "url": "http://127.0.0.1:8000/api/v1/visitas",
-            "origin": "http://127.0.0.1:8000",
-            "status": 200,
-            "cors": null
-          },
-          {
-            "url": "http://127.0.0.1:8000/api/v1/visitas/proyecto",
-            "origin": "http://127.0.0.1:8000",
-            "status": 200,
-            "cors": null
-          },
-          {
-            "url": "http://127.0.0.1:8010/api/v1/atlas-vial/catalogo",
-            "origin": "http://127.0.0.1:8010",
-            "status": 200,
-            "cors": "http://127.0.0.1:8000"
-          },
-          {
-            "url": "http://127.0.0.1:8010/api/v1/atlas-vial/geometria",
-            "origin": "http://127.0.0.1:8010",
-            "status": 200,
-            "cors": "http://127.0.0.1:8000"
-          }
-        ]
-      }
-    },
-    {
-      "fase": "determinista",
-      "project_id": "atlas-vial",
-      "viewport": "movil",
-      "escenario": "entrada-directa",
-      "estado": "APROBADO",
-      "duration_ms": 503,
+      "duration_ms": 879,
       "evidence": {
         "api": "simulada-vacia-o-no-disponible",
         "network": [],
@@ -353,10 +267,99 @@
     {
       "fase": "determinista",
       "project_id": "atlas-vial",
+      "viewport": "escritorio",
+      "escenario": "spa-clic-atras-adelante",
+      "estado": "APROBADO",
+      "duration_ms": 1174,
+      "evidence": {
+        "api": "simulada-vacia-o-no-disponible",
+        "network": [],
+        "requests": [
+          {
+            "url": "http://127.0.0.1:8000/api/v1/visitas/registrar",
+            "origin": "http://127.0.0.1:8000",
+            "status": 200,
+            "cors": null
+          },
+          {
+            "url": "http://127.0.0.1:8000/api/v1/visitas",
+            "origin": "http://127.0.0.1:8000",
+            "status": 200,
+            "cors": null
+          },
+          {
+            "url": "http://127.0.0.1:8000/api/v1/visitas/proyecto",
+            "origin": "http://127.0.0.1:8000",
+            "status": 200,
+            "cors": null
+          },
+          {
+            "url": "http://127.0.0.1:8010/api/v1/atlas-vial/catalogo",
+            "origin": "http://127.0.0.1:8010",
+            "status": 200,
+            "cors": "http://127.0.0.1:8000"
+          },
+          {
+            "url": "http://127.0.0.1:8010/api/v1/atlas-vial/geometria",
+            "origin": "http://127.0.0.1:8010",
+            "status": 200,
+            "cors": "http://127.0.0.1:8000"
+          }
+        ]
+      }
+    },
+    {
+      "fase": "determinista",
+      "project_id": "atlas-vial",
+      "viewport": "movil",
+      "escenario": "entrada-directa",
+      "estado": "APROBADO",
+      "duration_ms": 766,
+      "evidence": {
+        "api": "simulada-vacia-o-no-disponible",
+        "network": [],
+        "requests": [
+          {
+            "url": "http://127.0.0.1:8000/api/v1/visitas/registrar",
+            "origin": "http://127.0.0.1:8000",
+            "status": 200,
+            "cors": null
+          },
+          {
+            "url": "http://127.0.0.1:8000/api/v1/visitas/proyecto",
+            "origin": "http://127.0.0.1:8000",
+            "status": 200,
+            "cors": null
+          },
+          {
+            "url": "http://127.0.0.1:8000/api/v1/visitas",
+            "origin": "http://127.0.0.1:8000",
+            "status": 200,
+            "cors": null
+          },
+          {
+            "url": "http://127.0.0.1:8010/api/v1/atlas-vial/catalogo",
+            "origin": "http://127.0.0.1:8010",
+            "status": 200,
+            "cors": "http://127.0.0.1:8000"
+          },
+          {
+            "url": "http://127.0.0.1:8010/api/v1/atlas-vial/geometria",
+            "origin": "http://127.0.0.1:8010",
+            "status": 200,
+            "cors": "http://127.0.0.1:8000"
+          }
+        ],
+        "requestsWithoutFixture": []
+      }
+    },
+    {
+      "fase": "determinista",
+      "project_id": "atlas-vial",
       "viewport": "movil",
       "escenario": "spa-clic-atras-adelante",
       "estado": "APROBADO",
-      "duration_ms": 683,
+      "duration_ms": 906,
       "evidence": {
         "api": "simulada-vacia-o-no-disponible",
         "network": [],
@@ -400,19 +403,19 @@
       "viewport": "escritorio",
       "escenario": "entrada-directa",
       "estado": "APROBADO",
-      "duration_ms": 609,
+      "duration_ms": 680,
       "evidence": {
         "api": "simulada-vacia-o-no-disponible",
         "network": [],
         "requests": [
           {
-            "url": "http://127.0.0.1:8000/api/v1/visitas/registrar",
+            "url": "http://127.0.0.1:8000/api/v1/visitas/proyecto",
             "origin": "http://127.0.0.1:8000",
             "status": 200,
             "cors": null
           },
           {
-            "url": "http://127.0.0.1:8000/api/v1/visitas/proyecto",
+            "url": "http://127.0.0.1:8000/api/v1/visitas/registrar",
             "origin": "http://127.0.0.1:8000",
             "status": 200,
             "cors": null
@@ -445,21 +448,10 @@
       "viewport": "escritorio",
       "escenario": "spa-clic-atras-adelante",
       "estado": "APROBADO",
-      "duration_ms": 716,
+      "duration_ms": 1183,
       "evidence": {
         "api": "simulada-vacia-o-no-disponible",
-        "network": [
-          {
-            "type": "requestfailed",
-            "url": "http://127.0.0.1:8010/api/v1/marketing/estado",
-            "reason": "net::ERR_ABORTED"
-          },
-          {
-            "type": "requestfailed",
-            "url": "http://127.0.0.1:8010/api/v1/marketing/catalogo",
-            "reason": "net::ERR_ABORTED"
-          }
-        ],
+        "network": [],
         "requests": [
           {
             "url": "http://127.0.0.1:8000/api/v1/visitas/registrar",
@@ -490,18 +482,6 @@
             "origin": "http://127.0.0.1:8010",
             "status": 200,
             "cors": "http://127.0.0.1:8000"
-          },
-          {
-            "url": "http://127.0.0.1:8010/api/v1/marketing/estado",
-            "origin": "http://127.0.0.1:8010",
-            "status": 200,
-            "cors": "http://127.0.0.1:8000"
-          },
-          {
-            "url": "http://127.0.0.1:8010/api/v1/marketing/catalogo",
-            "origin": "http://127.0.0.1:8010",
-            "status": 200,
-            "cors": "http://127.0.0.1:8000"
           }
         ]
       }
@@ -512,7 +492,7 @@
       "viewport": "movil",
       "escenario": "entrada-directa",
       "estado": "APROBADO",
-      "duration_ms": 439,
+      "duration_ms": 950,
       "evidence": {
         "api": "simulada-vacia-o-no-disponible",
         "network": [],
@@ -557,7 +537,7 @@
       "viewport": "movil",
       "escenario": "spa-clic-atras-adelante",
       "estado": "APROBADO",
-      "duration_ms": 672,
+      "duration_ms": 1019,
       "evidence": {
         "api": "simulada-vacia-o-no-disponible",
         "network": [
@@ -602,6 +582,18 @@
             "origin": "http://127.0.0.1:8010",
             "status": 200,
             "cors": "http://127.0.0.1:8000"
+          },
+          {
+            "url": "http://127.0.0.1:8010/api/v1/marketing/estado",
+            "origin": "http://127.0.0.1:8010",
+            "status": 200,
+            "cors": "http://127.0.0.1:8000"
+          },
+          {
+            "url": "http://127.0.0.1:8010/api/v1/marketing/catalogo",
+            "origin": "http://127.0.0.1:8010",
+            "status": 200,
+            "cors": "http://127.0.0.1:8000"
           }
         ]
       }
@@ -612,7 +604,7 @@
       "viewport": "escritorio",
       "escenario": "entrada-directa",
       "estado": "APROBADO",
-      "duration_ms": 465,
+      "duration_ms": 941,
       "evidence": {
         "api": "simulada-vacia-o-no-disponible",
         "network": [],
@@ -657,21 +649,10 @@
       "viewport": "escritorio",
       "escenario": "spa-clic-atras-adelante",
       "estado": "APROBADO",
-      "duration_ms": 585,
+      "duration_ms": 975,
       "evidence": {
         "api": "simulada-vacia-o-no-disponible",
-        "network": [
-          {
-            "type": "requestfailed",
-            "url": "http://127.0.0.1:8010/api/v1/walmex/estado",
-            "reason": "net::ERR_ABORTED"
-          },
-          {
-            "type": "requestfailed",
-            "url": "http://127.0.0.1:8010/api/v1/walmex/catalogo",
-            "reason": "net::ERR_ABORTED"
-          }
-        ],
+        "network": [],
         "requests": [
           {
             "url": "http://127.0.0.1:8000/api/v1/visitas/registrar",
@@ -690,6 +671,18 @@
             "origin": "http://127.0.0.1:8000",
             "status": 200,
             "cors": null
+          },
+          {
+            "url": "http://127.0.0.1:8010/api/v1/walmex/estado",
+            "origin": "http://127.0.0.1:8010",
+            "status": 200,
+            "cors": "http://127.0.0.1:8000"
+          },
+          {
+            "url": "http://127.0.0.1:8010/api/v1/walmex/catalogo",
+            "origin": "http://127.0.0.1:8010",
+            "status": 200,
+            "cors": "http://127.0.0.1:8000"
           }
         ]
       }
@@ -700,7 +693,7 @@
       "viewport": "movil",
       "escenario": "entrada-directa",
       "estado": "APROBADO",
-      "duration_ms": 477,
+      "duration_ms": 772,
       "evidence": {
         "api": "simulada-vacia-o-no-disponible",
         "network": [],
@@ -743,265 +736,6 @@
       "fase": "determinista",
       "project_id": "pulso-comercial",
       "viewport": "movil",
-      "escenario": "spa-clic-atras-adelante",
-      "estado": "APROBADO",
-      "duration_ms": 661,
-      "evidence": {
-        "api": "simulada-vacia-o-no-disponible",
-        "network": [],
-        "requests": [
-          {
-            "url": "http://127.0.0.1:8000/api/v1/visitas/registrar",
-            "origin": "http://127.0.0.1:8000",
-            "status": 200,
-            "cors": null
-          },
-          {
-            "url": "http://127.0.0.1:8000/api/v1/visitas",
-            "origin": "http://127.0.0.1:8000",
-            "status": 200,
-            "cors": null
-          },
-          {
-            "url": "http://127.0.0.1:8000/api/v1/visitas/proyecto",
-            "origin": "http://127.0.0.1:8000",
-            "status": 200,
-            "cors": null
-          },
-          {
-            "url": "http://127.0.0.1:8010/api/v1/walmex/estado",
-            "origin": "http://127.0.0.1:8010",
-            "status": 200,
-            "cors": "http://127.0.0.1:8000"
-          },
-          {
-            "url": "http://127.0.0.1:8010/api/v1/walmex/catalogo",
-            "origin": "http://127.0.0.1:8010",
-            "status": 200,
-            "cors": "http://127.0.0.1:8000"
-          }
-        ]
-      }
-    },
-    {
-      "fase": "determinista",
-      "project_id": "vidas-en-transito",
-      "viewport": "escritorio",
-      "escenario": "entrada-directa",
-      "estado": "APROBADO",
-      "duration_ms": 741,
-      "evidence": {
-        "api": "simulada-vacia-o-no-disponible",
-        "network": [],
-        "requests": [
-          {
-            "url": "http://127.0.0.1:8000/api/v1/visitas/registrar",
-            "origin": "http://127.0.0.1:8000",
-            "status": 200,
-            "cors": null
-          },
-          {
-            "url": "http://127.0.0.1:8000/api/v1/visitas/proyecto",
-            "origin": "http://127.0.0.1:8000",
-            "status": 200,
-            "cors": null
-          },
-          {
-            "url": "http://127.0.0.1:8000/api/v1/visitas",
-            "origin": "http://127.0.0.1:8000",
-            "status": 200,
-            "cors": null
-          }
-        ],
-        "requestsWithoutFixture": []
-      }
-    },
-    {
-      "fase": "determinista",
-      "project_id": "vidas-en-transito",
-      "viewport": "escritorio",
-      "escenario": "spa-clic-atras-adelante",
-      "estado": "APROBADO",
-      "duration_ms": 935,
-      "evidence": {
-        "api": "simulada-vacia-o-no-disponible",
-        "network": [
-          {
-            "type": "requestfailed",
-            "url": "http://127.0.0.1:8000/dashboards/vidas-en-transito/geografia/ferroviaria.geojson",
-            "reason": "net::ERR_ABORTED"
-          }
-        ],
-        "requests": [
-          {
-            "url": "http://127.0.0.1:8000/api/v1/visitas/registrar",
-            "origin": "http://127.0.0.1:8000",
-            "status": 200,
-            "cors": null
-          },
-          {
-            "url": "http://127.0.0.1:8000/api/v1/visitas",
-            "origin": "http://127.0.0.1:8000",
-            "status": 200,
-            "cors": null
-          },
-          {
-            "url": "http://127.0.0.1:8000/api/v1/visitas/proyecto",
-            "origin": "http://127.0.0.1:8000",
-            "status": 200,
-            "cors": null
-          }
-        ]
-      }
-    },
-    {
-      "fase": "determinista",
-      "project_id": "vidas-en-transito",
-      "viewport": "movil",
-      "escenario": "entrada-directa",
-      "estado": "APROBADO",
-      "duration_ms": 905,
-      "evidence": {
-        "api": "simulada-vacia-o-no-disponible",
-        "network": [],
-        "requests": [
-          {
-            "url": "http://127.0.0.1:8000/api/v1/visitas/proyecto",
-            "origin": "http://127.0.0.1:8000",
-            "status": 200,
-            "cors": null
-          },
-          {
-            "url": "http://127.0.0.1:8000/api/v1/visitas/registrar",
-            "origin": "http://127.0.0.1:8000",
-            "status": 200,
-            "cors": null
-          },
-          {
-            "url": "http://127.0.0.1:8000/api/v1/visitas",
-            "origin": "http://127.0.0.1:8000",
-            "status": 200,
-            "cors": null
-          }
-        ],
-        "requestsWithoutFixture": []
-      }
-    },
-    {
-      "fase": "determinista",
-      "project_id": "vidas-en-transito",
-      "viewport": "movil",
-      "escenario": "spa-clic-atras-adelante",
-      "estado": "APROBADO",
-      "duration_ms": 1038,
-      "evidence": {
-        "api": "simulada-vacia-o-no-disponible",
-        "network": [
-          {
-            "type": "requestfailed",
-            "url": "http://127.0.0.1:8000/dashboards/vidas-en-transito/geografia/evidencia_transito.geojson",
-            "reason": "net::ERR_ABORTED"
-          },
-          {
-            "type": "requestfailed",
-            "url": "http://127.0.0.1:8000/dashboards/vidas-en-transito/geografia/ferroviaria.geojson",
-            "reason": "net::ERR_ABORTED"
-          },
-          {
-            "type": "requestfailed",
-            "url": "http://127.0.0.1:8000/dashboards/vidas-en-transito/geografia/hexbin_muertes.json",
-            "reason": "net::ERR_ABORTED"
-          },
-          {
-            "type": "requestfailed",
-            "url": "http://127.0.0.1:8000/dashboards/vidas-en-transito/data.json",
-            "reason": "net::ERR_ABORTED"
-          },
-          {
-            "type": "requestfailed",
-            "url": "http://127.0.0.1:8000/dashboards/vidas-en-transito/geografia/ferroviaria.geojson",
-            "reason": "net::ERR_ABORTED"
-          },
-          {
-            "type": "requestfailed",
-            "url": "http://127.0.0.1:8000/dashboards/vidas-en-transito/geografia/paises_hex.geojson",
-            "reason": "net::ERR_ABORTED"
-          },
-          {
-            "type": "requestfailed",
-            "url": "http://127.0.0.1:8000/dashboards/vidas-en-transito/fuentes_ampliadas.json",
-            "reason": "net::ERR_ABORTED"
-          },
-          {
-            "type": "requestfailed",
-            "url": "http://127.0.0.1:8000/dashboards/vidas-en-transito/geografia/corredor.geojson",
-            "reason": "net::ERR_ABORTED"
-          },
-          {
-            "type": "requestfailed",
-            "url": "http://127.0.0.1:8000/dashboards/vidas-en-transito/geografia/estados_mexico.geojson",
-            "reason": "net::ERR_ABORTED"
-          }
-        ],
-        "requests": [
-          {
-            "url": "http://127.0.0.1:8000/api/v1/visitas/registrar",
-            "origin": "http://127.0.0.1:8000",
-            "status": 200,
-            "cors": null
-          },
-          {
-            "url": "http://127.0.0.1:8000/api/v1/visitas",
-            "origin": "http://127.0.0.1:8000",
-            "status": 200,
-            "cors": null
-          },
-          {
-            "url": "http://127.0.0.1:8000/api/v1/visitas/proyecto",
-            "origin": "http://127.0.0.1:8000",
-            "status": 200,
-            "cors": null
-          }
-        ]
-      }
-    },
-    {
-      "fase": "determinista",
-      "project_id": "orbita",
-      "viewport": "escritorio",
-      "escenario": "entrada-directa",
-      "estado": "APROBADO",
-      "duration_ms": 682,
-      "evidence": {
-        "api": "simulada-vacia-o-no-disponible",
-        "network": [],
-        "requests": [
-          {
-            "url": "http://127.0.0.1:8000/api/v1/visitas/proyecto",
-            "origin": "http://127.0.0.1:8000",
-            "status": 200,
-            "cors": null
-          },
-          {
-            "url": "http://127.0.0.1:8000/api/v1/visitas/registrar",
-            "origin": "http://127.0.0.1:8000",
-            "status": 200,
-            "cors": null
-          },
-          {
-            "url": "http://127.0.0.1:8000/api/v1/visitas",
-            "origin": "http://127.0.0.1:8000",
-            "status": 200,
-            "cors": null
-          }
-        ],
-        "requestsWithoutFixture": []
-      }
-    },
-    {
-      "fase": "determinista",
-      "project_id": "orbita",
-      "viewport": "escritorio",
       "escenario": "spa-clic-atras-adelante",
       "estado": "APROBADO",
       "duration_ms": 849,
@@ -1026,29 +760,41 @@
             "origin": "http://127.0.0.1:8000",
             "status": 200,
             "cors": null
+          },
+          {
+            "url": "http://127.0.0.1:8010/api/v1/walmex/estado",
+            "origin": "http://127.0.0.1:8010",
+            "status": 200,
+            "cors": "http://127.0.0.1:8000"
+          },
+          {
+            "url": "http://127.0.0.1:8010/api/v1/walmex/catalogo",
+            "origin": "http://127.0.0.1:8010",
+            "status": 200,
+            "cors": "http://127.0.0.1:8000"
           }
         ]
       }
     },
     {
       "fase": "determinista",
-      "project_id": "orbita",
-      "viewport": "movil",
+      "project_id": "vidas-en-transito",
+      "viewport": "escritorio",
       "escenario": "entrada-directa",
       "estado": "APROBADO",
-      "duration_ms": 773,
+      "duration_ms": 1135,
       "evidence": {
         "api": "simulada-vacia-o-no-disponible",
         "network": [],
         "requests": [
           {
-            "url": "http://127.0.0.1:8000/api/v1/visitas/registrar",
+            "url": "http://127.0.0.1:8000/api/v1/visitas/proyecto",
             "origin": "http://127.0.0.1:8000",
             "status": 200,
             "cors": null
           },
           {
-            "url": "http://127.0.0.1:8000/api/v1/visitas/proyecto",
+            "url": "http://127.0.0.1:8000/api/v1/visitas/registrar",
             "origin": "http://127.0.0.1:8000",
             "status": 200,
             "cors": null
@@ -1065,58 +811,21 @@
     },
     {
       "fase": "determinista",
-      "project_id": "orbita",
-      "viewport": "movil",
+      "project_id": "vidas-en-transito",
+      "viewport": "escritorio",
       "escenario": "spa-clic-atras-adelante",
       "estado": "APROBADO",
-      "duration_ms": 869,
-      "evidence": {
-        "api": "simulada-vacia-o-no-disponible",
-        "network": [],
-        "requests": [
-          {
-            "url": "http://127.0.0.1:8000/api/v1/visitas/registrar",
-            "origin": "http://127.0.0.1:8000",
-            "status": 200,
-            "cors": null
-          },
-          {
-            "url": "http://127.0.0.1:8000/api/v1/visitas",
-            "origin": "http://127.0.0.1:8000",
-            "status": 200,
-            "cors": null
-          },
-          {
-            "url": "http://127.0.0.1:8000/api/v1/visitas/proyecto",
-            "origin": "http://127.0.0.1:8000",
-            "status": 200,
-            "cors": null
-          }
-        ]
-      }
-    },
-    {
-      "fase": "determinista",
-      "project_id": "atlas-comercial",
-      "viewport": "escritorio",
-      "escenario": "entrada-directa",
-      "estado": "APROBADO",
-      "duration_ms": 625,
+      "duration_ms": 1530,
       "evidence": {
         "api": "simulada-vacia-o-no-disponible",
         "network": [
           {
-            "type": "console",
-            "text": "Failed to load resource: the server responded with a status of 503 (Service Unavailable)"
+            "type": "requestfailed",
+            "url": "http://127.0.0.1:8000/dashboards/vidas-en-transito/geografia/ferroviaria.geojson",
+            "reason": "net::ERR_ABORTED"
           }
         ],
         "requests": [
-          {
-            "url": "http://127.0.0.1:8000/api/v1/visitas/proyecto",
-            "origin": "http://127.0.0.1:8000",
-            "status": 200,
-            "cors": null
-          },
           {
             "url": "http://127.0.0.1:8000/api/v1/visitas/registrar",
             "origin": "http://127.0.0.1:8000",
@@ -1130,38 +839,126 @@
             "cors": null
           },
           {
-            "url": "http://127.0.0.1:8000/api/v1/comercial/m5/estado",
+            "url": "http://127.0.0.1:8000/api/v1/visitas/proyecto",
             "origin": "http://127.0.0.1:8000",
-            "status": 503,
+            "status": 200,
             "cors": null
           }
-        ],
-        "requestsWithoutFixture": [
-          "/api/v1/comercial/m5/estado"
         ]
       }
     },
     {
       "fase": "determinista",
-      "project_id": "atlas-comercial",
-      "viewport": "escritorio",
-      "escenario": "spa-clic-atras-adelante",
+      "project_id": "vidas-en-transito",
+      "viewport": "movil",
+      "escenario": "entrada-directa",
       "estado": "APROBADO",
       "duration_ms": 1200,
       "evidence": {
         "api": "simulada-vacia-o-no-disponible",
+        "network": [],
+        "requests": [
+          {
+            "url": "http://127.0.0.1:8000/api/v1/visitas/registrar",
+            "origin": "http://127.0.0.1:8000",
+            "status": 200,
+            "cors": null
+          },
+          {
+            "url": "http://127.0.0.1:8000/api/v1/visitas/proyecto",
+            "origin": "http://127.0.0.1:8000",
+            "status": 200,
+            "cors": null
+          },
+          {
+            "url": "http://127.0.0.1:8000/api/v1/visitas",
+            "origin": "http://127.0.0.1:8000",
+            "status": 200,
+            "cors": null
+          }
+        ],
+        "requestsWithoutFixture": []
+      }
+    },
+    {
+      "fase": "determinista",
+      "project_id": "vidas-en-transito",
+      "viewport": "movil",
+      "escenario": "spa-clic-atras-adelante",
+      "estado": "APROBADO",
+      "duration_ms": 1523,
+      "evidence": {
+        "api": "simulada-vacia-o-no-disponible",
+        "network": [],
+        "requests": [
+          {
+            "url": "http://127.0.0.1:8000/api/v1/visitas/registrar",
+            "origin": "http://127.0.0.1:8000",
+            "status": 200,
+            "cors": null
+          },
+          {
+            "url": "http://127.0.0.1:8000/api/v1/visitas",
+            "origin": "http://127.0.0.1:8000",
+            "status": 200,
+            "cors": null
+          },
+          {
+            "url": "http://127.0.0.1:8000/api/v1/visitas/proyecto",
+            "origin": "http://127.0.0.1:8000",
+            "status": 200,
+            "cors": null
+          }
+        ]
+      }
+    },
+    {
+      "fase": "determinista",
+      "project_id": "orbita",
+      "viewport": "escritorio",
+      "escenario": "entrada-directa",
+      "estado": "APROBADO",
+      "duration_ms": 1450,
+      "evidence": {
+        "api": "simulada-vacia-o-no-disponible",
+        "network": [],
+        "requests": [
+          {
+            "url": "http://127.0.0.1:8000/api/v1/visitas/registrar",
+            "origin": "http://127.0.0.1:8000",
+            "status": 200,
+            "cors": null
+          },
+          {
+            "url": "http://127.0.0.1:8000/api/v1/visitas/proyecto",
+            "origin": "http://127.0.0.1:8000",
+            "status": 200,
+            "cors": null
+          },
+          {
+            "url": "http://127.0.0.1:8000/api/v1/visitas",
+            "origin": "http://127.0.0.1:8000",
+            "status": 200,
+            "cors": null
+          }
+        ],
+        "requestsWithoutFixture": []
+      }
+    },
+    {
+      "fase": "determinista",
+      "project_id": "orbita",
+      "viewport": "escritorio",
+      "escenario": "spa-clic-atras-adelante",
+      "estado": "APROBADO",
+      "duration_ms": 1149,
+      "evidence": {
+        "api": "simulada-vacia-o-no-disponible",
         "network": [
           {
-            "type": "console",
-            "text": "Failed to load resource: the server responded with a status of 503 (Service Unavailable)"
-          },
-          {
-            "type": "console",
-            "text": "Failed to load resource: the server responded with a status of 503 (Service Unavailable)"
-          },
-          {
-            "type": "console",
-            "text": "Failed to load resource: the server responded with a status of 503 (Service Unavailable)"
+            "type": "requestfailed",
+            "url": "http://127.0.0.1:8000/dashboards/orbita/index.html",
+            "reason": "net::ERR_ABORTED"
           }
         ],
         "requests": [
@@ -1182,23 +979,76 @@
             "origin": "http://127.0.0.1:8000",
             "status": 200,
             "cors": null
-          },
+          }
+        ]
+      }
+    },
+    {
+      "fase": "determinista",
+      "project_id": "orbita",
+      "viewport": "movil",
+      "escenario": "entrada-directa",
+      "estado": "APROBADO",
+      "duration_ms": 910,
+      "evidence": {
+        "api": "simulada-vacia-o-no-disponible",
+        "network": [],
+        "requests": [
           {
-            "url": "http://127.0.0.1:8000/api/v1/comercial/m5/estado",
+            "url": "http://127.0.0.1:8000/api/v1/visitas/registrar",
             "origin": "http://127.0.0.1:8000",
-            "status": 503,
+            "status": 200,
             "cors": null
           },
           {
-            "url": "http://127.0.0.1:8000/api/v1/comercial/m5/estado",
+            "url": "http://127.0.0.1:8000/api/v1/visitas/proyecto",
             "origin": "http://127.0.0.1:8000",
-            "status": 503,
+            "status": 200,
             "cors": null
           },
           {
-            "url": "http://127.0.0.1:8000/api/v1/comercial/m5/estado",
+            "url": "http://127.0.0.1:8000/api/v1/visitas",
             "origin": "http://127.0.0.1:8000",
-            "status": 503,
+            "status": 200,
+            "cors": null
+          }
+        ],
+        "requestsWithoutFixture": []
+      }
+    },
+    {
+      "fase": "determinista",
+      "project_id": "orbita",
+      "viewport": "movil",
+      "escenario": "spa-clic-atras-adelante",
+      "estado": "APROBADO",
+      "duration_ms": 1147,
+      "evidence": {
+        "api": "simulada-vacia-o-no-disponible",
+        "network": [
+          {
+            "type": "requestfailed",
+            "url": "http://127.0.0.1:8000/dashboards/orbita/index.html",
+            "reason": "net::ERR_ABORTED"
+          }
+        ],
+        "requests": [
+          {
+            "url": "http://127.0.0.1:8000/api/v1/visitas/registrar",
+            "origin": "http://127.0.0.1:8000",
+            "status": 200,
+            "cors": null
+          },
+          {
+            "url": "http://127.0.0.1:8000/api/v1/visitas",
+            "origin": "http://127.0.0.1:8000",
+            "status": 200,
+            "cors": null
+          },
+          {
+            "url": "http://127.0.0.1:8000/api/v1/visitas/proyecto",
+            "origin": "http://127.0.0.1:8000",
+            "status": 200,
             "cors": null
           }
         ]
@@ -1207,1267 +1057,210 @@
     {
       "fase": "determinista",
       "project_id": "atlas-comercial",
-      "viewport": "movil",
-      "escenario": "entrada-directa",
-      "estado": "APROBADO",
-      "duration_ms": 837,
-      "evidence": {
-        "api": "simulada-vacia-o-no-disponible",
-        "network": [
-          {
-            "type": "console",
-            "text": "Failed to load resource: the server responded with a status of 503 (Service Unavailable)"
-          }
-        ],
-        "requests": [
-          {
-            "url": "http://127.0.0.1:8000/api/v1/visitas/registrar",
-            "origin": "http://127.0.0.1:8000",
-            "status": 200,
-            "cors": null
-          },
-          {
-            "url": "http://127.0.0.1:8000/api/v1/visitas/proyecto",
-            "origin": "http://127.0.0.1:8000",
-            "status": 200,
-            "cors": null
-          },
-          {
-            "url": "http://127.0.0.1:8000/api/v1/visitas",
-            "origin": "http://127.0.0.1:8000",
-            "status": 200,
-            "cors": null
-          },
-          {
-            "url": "http://127.0.0.1:8000/api/v1/comercial/m5/estado",
-            "origin": "http://127.0.0.1:8000",
-            "status": 503,
-            "cors": null
-          }
-        ],
-        "requestsWithoutFixture": [
-          "/api/v1/comercial/m5/estado"
-        ]
-      }
-    },
-    {
-      "fase": "determinista",
-      "project_id": "atlas-comercial",
-      "viewport": "movil",
-      "escenario": "spa-clic-atras-adelante",
-      "estado": "APROBADO",
-      "duration_ms": 855,
-      "evidence": {
-        "api": "simulada-vacia-o-no-disponible",
-        "network": [
-          {
-            "type": "console",
-            "text": "Failed to load resource: the server responded with a status of 503 (Service Unavailable)"
-          },
-          {
-            "type": "console",
-            "text": "Failed to load resource: the server responded with a status of 503 (Service Unavailable)"
-          },
-          {
-            "type": "console",
-            "text": "Failed to load resource: the server responded with a status of 503 (Service Unavailable)"
-          }
-        ],
-        "requests": [
-          {
-            "url": "http://127.0.0.1:8000/api/v1/visitas/registrar",
-            "origin": "http://127.0.0.1:8000",
-            "status": 200,
-            "cors": null
-          },
-          {
-            "url": "http://127.0.0.1:8000/api/v1/visitas",
-            "origin": "http://127.0.0.1:8000",
-            "status": 200,
-            "cors": null
-          },
-          {
-            "url": "http://127.0.0.1:8000/api/v1/visitas/proyecto",
-            "origin": "http://127.0.0.1:8000",
-            "status": 200,
-            "cors": null
-          },
-          {
-            "url": "http://127.0.0.1:8000/api/v1/comercial/m5/estado",
-            "origin": "http://127.0.0.1:8000",
-            "status": 503,
-            "cors": null
-          },
-          {
-            "url": "http://127.0.0.1:8000/api/v1/comercial/m5/estado",
-            "origin": "http://127.0.0.1:8000",
-            "status": 503,
-            "cors": null
-          },
-          {
-            "url": "http://127.0.0.1:8000/api/v1/comercial/m5/estado",
-            "origin": "http://127.0.0.1:8000",
-            "status": 503,
-            "cors": null
-          }
-        ]
-      }
-    },
-    {
-      "fase": "determinista",
-      "project_id": "clientes-campanas",
-      "viewport": "escritorio",
-      "escenario": "entrada-directa",
-      "estado": "APROBADO",
-      "duration_ms": 814,
-      "evidence": {
-        "api": "simulada-vacia-o-no-disponible",
-        "network": [],
-        "requests": [
-          {
-            "url": "http://127.0.0.1:8000/api/v1/visitas/registrar",
-            "origin": "http://127.0.0.1:8000",
-            "status": 200,
-            "cors": null
-          },
-          {
-            "url": "http://127.0.0.1:8000/api/v1/visitas/proyecto",
-            "origin": "http://127.0.0.1:8000",
-            "status": 200,
-            "cors": null
-          },
-          {
-            "url": "http://127.0.0.1:8000/api/v1/visitas",
-            "origin": "http://127.0.0.1:8000",
-            "status": 200,
-            "cors": null
-          }
-        ],
-        "requestsWithoutFixture": []
-      }
-    },
-    {
-      "fase": "determinista",
-      "project_id": "clientes-campanas",
-      "viewport": "escritorio",
-      "escenario": "spa-clic-atras-adelante",
-      "estado": "APROBADO",
-      "duration_ms": 1233,
-      "evidence": {
-        "api": "simulada-vacia-o-no-disponible",
-        "network": [],
-        "requests": [
-          {
-            "url": "http://127.0.0.1:8000/api/v1/visitas/registrar",
-            "origin": "http://127.0.0.1:8000",
-            "status": 200,
-            "cors": null
-          },
-          {
-            "url": "http://127.0.0.1:8000/api/v1/visitas",
-            "origin": "http://127.0.0.1:8000",
-            "status": 200,
-            "cors": null
-          },
-          {
-            "url": "http://127.0.0.1:8000/api/v1/visitas/proyecto",
-            "origin": "http://127.0.0.1:8000",
-            "status": 200,
-            "cors": null
-          }
-        ]
-      }
-    },
-    {
-      "fase": "determinista",
-      "project_id": "clientes-campanas",
-      "viewport": "movil",
-      "escenario": "entrada-directa",
-      "estado": "APROBADO",
-      "duration_ms": 706,
-      "evidence": {
-        "api": "simulada-vacia-o-no-disponible",
-        "network": [],
-        "requests": [
-          {
-            "url": "http://127.0.0.1:8000/api/v1/visitas/proyecto",
-            "origin": "http://127.0.0.1:8000",
-            "status": 200,
-            "cors": null
-          },
-          {
-            "url": "http://127.0.0.1:8000/api/v1/visitas/registrar",
-            "origin": "http://127.0.0.1:8000",
-            "status": 200,
-            "cors": null
-          },
-          {
-            "url": "http://127.0.0.1:8000/api/v1/visitas",
-            "origin": "http://127.0.0.1:8000",
-            "status": 200,
-            "cors": null
-          }
-        ],
-        "requestsWithoutFixture": []
-      }
-    },
-    {
-      "fase": "determinista",
-      "project_id": "clientes-campanas",
-      "viewport": "movil",
-      "escenario": "spa-clic-atras-adelante",
-      "estado": "APROBADO",
-      "duration_ms": 848,
-      "evidence": {
-        "api": "simulada-vacia-o-no-disponible",
-        "network": [],
-        "requests": [
-          {
-            "url": "http://127.0.0.1:8000/api/v1/visitas/registrar",
-            "origin": "http://127.0.0.1:8000",
-            "status": 200,
-            "cors": null
-          },
-          {
-            "url": "http://127.0.0.1:8000/api/v1/visitas",
-            "origin": "http://127.0.0.1:8000",
-            "status": 200,
-            "cors": null
-          },
-          {
-            "url": "http://127.0.0.1:8000/api/v1/visitas/proyecto",
-            "origin": "http://127.0.0.1:8000",
-            "status": 200,
-            "cors": null
-          }
-        ]
-      }
-    },
-    {
-      "fase": "determinista",
-      "project_id": "clientes-en-movimiento",
-      "viewport": "escritorio",
-      "escenario": "entrada-directa",
-      "estado": "APROBADO",
-      "duration_ms": 1353,
-      "evidence": {
-        "api": "simulada-vacia-o-no-disponible",
-        "network": [],
-        "requests": [
-          {
-            "url": "http://127.0.0.1:8000/api/v1/visitas/registrar",
-            "origin": "http://127.0.0.1:8000",
-            "status": 200,
-            "cors": null
-          },
-          {
-            "url": "http://127.0.0.1:8000/api/v1/visitas/proyecto",
-            "origin": "http://127.0.0.1:8000",
-            "status": 200,
-            "cors": null
-          },
-          {
-            "url": "http://127.0.0.1:8000/api/v1/visitas",
-            "origin": "http://127.0.0.1:8000",
-            "status": 200,
-            "cors": null
-          }
-        ],
-        "requestsWithoutFixture": []
-      }
-    },
-    {
-      "fase": "determinista",
-      "project_id": "clientes-en-movimiento",
-      "viewport": "escritorio",
-      "escenario": "spa-clic-atras-adelante",
-      "estado": "APROBADO",
-      "duration_ms": 1336,
-      "evidence": {
-        "api": "simulada-vacia-o-no-disponible",
-        "network": [],
-        "requests": [
-          {
-            "url": "http://127.0.0.1:8000/api/v1/visitas/registrar",
-            "origin": "http://127.0.0.1:8000",
-            "status": 200,
-            "cors": null
-          },
-          {
-            "url": "http://127.0.0.1:8000/api/v1/visitas",
-            "origin": "http://127.0.0.1:8000",
-            "status": 200,
-            "cors": null
-          },
-          {
-            "url": "http://127.0.0.1:8000/api/v1/visitas/proyecto",
-            "origin": "http://127.0.0.1:8000",
-            "status": 200,
-            "cors": null
-          }
-        ]
-      }
-    },
-    {
-      "fase": "determinista",
-      "project_id": "clientes-en-movimiento",
-      "viewport": "movil",
-      "escenario": "entrada-directa",
-      "estado": "APROBADO",
-      "duration_ms": 1075,
-      "evidence": {
-        "api": "simulada-vacia-o-no-disponible",
-        "network": [],
-        "requests": [
-          {
-            "url": "http://127.0.0.1:8000/api/v1/visitas/registrar",
-            "origin": "http://127.0.0.1:8000",
-            "status": 200,
-            "cors": null
-          },
-          {
-            "url": "http://127.0.0.1:8000/api/v1/visitas/proyecto",
-            "origin": "http://127.0.0.1:8000",
-            "status": 200,
-            "cors": null
-          },
-          {
-            "url": "http://127.0.0.1:8000/api/v1/visitas",
-            "origin": "http://127.0.0.1:8000",
-            "status": 200,
-            "cors": null
-          }
-        ],
-        "requestsWithoutFixture": []
-      }
-    },
-    {
-      "fase": "determinista",
-      "project_id": "clientes-en-movimiento",
-      "viewport": "movil",
-      "escenario": "spa-clic-atras-adelante",
-      "estado": "APROBADO",
-      "duration_ms": 1276,
-      "evidence": {
-        "api": "simulada-vacia-o-no-disponible",
-        "network": [],
-        "requests": [
-          {
-            "url": "http://127.0.0.1:8000/api/v1/visitas/registrar",
-            "origin": "http://127.0.0.1:8000",
-            "status": 200,
-            "cors": null
-          },
-          {
-            "url": "http://127.0.0.1:8000/api/v1/visitas",
-            "origin": "http://127.0.0.1:8000",
-            "status": 200,
-            "cors": null
-          },
-          {
-            "url": "http://127.0.0.1:8000/api/v1/visitas/proyecto",
-            "origin": "http://127.0.0.1:8000",
-            "status": 200,
-            "cors": null
-          }
-        ]
-      }
-    },
-    {
-      "fase": "determinista",
-      "project_id": "gaza-observatorio",
-      "viewport": "escritorio",
-      "escenario": "entrada-directa",
-      "estado": "APROBADO",
-      "duration_ms": 2035,
-      "evidence": {
-        "api": "simulada-vacia-o-no-disponible",
-        "network": [],
-        "requests": [
-          {
-            "url": "http://127.0.0.1:8000/api/v1/visitas/proyecto",
-            "origin": "http://127.0.0.1:8000",
-            "status": 200,
-            "cors": null
-          },
-          {
-            "url": "http://127.0.0.1:8000/api/v1/visitas/registrar",
-            "origin": "http://127.0.0.1:8000",
-            "status": 200,
-            "cors": null
-          },
-          {
-            "url": "http://127.0.0.1:8000/api/v1/visitas",
-            "origin": "http://127.0.0.1:8000",
-            "status": 200,
-            "cors": null
-          }
-        ],
-        "requestsWithoutFixture": []
-      }
-    },
-    {
-      "fase": "determinista",
-      "project_id": "gaza-observatorio",
-      "viewport": "escritorio",
-      "escenario": "spa-clic-atras-adelante",
-      "estado": "APROBADO",
-      "duration_ms": 2510,
-      "evidence": {
-        "api": "simulada-vacia-o-no-disponible",
-        "network": [],
-        "requests": [
-          {
-            "url": "http://127.0.0.1:8000/api/v1/visitas/registrar",
-            "origin": "http://127.0.0.1:8000",
-            "status": 200,
-            "cors": null
-          },
-          {
-            "url": "http://127.0.0.1:8000/api/v1/visitas",
-            "origin": "http://127.0.0.1:8000",
-            "status": 200,
-            "cors": null
-          },
-          {
-            "url": "http://127.0.0.1:8000/api/v1/visitas/proyecto",
-            "origin": "http://127.0.0.1:8000",
-            "status": 200,
-            "cors": null
-          }
-        ]
-      }
-    },
-    {
-      "fase": "determinista",
-      "project_id": "gaza-observatorio",
-      "viewport": "movil",
-      "escenario": "entrada-directa",
-      "estado": "APROBADO",
-      "duration_ms": 1772,
-      "evidence": {
-        "api": "simulada-vacia-o-no-disponible",
-        "network": [],
-        "requests": [
-          {
-            "url": "http://127.0.0.1:8000/api/v1/visitas/registrar",
-            "origin": "http://127.0.0.1:8000",
-            "status": 200,
-            "cors": null
-          },
-          {
-            "url": "http://127.0.0.1:8000/api/v1/visitas/proyecto",
-            "origin": "http://127.0.0.1:8000",
-            "status": 200,
-            "cors": null
-          },
-          {
-            "url": "http://127.0.0.1:8000/api/v1/visitas",
-            "origin": "http://127.0.0.1:8000",
-            "status": 200,
-            "cors": null
-          }
-        ],
-        "requestsWithoutFixture": []
-      }
-    },
-    {
-      "fase": "determinista",
-      "project_id": "gaza-observatorio",
-      "viewport": "movil",
-      "escenario": "spa-clic-atras-adelante",
-      "estado": "APROBADO",
-      "duration_ms": 2159,
-      "evidence": {
-        "api": "simulada-vacia-o-no-disponible",
-        "network": [],
-        "requests": [
-          {
-            "url": "http://127.0.0.1:8000/api/v1/visitas/registrar",
-            "origin": "http://127.0.0.1:8000",
-            "status": 200,
-            "cors": null
-          },
-          {
-            "url": "http://127.0.0.1:8000/api/v1/visitas",
-            "origin": "http://127.0.0.1:8000",
-            "status": 200,
-            "cors": null
-          },
-          {
-            "url": "http://127.0.0.1:8000/api/v1/visitas/proyecto",
-            "origin": "http://127.0.0.1:8000",
-            "status": 200,
-            "cors": null
-          }
-        ]
-      }
-    },
-    {
-      "fase": "determinista",
-      "project_id": "retailops",
-      "viewport": "escritorio",
-      "escenario": "entrada-directa",
-      "estado": "APROBADO",
-      "duration_ms": 537,
-      "evidence": {
-        "api": "simulada-vacia-o-no-disponible",
-        "network": [],
-        "requests": [
-          {
-            "url": "http://127.0.0.1:8000/api/v1/visitas/proyecto",
-            "origin": "http://127.0.0.1:8000",
-            "status": 200,
-            "cors": null
-          },
-          {
-            "url": "http://127.0.0.1:8000/api/v1/visitas/registrar",
-            "origin": "http://127.0.0.1:8000",
-            "status": 200,
-            "cors": null
-          },
-          {
-            "url": "http://127.0.0.1:8000/api/v1/visitas",
-            "origin": "http://127.0.0.1:8000",
-            "status": 200,
-            "cors": null
-          }
-        ],
-        "requestsWithoutFixture": []
-      }
-    },
-    {
-      "fase": "determinista",
-      "project_id": "retailops",
-      "viewport": "escritorio",
-      "escenario": "spa-clic-atras-adelante",
-      "estado": "APROBADO",
-      "duration_ms": 789,
-      "evidence": {
-        "api": "simulada-vacia-o-no-disponible",
-        "network": [],
-        "requests": [
-          {
-            "url": "http://127.0.0.1:8000/api/v1/visitas/registrar",
-            "origin": "http://127.0.0.1:8000",
-            "status": 200,
-            "cors": null
-          },
-          {
-            "url": "http://127.0.0.1:8000/api/v1/visitas",
-            "origin": "http://127.0.0.1:8000",
-            "status": 200,
-            "cors": null
-          },
-          {
-            "url": "http://127.0.0.1:8000/api/v1/visitas/proyecto",
-            "origin": "http://127.0.0.1:8000",
-            "status": 200,
-            "cors": null
-          }
-        ]
-      }
-    },
-    {
-      "fase": "determinista",
-      "project_id": "retailops",
-      "viewport": "movil",
-      "escenario": "entrada-directa",
-      "estado": "APROBADO",
-      "duration_ms": 578,
-      "evidence": {
-        "api": "simulada-vacia-o-no-disponible",
-        "network": [],
-        "requests": [
-          {
-            "url": "http://127.0.0.1:8000/api/v1/visitas/proyecto",
-            "origin": "http://127.0.0.1:8000",
-            "status": 200,
-            "cors": null
-          },
-          {
-            "url": "http://127.0.0.1:8000/api/v1/visitas/registrar",
-            "origin": "http://127.0.0.1:8000",
-            "status": 200,
-            "cors": null
-          },
-          {
-            "url": "http://127.0.0.1:8000/api/v1/visitas",
-            "origin": "http://127.0.0.1:8000",
-            "status": 200,
-            "cors": null
-          }
-        ],
-        "requestsWithoutFixture": []
-      }
-    },
-    {
-      "fase": "determinista",
-      "project_id": "retailops",
-      "viewport": "movil",
-      "escenario": "spa-clic-atras-adelante",
-      "estado": "APROBADO",
-      "duration_ms": 790,
-      "evidence": {
-        "api": "simulada-vacia-o-no-disponible",
-        "network": [],
-        "requests": [
-          {
-            "url": "http://127.0.0.1:8000/api/v1/visitas/registrar",
-            "origin": "http://127.0.0.1:8000",
-            "status": 200,
-            "cors": null
-          },
-          {
-            "url": "http://127.0.0.1:8000/api/v1/visitas",
-            "origin": "http://127.0.0.1:8000",
-            "status": 200,
-            "cors": null
-          },
-          {
-            "url": "http://127.0.0.1:8000/api/v1/visitas/proyecto",
-            "origin": "http://127.0.0.1:8000",
-            "status": 200,
-            "cors": null
-          }
-        ]
-      }
-    },
-    {
-      "fase": "determinista",
-      "project_id": "asistente-investigacion",
-      "viewport": "escritorio",
-      "escenario": "entrada-directa",
-      "estado": "APROBADO",
-      "duration_ms": 643,
-      "evidence": {
-        "api": "simulada-vacia-o-no-disponible",
-        "network": [
-          {
-            "type": "console",
-            "text": "Failed to load resource: the server responded with a status of 503 (Service Unavailable)"
-          }
-        ],
-        "requests": [
-          {
-            "url": "http://127.0.0.1:8000/api/v1/visitas/proyecto",
-            "origin": "http://127.0.0.1:8000",
-            "status": 200,
-            "cors": null
-          },
-          {
-            "url": "http://127.0.0.1:8000/api/v1/visitas/registrar",
-            "origin": "http://127.0.0.1:8000",
-            "status": 200,
-            "cors": null
-          },
-          {
-            "url": "http://127.0.0.1:8000/api/v1/visitas",
-            "origin": "http://127.0.0.1:8000",
-            "status": 200,
-            "cors": null
-          },
-          {
-            "url": "http://127.0.0.1:8010/api/v1/briefing-banxico/health",
-            "origin": "http://127.0.0.1:8010",
-            "status": 503,
-            "cors": "http://127.0.0.1:8000"
-          }
-        ],
-        "requestsWithoutFixture": [
-          "/api/v1/briefing-banxico/health"
-        ]
-      }
-    },
-    {
-      "fase": "determinista",
-      "project_id": "asistente-investigacion",
-      "viewport": "escritorio",
-      "escenario": "spa-clic-atras-adelante",
-      "estado": "APROBADO",
-      "duration_ms": 692,
-      "evidence": {
-        "api": "simulada-vacia-o-no-disponible",
-        "network": [
-          {
-            "type": "console",
-            "text": "Failed to load resource: the server responded with a status of 503 (Service Unavailable)"
-          }
-        ],
-        "requests": [
-          {
-            "url": "http://127.0.0.1:8000/api/v1/visitas/registrar",
-            "origin": "http://127.0.0.1:8000",
-            "status": 200,
-            "cors": null
-          },
-          {
-            "url": "http://127.0.0.1:8000/api/v1/visitas",
-            "origin": "http://127.0.0.1:8000",
-            "status": 200,
-            "cors": null
-          },
-          {
-            "url": "http://127.0.0.1:8000/api/v1/visitas/proyecto",
-            "origin": "http://127.0.0.1:8000",
-            "status": 200,
-            "cors": null
-          },
-          {
-            "url": "http://127.0.0.1:8010/api/v1/briefing-banxico/health",
-            "origin": "http://127.0.0.1:8010",
-            "status": 503,
-            "cors": "http://127.0.0.1:8000"
-          }
-        ]
-      }
-    },
-    {
-      "fase": "determinista",
-      "project_id": "asistente-investigacion",
-      "viewport": "movil",
-      "escenario": "entrada-directa",
-      "estado": "APROBADO",
-      "duration_ms": 539,
-      "evidence": {
-        "api": "simulada-vacia-o-no-disponible",
-        "network": [
-          {
-            "type": "console",
-            "text": "Failed to load resource: the server responded with a status of 503 (Service Unavailable)"
-          }
-        ],
-        "requests": [
-          {
-            "url": "http://127.0.0.1:8000/api/v1/visitas/registrar",
-            "origin": "http://127.0.0.1:8000",
-            "status": 200,
-            "cors": null
-          },
-          {
-            "url": "http://127.0.0.1:8000/api/v1/visitas/proyecto",
-            "origin": "http://127.0.0.1:8000",
-            "status": 200,
-            "cors": null
-          },
-          {
-            "url": "http://127.0.0.1:8000/api/v1/visitas",
-            "origin": "http://127.0.0.1:8000",
-            "status": 200,
-            "cors": null
-          },
-          {
-            "url": "http://127.0.0.1:8010/api/v1/briefing-banxico/health",
-            "origin": "http://127.0.0.1:8010",
-            "status": 503,
-            "cors": "http://127.0.0.1:8000"
-          }
-        ],
-        "requestsWithoutFixture": [
-          "/api/v1/briefing-banxico/health"
-        ]
-      }
-    },
-    {
-      "fase": "determinista",
-      "project_id": "asistente-investigacion",
-      "viewport": "movil",
-      "escenario": "spa-clic-atras-adelante",
-      "estado": "APROBADO",
-      "duration_ms": 638,
-      "evidence": {
-        "api": "simulada-vacia-o-no-disponible",
-        "network": [
-          {
-            "type": "console",
-            "text": "Failed to load resource: the server responded with a status of 503 (Service Unavailable)"
-          }
-        ],
-        "requests": [
-          {
-            "url": "http://127.0.0.1:8000/api/v1/visitas/registrar",
-            "origin": "http://127.0.0.1:8000",
-            "status": 200,
-            "cors": null
-          },
-          {
-            "url": "http://127.0.0.1:8000/api/v1/visitas",
-            "origin": "http://127.0.0.1:8000",
-            "status": 200,
-            "cors": null
-          },
-          {
-            "url": "http://127.0.0.1:8000/api/v1/visitas/proyecto",
-            "origin": "http://127.0.0.1:8000",
-            "status": 200,
-            "cors": null
-          },
-          {
-            "url": "http://127.0.0.1:8010/api/v1/briefing-banxico/health",
-            "origin": "http://127.0.0.1:8010",
-            "status": 503,
-            "cors": "http://127.0.0.1:8000"
-          }
-        ]
-      }
-    },
-    {
-      "fase": "determinista",
-      "project_id": "copiloto-nl-sql",
-      "viewport": "escritorio",
-      "escenario": "entrada-directa",
-      "estado": "APROBADO",
-      "duration_ms": 495,
-      "evidence": {
-        "api": "simulada-vacia-o-no-disponible",
-        "network": [
-          {
-            "type": "console",
-            "text": "Failed to load resource: the server responded with a status of 503 (Service Unavailable)"
-          }
-        ],
-        "requests": [
-          {
-            "url": "http://127.0.0.1:8000/api/v1/visitas/proyecto",
-            "origin": "http://127.0.0.1:8000",
-            "status": 200,
-            "cors": null
-          },
-          {
-            "url": "http://127.0.0.1:8000/api/v1/visitas/registrar",
-            "origin": "http://127.0.0.1:8000",
-            "status": 200,
-            "cors": null
-          },
-          {
-            "url": "http://127.0.0.1:8000/api/v1/visitas",
-            "origin": "http://127.0.0.1:8000",
-            "status": 200,
-            "cors": null
-          },
-          {
-            "url": "http://127.0.0.1:8010/api/v1/copiloto-nl-sql/health",
-            "origin": "http://127.0.0.1:8010",
-            "status": 503,
-            "cors": "http://127.0.0.1:8000"
-          }
-        ],
-        "requestsWithoutFixture": [
-          "/api/v1/copiloto-nl-sql/health"
-        ]
-      }
-    },
-    {
-      "fase": "determinista",
-      "project_id": "copiloto-nl-sql",
-      "viewport": "escritorio",
-      "escenario": "spa-clic-atras-adelante",
-      "estado": "APROBADO",
-      "duration_ms": 700,
-      "evidence": {
-        "api": "simulada-vacia-o-no-disponible",
-        "network": [
-          {
-            "type": "requestfailed",
-            "url": "http://127.0.0.1:8000/dashboards/copiloto-nl-sql/data.json",
-            "reason": "net::ERR_ABORTED"
-          },
-          {
-            "type": "requestfailed",
-            "url": "http://127.0.0.1:8010/api/v1/copiloto-nl-sql/health",
-            "reason": "net::ERR_ABORTED"
-          },
-          {
-            "type": "console",
-            "text": "Failed to load resource: the server responded with a status of 503 (Service Unavailable)"
-          }
-        ],
-        "requests": [
-          {
-            "url": "http://127.0.0.1:8000/api/v1/visitas/registrar",
-            "origin": "http://127.0.0.1:8000",
-            "status": 200,
-            "cors": null
-          },
-          {
-            "url": "http://127.0.0.1:8000/api/v1/visitas",
-            "origin": "http://127.0.0.1:8000",
-            "status": 200,
-            "cors": null
-          },
-          {
-            "url": "http://127.0.0.1:8000/api/v1/visitas/proyecto",
-            "origin": "http://127.0.0.1:8000",
-            "status": 200,
-            "cors": null
-          },
-          {
-            "url": "http://127.0.0.1:8010/api/v1/copiloto-nl-sql/health",
-            "origin": "http://127.0.0.1:8010",
-            "status": 503,
-            "cors": "http://127.0.0.1:8000"
-          }
-        ]
-      }
-    },
-    {
-      "fase": "determinista",
-      "project_id": "copiloto-nl-sql",
-      "viewport": "movil",
-      "escenario": "entrada-directa",
-      "estado": "APROBADO",
-      "duration_ms": 461,
-      "evidence": {
-        "api": "simulada-vacia-o-no-disponible",
-        "network": [
-          {
-            "type": "console",
-            "text": "Failed to load resource: the server responded with a status of 503 (Service Unavailable)"
-          }
-        ],
-        "requests": [
-          {
-            "url": "http://127.0.0.1:8000/api/v1/visitas/registrar",
-            "origin": "http://127.0.0.1:8000",
-            "status": 200,
-            "cors": null
-          },
-          {
-            "url": "http://127.0.0.1:8000/api/v1/visitas/proyecto",
-            "origin": "http://127.0.0.1:8000",
-            "status": 200,
-            "cors": null
-          },
-          {
-            "url": "http://127.0.0.1:8000/api/v1/visitas",
-            "origin": "http://127.0.0.1:8000",
-            "status": 200,
-            "cors": null
-          },
-          {
-            "url": "http://127.0.0.1:8010/api/v1/copiloto-nl-sql/health",
-            "origin": "http://127.0.0.1:8010",
-            "status": 503,
-            "cors": "http://127.0.0.1:8000"
-          }
-        ],
-        "requestsWithoutFixture": [
-          "/api/v1/copiloto-nl-sql/health"
-        ]
-      }
-    },
-    {
-      "fase": "determinista",
-      "project_id": "copiloto-nl-sql",
-      "viewport": "movil",
-      "escenario": "spa-clic-atras-adelante",
-      "estado": "APROBADO",
-      "duration_ms": 663,
-      "evidence": {
-        "api": "simulada-vacia-o-no-disponible",
-        "network": [
-          {
-            "type": "console",
-            "text": "Failed to load resource: the server responded with a status of 503 (Service Unavailable)"
-          }
-        ],
-        "requests": [
-          {
-            "url": "http://127.0.0.1:8000/api/v1/visitas/registrar",
-            "origin": "http://127.0.0.1:8000",
-            "status": 200,
-            "cors": null
-          },
-          {
-            "url": "http://127.0.0.1:8000/api/v1/visitas",
-            "origin": "http://127.0.0.1:8000",
-            "status": 200,
-            "cors": null
-          },
-          {
-            "url": "http://127.0.0.1:8000/api/v1/visitas/proyecto",
-            "origin": "http://127.0.0.1:8000",
-            "status": 200,
-            "cors": null
-          },
-          {
-            "url": "http://127.0.0.1:8010/api/v1/copiloto-nl-sql/health",
-            "origin": "http://127.0.0.1:8010",
-            "status": 503,
-            "cors": "http://127.0.0.1:8000"
-          }
-        ]
-      }
-    },
-    {
-      "fase": "determinista",
-      "project_id": "data-incident-commander",
-      "viewport": "escritorio",
-      "escenario": "entrada-directa",
-      "estado": "APROBADO",
-      "duration_ms": 543,
-      "evidence": {
-        "api": "simulada-vacia-o-no-disponible",
-        "network": [],
-        "requests": [
-          {
-            "url": "http://127.0.0.1:8000/api/v1/visitas/registrar",
-            "origin": "http://127.0.0.1:8000",
-            "status": 200,
-            "cors": null
-          },
-          {
-            "url": "http://127.0.0.1:8000/api/v1/visitas/proyecto",
-            "origin": "http://127.0.0.1:8000",
-            "status": 200,
-            "cors": null
-          },
-          {
-            "url": "http://127.0.0.1:8000/api/v1/visitas",
-            "origin": "http://127.0.0.1:8000",
-            "status": 200,
-            "cors": null
-          }
-        ],
-        "requestsWithoutFixture": []
-      }
-    },
-    {
-      "fase": "determinista",
-      "project_id": "data-incident-commander",
-      "viewport": "escritorio",
-      "escenario": "spa-clic-atras-adelante",
-      "estado": "APROBADO",
-      "duration_ms": 703,
-      "evidence": {
-        "api": "simulada-vacia-o-no-disponible",
-        "network": [],
-        "requests": [
-          {
-            "url": "http://127.0.0.1:8000/api/v1/visitas/registrar",
-            "origin": "http://127.0.0.1:8000",
-            "status": 200,
-            "cors": null
-          },
-          {
-            "url": "http://127.0.0.1:8000/api/v1/visitas",
-            "origin": "http://127.0.0.1:8000",
-            "status": 200,
-            "cors": null
-          },
-          {
-            "url": "http://127.0.0.1:8000/api/v1/visitas/proyecto",
-            "origin": "http://127.0.0.1:8000",
-            "status": 200,
-            "cors": null
-          }
-        ]
-      }
-    },
-    {
-      "fase": "determinista",
-      "project_id": "data-incident-commander",
-      "viewport": "movil",
-      "escenario": "entrada-directa",
-      "estado": "APROBADO",
-      "duration_ms": 570,
-      "evidence": {
-        "api": "simulada-vacia-o-no-disponible",
-        "network": [],
-        "requests": [
-          {
-            "url": "http://127.0.0.1:8000/api/v1/visitas/registrar",
-            "origin": "http://127.0.0.1:8000",
-            "status": 200,
-            "cors": null
-          },
-          {
-            "url": "http://127.0.0.1:8000/api/v1/visitas/proyecto",
-            "origin": "http://127.0.0.1:8000",
-            "status": 200,
-            "cors": null
-          },
-          {
-            "url": "http://127.0.0.1:8000/api/v1/visitas",
-            "origin": "http://127.0.0.1:8000",
-            "status": 200,
-            "cors": null
-          }
-        ],
-        "requestsWithoutFixture": []
-      }
-    },
-    {
-      "fase": "determinista",
-      "project_id": "data-incident-commander",
-      "viewport": "movil",
-      "escenario": "spa-clic-atras-adelante",
-      "estado": "APROBADO",
-      "duration_ms": 656,
-      "evidence": {
-        "api": "simulada-vacia-o-no-disponible",
-        "network": [],
-        "requests": [
-          {
-            "url": "http://127.0.0.1:8000/api/v1/visitas/registrar",
-            "origin": "http://127.0.0.1:8000",
-            "status": 200,
-            "cors": null
-          },
-          {
-            "url": "http://127.0.0.1:8000/api/v1/visitas",
-            "origin": "http://127.0.0.1:8000",
-            "status": 200,
-            "cors": null
-          },
-          {
-            "url": "http://127.0.0.1:8000/api/v1/visitas/proyecto",
-            "origin": "http://127.0.0.1:8000",
-            "status": 200,
-            "cors": null
-          }
-        ]
-      }
-    },
-    {
-      "fase": "determinista",
-      "project_id": "the-ripple-room",
-      "viewport": "escritorio",
-      "escenario": "entrada-directa",
-      "estado": "APROBADO",
-      "duration_ms": 623,
-      "evidence": {
-        "api": "simulada-vacia-o-no-disponible",
-        "network": [],
-        "requests": [
-          {
-            "url": "http://127.0.0.1:8000/api/v1/visitas/proyecto",
-            "origin": "http://127.0.0.1:8000",
-            "status": 200,
-            "cors": null
-          },
-          {
-            "url": "http://127.0.0.1:8000/api/v1/visitas/registrar",
-            "origin": "http://127.0.0.1:8000",
-            "status": 200,
-            "cors": null
-          },
-          {
-            "url": "http://127.0.0.1:8000/api/v1/visitas",
-            "origin": "http://127.0.0.1:8000",
-            "status": 200,
-            "cors": null
-          }
-        ],
-        "requestsWithoutFixture": []
-      }
-    },
-    {
-      "fase": "determinista",
-      "project_id": "the-ripple-room",
-      "viewport": "escritorio",
-      "escenario": "spa-clic-atras-adelante",
-      "estado": "APROBADO",
-      "duration_ms": 983,
-      "evidence": {
-        "api": "simulada-vacia-o-no-disponible",
-        "network": [],
-        "requests": [
-          {
-            "url": "http://127.0.0.1:8000/api/v1/visitas/registrar",
-            "origin": "http://127.0.0.1:8000",
-            "status": 200,
-            "cors": null
-          },
-          {
-            "url": "http://127.0.0.1:8000/api/v1/visitas",
-            "origin": "http://127.0.0.1:8000",
-            "status": 200,
-            "cors": null
-          },
-          {
-            "url": "http://127.0.0.1:8000/api/v1/visitas/proyecto",
-            "origin": "http://127.0.0.1:8000",
-            "status": 200,
-            "cors": null
-          }
-        ]
-      }
-    },
-    {
-      "fase": "determinista",
-      "project_id": "the-ripple-room",
-      "viewport": "movil",
-      "escenario": "entrada-directa",
-      "estado": "APROBADO",
-      "duration_ms": 640,
-      "evidence": {
-        "api": "simulada-vacia-o-no-disponible",
-        "network": [],
-        "requests": [
-          {
-            "url": "http://127.0.0.1:8000/api/v1/visitas/registrar",
-            "origin": "http://127.0.0.1:8000",
-            "status": 200,
-            "cors": null
-          },
-          {
-            "url": "http://127.0.0.1:8000/api/v1/visitas/proyecto",
-            "origin": "http://127.0.0.1:8000",
-            "status": 200,
-            "cors": null
-          },
-          {
-            "url": "http://127.0.0.1:8000/api/v1/visitas",
-            "origin": "http://127.0.0.1:8000",
-            "status": 200,
-            "cors": null
-          }
-        ],
-        "requestsWithoutFixture": []
-      }
-    },
-    {
-      "fase": "determinista",
-      "project_id": "the-ripple-room",
-      "viewport": "movil",
-      "escenario": "spa-clic-atras-adelante",
-      "estado": "APROBADO",
-      "duration_ms": 744,
-      "evidence": {
-        "api": "simulada-vacia-o-no-disponible",
-        "network": [],
-        "requests": [
-          {
-            "url": "http://127.0.0.1:8000/api/v1/visitas/registrar",
-            "origin": "http://127.0.0.1:8000",
-            "status": 200,
-            "cors": null
-          },
-          {
-            "url": "http://127.0.0.1:8000/api/v1/visitas",
-            "origin": "http://127.0.0.1:8000",
-            "status": 200,
-            "cors": null
-          },
-          {
-            "url": "http://127.0.0.1:8000/api/v1/visitas/proyecto",
-            "origin": "http://127.0.0.1:8000",
-            "status": 200,
-            "cors": null
-          }
-        ]
-      }
-    },
-    {
-      "fase": "determinista",
-      "project_id": "kilometro-cero",
       "viewport": "escritorio",
       "escenario": "entrada-directa",
       "estado": "APROBADO",
       "duration_ms": 937,
       "evidence": {
         "api": "simulada-vacia-o-no-disponible",
+        "network": [
+          {
+            "type": "console",
+            "text": "Failed to load resource: the server responded with a status of 503 (Service Unavailable)"
+          }
+        ],
+        "requests": [
+          {
+            "url": "http://127.0.0.1:8000/api/v1/visitas/proyecto",
+            "origin": "http://127.0.0.1:8000",
+            "status": 200,
+            "cors": null
+          },
+          {
+            "url": "http://127.0.0.1:8000/api/v1/visitas/registrar",
+            "origin": "http://127.0.0.1:8000",
+            "status": 200,
+            "cors": null
+          },
+          {
+            "url": "http://127.0.0.1:8000/api/v1/visitas",
+            "origin": "http://127.0.0.1:8000",
+            "status": 200,
+            "cors": null
+          },
+          {
+            "url": "http://127.0.0.1:8000/api/v1/comercial/m5/estado",
+            "origin": "http://127.0.0.1:8000",
+            "status": 503,
+            "cors": null
+          }
+        ],
+        "requestsWithoutFixture": [
+          "/api/v1/comercial/m5/estado"
+        ]
+      }
+    },
+    {
+      "fase": "determinista",
+      "project_id": "atlas-comercial",
+      "viewport": "escritorio",
+      "escenario": "spa-clic-atras-adelante",
+      "estado": "APROBADO",
+      "duration_ms": 980,
+      "evidence": {
+        "api": "simulada-vacia-o-no-disponible",
+        "network": [
+          {
+            "type": "console",
+            "text": "Failed to load resource: the server responded with a status of 503 (Service Unavailable)"
+          }
+        ],
+        "requests": [
+          {
+            "url": "http://127.0.0.1:8000/api/v1/visitas/registrar",
+            "origin": "http://127.0.0.1:8000",
+            "status": 200,
+            "cors": null
+          },
+          {
+            "url": "http://127.0.0.1:8000/api/v1/visitas",
+            "origin": "http://127.0.0.1:8000",
+            "status": 200,
+            "cors": null
+          },
+          {
+            "url": "http://127.0.0.1:8000/api/v1/visitas/proyecto",
+            "origin": "http://127.0.0.1:8000",
+            "status": 200,
+            "cors": null
+          },
+          {
+            "url": "http://127.0.0.1:8000/api/v1/comercial/m5/estado",
+            "origin": "http://127.0.0.1:8000",
+            "status": 503,
+            "cors": null
+          }
+        ]
+      }
+    },
+    {
+      "fase": "determinista",
+      "project_id": "atlas-comercial",
+      "viewport": "movil",
+      "escenario": "entrada-directa",
+      "estado": "APROBADO",
+      "duration_ms": 885,
+      "evidence": {
+        "api": "simulada-vacia-o-no-disponible",
+        "network": [
+          {
+            "type": "console",
+            "text": "Failed to load resource: the server responded with a status of 503 (Service Unavailable)"
+          }
+        ],
+        "requests": [
+          {
+            "url": "http://127.0.0.1:8000/api/v1/visitas/proyecto",
+            "origin": "http://127.0.0.1:8000",
+            "status": 200,
+            "cors": null
+          },
+          {
+            "url": "http://127.0.0.1:8000/api/v1/visitas/registrar",
+            "origin": "http://127.0.0.1:8000",
+            "status": 200,
+            "cors": null
+          },
+          {
+            "url": "http://127.0.0.1:8000/api/v1/visitas",
+            "origin": "http://127.0.0.1:8000",
+            "status": 200,
+            "cors": null
+          },
+          {
+            "url": "http://127.0.0.1:8000/api/v1/comercial/m5/estado",
+            "origin": "http://127.0.0.1:8000",
+            "status": 503,
+            "cors": null
+          }
+        ],
+        "requestsWithoutFixture": [
+          "/api/v1/comercial/m5/estado"
+        ]
+      }
+    },
+    {
+      "fase": "determinista",
+      "project_id": "atlas-comercial",
+      "viewport": "movil",
+      "escenario": "spa-clic-atras-adelante",
+      "estado": "APROBADO",
+      "duration_ms": 1203,
+      "evidence": {
+        "api": "simulada-vacia-o-no-disponible",
+        "network": [
+          {
+            "type": "console",
+            "text": "Failed to load resource: the server responded with a status of 503 (Service Unavailable)"
+          },
+          {
+            "type": "console",
+            "text": "Failed to load resource: the server responded with a status of 503 (Service Unavailable)"
+          },
+          {
+            "type": "console",
+            "text": "Failed to load resource: the server responded with a status of 503 (Service Unavailable)"
+          }
+        ],
+        "requests": [
+          {
+            "url": "http://127.0.0.1:8000/api/v1/visitas/registrar",
+            "origin": "http://127.0.0.1:8000",
+            "status": 200,
+            "cors": null
+          },
+          {
+            "url": "http://127.0.0.1:8000/api/v1/visitas",
+            "origin": "http://127.0.0.1:8000",
+            "status": 200,
+            "cors": null
+          },
+          {
+            "url": "http://127.0.0.1:8000/api/v1/visitas/proyecto",
+            "origin": "http://127.0.0.1:8000",
+            "status": 200,
+            "cors": null
+          },
+          {
+            "url": "http://127.0.0.1:8000/api/v1/comercial/m5/estado",
+            "origin": "http://127.0.0.1:8000",
+            "status": 503,
+            "cors": null
+          },
+          {
+            "url": "http://127.0.0.1:8000/api/v1/comercial/m5/estado",
+            "origin": "http://127.0.0.1:8000",
+            "status": 503,
+            "cors": null
+          },
+          {
+            "url": "http://127.0.0.1:8000/api/v1/comercial/m5/estado",
+            "origin": "http://127.0.0.1:8000",
+            "status": 503,
+            "cors": null
+          }
+        ]
+      }
+    },
+    {
+      "fase": "determinista",
+      "project_id": "clientes-campanas",
+      "viewport": "escritorio",
+      "escenario": "entrada-directa",
+      "estado": "APROBADO",
+      "duration_ms": 888,
+      "evidence": {
+        "api": "simulada-vacia-o-no-disponible",
         "network": [],
         "requests": [
           {
@@ -2494,11 +1287,1165 @@
     },
     {
       "fase": "determinista",
+      "project_id": "clientes-campanas",
+      "viewport": "escritorio",
+      "escenario": "spa-clic-atras-adelante",
+      "estado": "APROBADO",
+      "duration_ms": 1023,
+      "evidence": {
+        "api": "simulada-vacia-o-no-disponible",
+        "network": [],
+        "requests": [
+          {
+            "url": "http://127.0.0.1:8000/api/v1/visitas/registrar",
+            "origin": "http://127.0.0.1:8000",
+            "status": 200,
+            "cors": null
+          },
+          {
+            "url": "http://127.0.0.1:8000/api/v1/visitas",
+            "origin": "http://127.0.0.1:8000",
+            "status": 200,
+            "cors": null
+          },
+          {
+            "url": "http://127.0.0.1:8000/api/v1/visitas/proyecto",
+            "origin": "http://127.0.0.1:8000",
+            "status": 200,
+            "cors": null
+          }
+        ]
+      }
+    },
+    {
+      "fase": "determinista",
+      "project_id": "clientes-campanas",
+      "viewport": "movil",
+      "escenario": "entrada-directa",
+      "estado": "APROBADO",
+      "duration_ms": 820,
+      "evidence": {
+        "api": "simulada-vacia-o-no-disponible",
+        "network": [],
+        "requests": [
+          {
+            "url": "http://127.0.0.1:8000/api/v1/visitas/registrar",
+            "origin": "http://127.0.0.1:8000",
+            "status": 200,
+            "cors": null
+          },
+          {
+            "url": "http://127.0.0.1:8000/api/v1/visitas/proyecto",
+            "origin": "http://127.0.0.1:8000",
+            "status": 200,
+            "cors": null
+          },
+          {
+            "url": "http://127.0.0.1:8000/api/v1/visitas",
+            "origin": "http://127.0.0.1:8000",
+            "status": 200,
+            "cors": null
+          }
+        ],
+        "requestsWithoutFixture": []
+      }
+    },
+    {
+      "fase": "determinista",
+      "project_id": "clientes-campanas",
+      "viewport": "movil",
+      "escenario": "spa-clic-atras-adelante",
+      "estado": "APROBADO",
+      "duration_ms": 931,
+      "evidence": {
+        "api": "simulada-vacia-o-no-disponible",
+        "network": [],
+        "requests": [
+          {
+            "url": "http://127.0.0.1:8000/api/v1/visitas/registrar",
+            "origin": "http://127.0.0.1:8000",
+            "status": 200,
+            "cors": null
+          },
+          {
+            "url": "http://127.0.0.1:8000/api/v1/visitas",
+            "origin": "http://127.0.0.1:8000",
+            "status": 200,
+            "cors": null
+          },
+          {
+            "url": "http://127.0.0.1:8000/api/v1/visitas/proyecto",
+            "origin": "http://127.0.0.1:8000",
+            "status": 200,
+            "cors": null
+          }
+        ]
+      }
+    },
+    {
+      "fase": "determinista",
+      "project_id": "clientes-en-movimiento",
+      "viewport": "escritorio",
+      "escenario": "entrada-directa",
+      "estado": "APROBADO",
+      "duration_ms": 1236,
+      "evidence": {
+        "api": "simulada-vacia-o-no-disponible",
+        "network": [],
+        "requests": [
+          {
+            "url": "http://127.0.0.1:8000/api/v1/visitas/proyecto",
+            "origin": "http://127.0.0.1:8000",
+            "status": 200,
+            "cors": null
+          },
+          {
+            "url": "http://127.0.0.1:8000/api/v1/visitas/registrar",
+            "origin": "http://127.0.0.1:8000",
+            "status": 200,
+            "cors": null
+          },
+          {
+            "url": "http://127.0.0.1:8000/api/v1/visitas",
+            "origin": "http://127.0.0.1:8000",
+            "status": 200,
+            "cors": null
+          }
+        ],
+        "requestsWithoutFixture": []
+      }
+    },
+    {
+      "fase": "determinista",
+      "project_id": "clientes-en-movimiento",
+      "viewport": "escritorio",
+      "escenario": "spa-clic-atras-adelante",
+      "estado": "APROBADO",
+      "duration_ms": 1391,
+      "evidence": {
+        "api": "simulada-vacia-o-no-disponible",
+        "network": [
+          {
+            "type": "requestfailed",
+            "url": "http://127.0.0.1:8000/dashboards/clientes-en-movimiento/index.html",
+            "reason": "net::ERR_ABORTED"
+          }
+        ],
+        "requests": [
+          {
+            "url": "http://127.0.0.1:8000/api/v1/visitas/registrar",
+            "origin": "http://127.0.0.1:8000",
+            "status": 200,
+            "cors": null
+          },
+          {
+            "url": "http://127.0.0.1:8000/api/v1/visitas",
+            "origin": "http://127.0.0.1:8000",
+            "status": 200,
+            "cors": null
+          },
+          {
+            "url": "http://127.0.0.1:8000/api/v1/visitas/proyecto",
+            "origin": "http://127.0.0.1:8000",
+            "status": 200,
+            "cors": null
+          }
+        ]
+      }
+    },
+    {
+      "fase": "determinista",
+      "project_id": "clientes-en-movimiento",
+      "viewport": "movil",
+      "escenario": "entrada-directa",
+      "estado": "APROBADO",
+      "duration_ms": 1370,
+      "evidence": {
+        "api": "simulada-vacia-o-no-disponible",
+        "network": [],
+        "requests": [
+          {
+            "url": "http://127.0.0.1:8000/api/v1/visitas/proyecto",
+            "origin": "http://127.0.0.1:8000",
+            "status": 200,
+            "cors": null
+          },
+          {
+            "url": "http://127.0.0.1:8000/api/v1/visitas/registrar",
+            "origin": "http://127.0.0.1:8000",
+            "status": 200,
+            "cors": null
+          },
+          {
+            "url": "http://127.0.0.1:8000/api/v1/visitas",
+            "origin": "http://127.0.0.1:8000",
+            "status": 200,
+            "cors": null
+          }
+        ],
+        "requestsWithoutFixture": []
+      }
+    },
+    {
+      "fase": "determinista",
+      "project_id": "clientes-en-movimiento",
+      "viewport": "movil",
+      "escenario": "spa-clic-atras-adelante",
+      "estado": "APROBADO",
+      "duration_ms": 1372,
+      "evidence": {
+        "api": "simulada-vacia-o-no-disponible",
+        "network": [],
+        "requests": [
+          {
+            "url": "http://127.0.0.1:8000/api/v1/visitas/registrar",
+            "origin": "http://127.0.0.1:8000",
+            "status": 200,
+            "cors": null
+          },
+          {
+            "url": "http://127.0.0.1:8000/api/v1/visitas",
+            "origin": "http://127.0.0.1:8000",
+            "status": 200,
+            "cors": null
+          },
+          {
+            "url": "http://127.0.0.1:8000/api/v1/visitas/proyecto",
+            "origin": "http://127.0.0.1:8000",
+            "status": 200,
+            "cors": null
+          }
+        ]
+      }
+    },
+    {
+      "fase": "determinista",
+      "project_id": "gaza-observatorio",
+      "viewport": "escritorio",
+      "escenario": "entrada-directa",
+      "estado": "APROBADO",
+      "duration_ms": 2504,
+      "evidence": {
+        "api": "simulada-vacia-o-no-disponible",
+        "network": [],
+        "requests": [
+          {
+            "url": "http://127.0.0.1:8000/api/v1/visitas/proyecto",
+            "origin": "http://127.0.0.1:8000",
+            "status": 200,
+            "cors": null
+          },
+          {
+            "url": "http://127.0.0.1:8000/api/v1/visitas/registrar",
+            "origin": "http://127.0.0.1:8000",
+            "status": 200,
+            "cors": null
+          },
+          {
+            "url": "http://127.0.0.1:8000/api/v1/visitas",
+            "origin": "http://127.0.0.1:8000",
+            "status": 200,
+            "cors": null
+          }
+        ],
+        "requestsWithoutFixture": []
+      }
+    },
+    {
+      "fase": "determinista",
+      "project_id": "gaza-observatorio",
+      "viewport": "escritorio",
+      "escenario": "spa-clic-atras-adelante",
+      "estado": "APROBADO",
+      "duration_ms": 2609,
+      "evidence": {
+        "api": "simulada-vacia-o-no-disponible",
+        "network": [],
+        "requests": [
+          {
+            "url": "http://127.0.0.1:8000/api/v1/visitas/registrar",
+            "origin": "http://127.0.0.1:8000",
+            "status": 200,
+            "cors": null
+          },
+          {
+            "url": "http://127.0.0.1:8000/api/v1/visitas",
+            "origin": "http://127.0.0.1:8000",
+            "status": 200,
+            "cors": null
+          },
+          {
+            "url": "http://127.0.0.1:8000/api/v1/visitas/proyecto",
+            "origin": "http://127.0.0.1:8000",
+            "status": 200,
+            "cors": null
+          }
+        ]
+      }
+    },
+    {
+      "fase": "determinista",
+      "project_id": "gaza-observatorio",
+      "viewport": "movil",
+      "escenario": "entrada-directa",
+      "estado": "APROBADO",
+      "duration_ms": 2096,
+      "evidence": {
+        "api": "simulada-vacia-o-no-disponible",
+        "network": [],
+        "requests": [
+          {
+            "url": "http://127.0.0.1:8000/api/v1/visitas/proyecto",
+            "origin": "http://127.0.0.1:8000",
+            "status": 200,
+            "cors": null
+          },
+          {
+            "url": "http://127.0.0.1:8000/api/v1/visitas/registrar",
+            "origin": "http://127.0.0.1:8000",
+            "status": 200,
+            "cors": null
+          },
+          {
+            "url": "http://127.0.0.1:8000/api/v1/visitas",
+            "origin": "http://127.0.0.1:8000",
+            "status": 200,
+            "cors": null
+          }
+        ],
+        "requestsWithoutFixture": []
+      }
+    },
+    {
+      "fase": "determinista",
+      "project_id": "gaza-observatorio",
+      "viewport": "movil",
+      "escenario": "spa-clic-atras-adelante",
+      "estado": "APROBADO",
+      "duration_ms": 2440,
+      "evidence": {
+        "api": "simulada-vacia-o-no-disponible",
+        "network": [],
+        "requests": [
+          {
+            "url": "http://127.0.0.1:8000/api/v1/visitas/registrar",
+            "origin": "http://127.0.0.1:8000",
+            "status": 200,
+            "cors": null
+          },
+          {
+            "url": "http://127.0.0.1:8000/api/v1/visitas",
+            "origin": "http://127.0.0.1:8000",
+            "status": 200,
+            "cors": null
+          },
+          {
+            "url": "http://127.0.0.1:8000/api/v1/visitas/proyecto",
+            "origin": "http://127.0.0.1:8000",
+            "status": 200,
+            "cors": null
+          }
+        ]
+      }
+    },
+    {
+      "fase": "determinista",
+      "project_id": "retailops",
+      "viewport": "escritorio",
+      "escenario": "entrada-directa",
+      "estado": "APROBADO",
+      "duration_ms": 815,
+      "evidence": {
+        "api": "simulada-vacia-o-no-disponible",
+        "network": [],
+        "requests": [
+          {
+            "url": "http://127.0.0.1:8000/api/v1/visitas/proyecto",
+            "origin": "http://127.0.0.1:8000",
+            "status": 200,
+            "cors": null
+          },
+          {
+            "url": "http://127.0.0.1:8000/api/v1/visitas/registrar",
+            "origin": "http://127.0.0.1:8000",
+            "status": 200,
+            "cors": null
+          },
+          {
+            "url": "http://127.0.0.1:8000/api/v1/visitas",
+            "origin": "http://127.0.0.1:8000",
+            "status": 200,
+            "cors": null
+          }
+        ],
+        "requestsWithoutFixture": []
+      }
+    },
+    {
+      "fase": "determinista",
+      "project_id": "retailops",
+      "viewport": "escritorio",
+      "escenario": "spa-clic-atras-adelante",
+      "estado": "APROBADO",
+      "duration_ms": 987,
+      "evidence": {
+        "api": "simulada-vacia-o-no-disponible",
+        "network": [
+          {
+            "type": "requestfailed",
+            "url": "http://127.0.0.1:8000/dashboards/retailops/index.html",
+            "reason": "net::ERR_ABORTED"
+          }
+        ],
+        "requests": [
+          {
+            "url": "http://127.0.0.1:8000/api/v1/visitas/registrar",
+            "origin": "http://127.0.0.1:8000",
+            "status": 200,
+            "cors": null
+          },
+          {
+            "url": "http://127.0.0.1:8000/api/v1/visitas",
+            "origin": "http://127.0.0.1:8000",
+            "status": 200,
+            "cors": null
+          },
+          {
+            "url": "http://127.0.0.1:8000/api/v1/visitas/proyecto",
+            "origin": "http://127.0.0.1:8000",
+            "status": 200,
+            "cors": null
+          }
+        ]
+      }
+    },
+    {
+      "fase": "determinista",
+      "project_id": "retailops",
+      "viewport": "movil",
+      "escenario": "entrada-directa",
+      "estado": "APROBADO",
+      "duration_ms": 931,
+      "evidence": {
+        "api": "simulada-vacia-o-no-disponible",
+        "network": [],
+        "requests": [
+          {
+            "url": "http://127.0.0.1:8000/api/v1/visitas/proyecto",
+            "origin": "http://127.0.0.1:8000",
+            "status": 200,
+            "cors": null
+          },
+          {
+            "url": "http://127.0.0.1:8000/api/v1/visitas/registrar",
+            "origin": "http://127.0.0.1:8000",
+            "status": 200,
+            "cors": null
+          },
+          {
+            "url": "http://127.0.0.1:8000/api/v1/visitas",
+            "origin": "http://127.0.0.1:8000",
+            "status": 200,
+            "cors": null
+          }
+        ],
+        "requestsWithoutFixture": []
+      }
+    },
+    {
+      "fase": "determinista",
+      "project_id": "retailops",
+      "viewport": "movil",
+      "escenario": "spa-clic-atras-adelante",
+      "estado": "APROBADO",
+      "duration_ms": 1058,
+      "evidence": {
+        "api": "simulada-vacia-o-no-disponible",
+        "network": [
+          {
+            "type": "requestfailed",
+            "url": "http://127.0.0.1:8000/dashboards/retailops/index.html",
+            "reason": "net::ERR_ABORTED"
+          }
+        ],
+        "requests": [
+          {
+            "url": "http://127.0.0.1:8000/api/v1/visitas/registrar",
+            "origin": "http://127.0.0.1:8000",
+            "status": 200,
+            "cors": null
+          },
+          {
+            "url": "http://127.0.0.1:8000/api/v1/visitas",
+            "origin": "http://127.0.0.1:8000",
+            "status": 200,
+            "cors": null
+          },
+          {
+            "url": "http://127.0.0.1:8000/api/v1/visitas/proyecto",
+            "origin": "http://127.0.0.1:8000",
+            "status": 200,
+            "cors": null
+          }
+        ]
+      }
+    },
+    {
+      "fase": "determinista",
+      "project_id": "asistente-investigacion",
+      "viewport": "escritorio",
+      "escenario": "entrada-directa",
+      "estado": "APROBADO",
+      "duration_ms": 886,
+      "evidence": {
+        "api": "simulada-vacia-o-no-disponible",
+        "network": [
+          {
+            "type": "console",
+            "text": "Failed to load resource: the server responded with a status of 503 (Service Unavailable)"
+          }
+        ],
+        "requests": [
+          {
+            "url": "http://127.0.0.1:8000/api/v1/visitas/proyecto",
+            "origin": "http://127.0.0.1:8000",
+            "status": 200,
+            "cors": null
+          },
+          {
+            "url": "http://127.0.0.1:8000/api/v1/visitas/registrar",
+            "origin": "http://127.0.0.1:8000",
+            "status": 200,
+            "cors": null
+          },
+          {
+            "url": "http://127.0.0.1:8000/api/v1/visitas",
+            "origin": "http://127.0.0.1:8000",
+            "status": 200,
+            "cors": null
+          },
+          {
+            "url": "http://127.0.0.1:8010/api/v1/briefing-banxico/health",
+            "origin": "http://127.0.0.1:8010",
+            "status": 503,
+            "cors": "http://127.0.0.1:8000"
+          }
+        ],
+        "requestsWithoutFixture": [
+          "/api/v1/briefing-banxico/health"
+        ]
+      }
+    },
+    {
+      "fase": "determinista",
+      "project_id": "asistente-investigacion",
+      "viewport": "escritorio",
+      "escenario": "spa-clic-atras-adelante",
+      "estado": "APROBADO",
+      "duration_ms": 1014,
+      "evidence": {
+        "api": "simulada-vacia-o-no-disponible",
+        "network": [
+          {
+            "type": "console",
+            "text": "Failed to load resource: the server responded with a status of 503 (Service Unavailable)"
+          }
+        ],
+        "requests": [
+          {
+            "url": "http://127.0.0.1:8000/api/v1/visitas/registrar",
+            "origin": "http://127.0.0.1:8000",
+            "status": 200,
+            "cors": null
+          },
+          {
+            "url": "http://127.0.0.1:8000/api/v1/visitas",
+            "origin": "http://127.0.0.1:8000",
+            "status": 200,
+            "cors": null
+          },
+          {
+            "url": "http://127.0.0.1:8000/api/v1/visitas/proyecto",
+            "origin": "http://127.0.0.1:8000",
+            "status": 200,
+            "cors": null
+          },
+          {
+            "url": "http://127.0.0.1:8010/api/v1/briefing-banxico/health",
+            "origin": "http://127.0.0.1:8010",
+            "status": 503,
+            "cors": "http://127.0.0.1:8000"
+          }
+        ]
+      }
+    },
+    {
+      "fase": "determinista",
+      "project_id": "asistente-investigacion",
+      "viewport": "movil",
+      "escenario": "entrada-directa",
+      "estado": "APROBADO",
+      "duration_ms": 877,
+      "evidence": {
+        "api": "simulada-vacia-o-no-disponible",
+        "network": [
+          {
+            "type": "console",
+            "text": "Failed to load resource: the server responded with a status of 503 (Service Unavailable)"
+          }
+        ],
+        "requests": [
+          {
+            "url": "http://127.0.0.1:8000/api/v1/visitas/proyecto",
+            "origin": "http://127.0.0.1:8000",
+            "status": 200,
+            "cors": null
+          },
+          {
+            "url": "http://127.0.0.1:8000/api/v1/visitas/registrar",
+            "origin": "http://127.0.0.1:8000",
+            "status": 200,
+            "cors": null
+          },
+          {
+            "url": "http://127.0.0.1:8010/api/v1/briefing-banxico/health",
+            "origin": "http://127.0.0.1:8010",
+            "status": 503,
+            "cors": "http://127.0.0.1:8000"
+          },
+          {
+            "url": "http://127.0.0.1:8000/api/v1/visitas",
+            "origin": "http://127.0.0.1:8000",
+            "status": 200,
+            "cors": null
+          }
+        ],
+        "requestsWithoutFixture": [
+          "/api/v1/briefing-banxico/health"
+        ]
+      }
+    },
+    {
+      "fase": "determinista",
+      "project_id": "asistente-investigacion",
+      "viewport": "movil",
+      "escenario": "spa-clic-atras-adelante",
+      "estado": "APROBADO",
+      "duration_ms": 1291,
+      "evidence": {
+        "api": "simulada-vacia-o-no-disponible",
+        "network": [
+          {
+            "type": "console",
+            "text": "Failed to load resource: the server responded with a status of 503 (Service Unavailable)"
+          }
+        ],
+        "requests": [
+          {
+            "url": "http://127.0.0.1:8000/api/v1/visitas/registrar",
+            "origin": "http://127.0.0.1:8000",
+            "status": 200,
+            "cors": null
+          },
+          {
+            "url": "http://127.0.0.1:8000/api/v1/visitas",
+            "origin": "http://127.0.0.1:8000",
+            "status": 200,
+            "cors": null
+          },
+          {
+            "url": "http://127.0.0.1:8000/api/v1/visitas/proyecto",
+            "origin": "http://127.0.0.1:8000",
+            "status": 200,
+            "cors": null
+          },
+          {
+            "url": "http://127.0.0.1:8010/api/v1/briefing-banxico/health",
+            "origin": "http://127.0.0.1:8010",
+            "status": 503,
+            "cors": "http://127.0.0.1:8000"
+          }
+        ]
+      }
+    },
+    {
+      "fase": "determinista",
+      "project_id": "copiloto-nl-sql",
+      "viewport": "escritorio",
+      "escenario": "entrada-directa",
+      "estado": "APROBADO",
+      "duration_ms": 972,
+      "evidence": {
+        "api": "simulada-vacia-o-no-disponible",
+        "network": [
+          {
+            "type": "console",
+            "text": "Failed to load resource: the server responded with a status of 503 (Service Unavailable)"
+          }
+        ],
+        "requests": [
+          {
+            "url": "http://127.0.0.1:8000/api/v1/visitas/registrar",
+            "origin": "http://127.0.0.1:8000",
+            "status": 200,
+            "cors": null
+          },
+          {
+            "url": "http://127.0.0.1:8000/api/v1/visitas/proyecto",
+            "origin": "http://127.0.0.1:8000",
+            "status": 200,
+            "cors": null
+          },
+          {
+            "url": "http://127.0.0.1:8000/api/v1/visitas",
+            "origin": "http://127.0.0.1:8000",
+            "status": 200,
+            "cors": null
+          },
+          {
+            "url": "http://127.0.0.1:8010/api/v1/copiloto-nl-sql/health",
+            "origin": "http://127.0.0.1:8010",
+            "status": 503,
+            "cors": "http://127.0.0.1:8000"
+          }
+        ],
+        "requestsWithoutFixture": [
+          "/api/v1/copiloto-nl-sql/health"
+        ]
+      }
+    },
+    {
+      "fase": "determinista",
+      "project_id": "copiloto-nl-sql",
+      "viewport": "escritorio",
+      "escenario": "spa-clic-atras-adelante",
+      "estado": "APROBADO",
+      "duration_ms": 1258,
+      "evidence": {
+        "api": "simulada-vacia-o-no-disponible",
+        "network": [
+          {
+            "type": "console",
+            "text": "Failed to load resource: the server responded with a status of 503 (Service Unavailable)"
+          }
+        ],
+        "requests": [
+          {
+            "url": "http://127.0.0.1:8000/api/v1/visitas/registrar",
+            "origin": "http://127.0.0.1:8000",
+            "status": 200,
+            "cors": null
+          },
+          {
+            "url": "http://127.0.0.1:8000/api/v1/visitas",
+            "origin": "http://127.0.0.1:8000",
+            "status": 200,
+            "cors": null
+          },
+          {
+            "url": "http://127.0.0.1:8000/api/v1/visitas/proyecto",
+            "origin": "http://127.0.0.1:8000",
+            "status": 200,
+            "cors": null
+          },
+          {
+            "url": "http://127.0.0.1:8010/api/v1/copiloto-nl-sql/health",
+            "origin": "http://127.0.0.1:8010",
+            "status": 503,
+            "cors": "http://127.0.0.1:8000"
+          }
+        ]
+      }
+    },
+    {
+      "fase": "determinista",
+      "project_id": "copiloto-nl-sql",
+      "viewport": "movil",
+      "escenario": "entrada-directa",
+      "estado": "APROBADO",
+      "duration_ms": 836,
+      "evidence": {
+        "api": "simulada-vacia-o-no-disponible",
+        "network": [
+          {
+            "type": "console",
+            "text": "Failed to load resource: the server responded with a status of 503 (Service Unavailable)"
+          }
+        ],
+        "requests": [
+          {
+            "url": "http://127.0.0.1:8000/api/v1/visitas/proyecto",
+            "origin": "http://127.0.0.1:8000",
+            "status": 200,
+            "cors": null
+          },
+          {
+            "url": "http://127.0.0.1:8000/api/v1/visitas/registrar",
+            "origin": "http://127.0.0.1:8000",
+            "status": 200,
+            "cors": null
+          },
+          {
+            "url": "http://127.0.0.1:8000/api/v1/visitas",
+            "origin": "http://127.0.0.1:8000",
+            "status": 200,
+            "cors": null
+          },
+          {
+            "url": "http://127.0.0.1:8010/api/v1/copiloto-nl-sql/health",
+            "origin": "http://127.0.0.1:8010",
+            "status": 503,
+            "cors": "http://127.0.0.1:8000"
+          }
+        ],
+        "requestsWithoutFixture": [
+          "/api/v1/copiloto-nl-sql/health"
+        ]
+      }
+    },
+    {
+      "fase": "determinista",
+      "project_id": "copiloto-nl-sql",
+      "viewport": "movil",
+      "escenario": "spa-clic-atras-adelante",
+      "estado": "APROBADO",
+      "duration_ms": 993,
+      "evidence": {
+        "api": "simulada-vacia-o-no-disponible",
+        "network": [
+          {
+            "type": "console",
+            "text": "Failed to load resource: the server responded with a status of 503 (Service Unavailable)"
+          }
+        ],
+        "requests": [
+          {
+            "url": "http://127.0.0.1:8000/api/v1/visitas/registrar",
+            "origin": "http://127.0.0.1:8000",
+            "status": 200,
+            "cors": null
+          },
+          {
+            "url": "http://127.0.0.1:8000/api/v1/visitas",
+            "origin": "http://127.0.0.1:8000",
+            "status": 200,
+            "cors": null
+          },
+          {
+            "url": "http://127.0.0.1:8000/api/v1/visitas/proyecto",
+            "origin": "http://127.0.0.1:8000",
+            "status": 200,
+            "cors": null
+          },
+          {
+            "url": "http://127.0.0.1:8010/api/v1/copiloto-nl-sql/health",
+            "origin": "http://127.0.0.1:8010",
+            "status": 503,
+            "cors": "http://127.0.0.1:8000"
+          }
+        ]
+      }
+    },
+    {
+      "fase": "determinista",
+      "project_id": "data-incident-commander",
+      "viewport": "escritorio",
+      "escenario": "entrada-directa",
+      "estado": "APROBADO",
+      "duration_ms": 887,
+      "evidence": {
+        "api": "simulada-vacia-o-no-disponible",
+        "network": [],
+        "requests": [
+          {
+            "url": "http://127.0.0.1:8000/api/v1/visitas/proyecto",
+            "origin": "http://127.0.0.1:8000",
+            "status": 200,
+            "cors": null
+          },
+          {
+            "url": "http://127.0.0.1:8000/api/v1/visitas/registrar",
+            "origin": "http://127.0.0.1:8000",
+            "status": 200,
+            "cors": null
+          },
+          {
+            "url": "http://127.0.0.1:8000/api/v1/visitas",
+            "origin": "http://127.0.0.1:8000",
+            "status": 200,
+            "cors": null
+          }
+        ],
+        "requestsWithoutFixture": []
+      }
+    },
+    {
+      "fase": "determinista",
+      "project_id": "data-incident-commander",
+      "viewport": "escritorio",
+      "escenario": "spa-clic-atras-adelante",
+      "estado": "APROBADO",
+      "duration_ms": 1232,
+      "evidence": {
+        "api": "simulada-vacia-o-no-disponible",
+        "network": [],
+        "requests": [
+          {
+            "url": "http://127.0.0.1:8000/api/v1/visitas/registrar",
+            "origin": "http://127.0.0.1:8000",
+            "status": 200,
+            "cors": null
+          },
+          {
+            "url": "http://127.0.0.1:8000/api/v1/visitas",
+            "origin": "http://127.0.0.1:8000",
+            "status": 200,
+            "cors": null
+          },
+          {
+            "url": "http://127.0.0.1:8000/api/v1/visitas/proyecto",
+            "origin": "http://127.0.0.1:8000",
+            "status": 200,
+            "cors": null
+          }
+        ]
+      }
+    },
+    {
+      "fase": "determinista",
+      "project_id": "data-incident-commander",
+      "viewport": "movil",
+      "escenario": "entrada-directa",
+      "estado": "APROBADO",
+      "duration_ms": 889,
+      "evidence": {
+        "api": "simulada-vacia-o-no-disponible",
+        "network": [],
+        "requests": [
+          {
+            "url": "http://127.0.0.1:8000/api/v1/visitas/registrar",
+            "origin": "http://127.0.0.1:8000",
+            "status": 200,
+            "cors": null
+          },
+          {
+            "url": "http://127.0.0.1:8000/api/v1/visitas/proyecto",
+            "origin": "http://127.0.0.1:8000",
+            "status": 200,
+            "cors": null
+          },
+          {
+            "url": "http://127.0.0.1:8000/api/v1/visitas",
+            "origin": "http://127.0.0.1:8000",
+            "status": 200,
+            "cors": null
+          }
+        ],
+        "requestsWithoutFixture": []
+      }
+    },
+    {
+      "fase": "determinista",
+      "project_id": "data-incident-commander",
+      "viewport": "movil",
+      "escenario": "spa-clic-atras-adelante",
+      "estado": "APROBADO",
+      "duration_ms": 1140,
+      "evidence": {
+        "api": "simulada-vacia-o-no-disponible",
+        "network": [],
+        "requests": [
+          {
+            "url": "http://127.0.0.1:8000/api/v1/visitas/registrar",
+            "origin": "http://127.0.0.1:8000",
+            "status": 200,
+            "cors": null
+          },
+          {
+            "url": "http://127.0.0.1:8000/api/v1/visitas",
+            "origin": "http://127.0.0.1:8000",
+            "status": 200,
+            "cors": null
+          },
+          {
+            "url": "http://127.0.0.1:8000/api/v1/visitas/proyecto",
+            "origin": "http://127.0.0.1:8000",
+            "status": 200,
+            "cors": null
+          }
+        ]
+      }
+    },
+    {
+      "fase": "determinista",
+      "project_id": "the-ripple-room",
+      "viewport": "escritorio",
+      "escenario": "entrada-directa",
+      "estado": "APROBADO",
+      "duration_ms": 1016,
+      "evidence": {
+        "api": "simulada-vacia-o-no-disponible",
+        "network": [],
+        "requests": [
+          {
+            "url": "http://127.0.0.1:8000/api/v1/visitas/proyecto",
+            "origin": "http://127.0.0.1:8000",
+            "status": 200,
+            "cors": null
+          },
+          {
+            "url": "http://127.0.0.1:8000/api/v1/visitas/registrar",
+            "origin": "http://127.0.0.1:8000",
+            "status": 200,
+            "cors": null
+          },
+          {
+            "url": "http://127.0.0.1:8000/api/v1/visitas",
+            "origin": "http://127.0.0.1:8000",
+            "status": 200,
+            "cors": null
+          }
+        ],
+        "requestsWithoutFixture": []
+      }
+    },
+    {
+      "fase": "determinista",
+      "project_id": "the-ripple-room",
+      "viewport": "escritorio",
+      "escenario": "spa-clic-atras-adelante",
+      "estado": "APROBADO",
+      "duration_ms": 1162,
+      "evidence": {
+        "api": "simulada-vacia-o-no-disponible",
+        "network": [],
+        "requests": [
+          {
+            "url": "http://127.0.0.1:8000/api/v1/visitas/registrar",
+            "origin": "http://127.0.0.1:8000",
+            "status": 200,
+            "cors": null
+          },
+          {
+            "url": "http://127.0.0.1:8000/api/v1/visitas",
+            "origin": "http://127.0.0.1:8000",
+            "status": 200,
+            "cors": null
+          },
+          {
+            "url": "http://127.0.0.1:8000/api/v1/visitas/proyecto",
+            "origin": "http://127.0.0.1:8000",
+            "status": 200,
+            "cors": null
+          }
+        ]
+      }
+    },
+    {
+      "fase": "determinista",
+      "project_id": "the-ripple-room",
+      "viewport": "movil",
+      "escenario": "entrada-directa",
+      "estado": "APROBADO",
+      "duration_ms": 1347,
+      "evidence": {
+        "api": "simulada-vacia-o-no-disponible",
+        "network": [],
+        "requests": [
+          {
+            "url": "http://127.0.0.1:8000/api/v1/visitas/proyecto",
+            "origin": "http://127.0.0.1:8000",
+            "status": 200,
+            "cors": null
+          },
+          {
+            "url": "http://127.0.0.1:8000/api/v1/visitas/registrar",
+            "origin": "http://127.0.0.1:8000",
+            "status": 200,
+            "cors": null
+          },
+          {
+            "url": "http://127.0.0.1:8000/api/v1/visitas",
+            "origin": "http://127.0.0.1:8000",
+            "status": 200,
+            "cors": null
+          }
+        ],
+        "requestsWithoutFixture": []
+      }
+    },
+    {
+      "fase": "determinista",
+      "project_id": "the-ripple-room",
+      "viewport": "movil",
+      "escenario": "spa-clic-atras-adelante",
+      "estado": "APROBADO",
+      "duration_ms": 1221,
+      "evidence": {
+        "api": "simulada-vacia-o-no-disponible",
+        "network": [],
+        "requests": [
+          {
+            "url": "http://127.0.0.1:8000/api/v1/visitas/registrar",
+            "origin": "http://127.0.0.1:8000",
+            "status": 200,
+            "cors": null
+          },
+          {
+            "url": "http://127.0.0.1:8000/api/v1/visitas",
+            "origin": "http://127.0.0.1:8000",
+            "status": 200,
+            "cors": null
+          },
+          {
+            "url": "http://127.0.0.1:8000/api/v1/visitas/proyecto",
+            "origin": "http://127.0.0.1:8000",
+            "status": 200,
+            "cors": null
+          }
+        ]
+      }
+    },
+    {
+      "fase": "determinista",
+      "project_id": "kilometro-cero",
+      "viewport": "escritorio",
+      "escenario": "entrada-directa",
+      "estado": "APROBADO",
+      "duration_ms": 1530,
+      "evidence": {
+        "api": "simulada-vacia-o-no-disponible",
+        "network": [],
+        "requests": [
+          {
+            "url": "http://127.0.0.1:8000/api/v1/visitas/registrar",
+            "origin": "http://127.0.0.1:8000",
+            "status": 200,
+            "cors": null
+          },
+          {
+            "url": "http://127.0.0.1:8000/api/v1/visitas/proyecto",
+            "origin": "http://127.0.0.1:8000",
+            "status": 200,
+            "cors": null
+          },
+          {
+            "url": "http://127.0.0.1:8000/api/v1/visitas",
+            "origin": "http://127.0.0.1:8000",
+            "status": 200,
+            "cors": null
+          }
+        ],
+        "requestsWithoutFixture": []
+      }
+    },
+    {
+      "fase": "determinista",
       "project_id": "kilometro-cero",
       "viewport": "escritorio",
       "escenario": "spa-clic-atras-adelante",
       "estado": "APROBADO",
-      "duration_ms": 1249,
+      "duration_ms": 2354,
       "evidence": {
         "api": "simulada-vacia-o-no-disponible",
         "network": [],
@@ -2530,19 +2477,19 @@
       "viewport": "movil",
       "escenario": "entrada-directa",
       "estado": "APROBADO",
-      "duration_ms": 867,
+      "duration_ms": 1483,
       "evidence": {
         "api": "simulada-vacia-o-no-disponible",
         "network": [],
         "requests": [
           {
-            "url": "http://127.0.0.1:8000/api/v1/visitas/proyecto",
+            "url": "http://127.0.0.1:8000/api/v1/visitas/registrar",
             "origin": "http://127.0.0.1:8000",
             "status": 200,
             "cors": null
           },
           {
-            "url": "http://127.0.0.1:8000/api/v1/visitas/registrar",
+            "url": "http://127.0.0.1:8000/api/v1/visitas/proyecto",
             "origin": "http://127.0.0.1:8000",
             "status": 200,
             "cors": null
@@ -2563,7 +2510,7 @@
       "viewport": "movil",
       "escenario": "spa-clic-atras-adelante",
       "estado": "APROBADO",
-      "duration_ms": 956,
+      "duration_ms": 1539,
       "evidence": {
         "api": "simulada-vacia-o-no-disponible",
         "network": [],
@@ -2595,7 +2542,7 @@
       "viewport": "escritorio",
       "escenario": "entrada-directa",
       "estado": "APROBADO",
-      "duration_ms": 718,
+      "duration_ms": 1239,
       "evidence": {
         "api": "simulada-vacia-o-no-disponible",
         "network": [],
@@ -2628,7 +2575,7 @@
       "viewport": "escritorio",
       "escenario": "spa-clic-atras-adelante",
       "estado": "APROBADO",
-      "duration_ms": 688,
+      "duration_ms": 1181,
       "evidence": {
         "api": "simulada-vacia-o-no-disponible",
         "network": [
@@ -2666,19 +2613,19 @@
       "viewport": "movil",
       "escenario": "entrada-directa",
       "estado": "APROBADO",
-      "duration_ms": 717,
+      "duration_ms": 1035,
       "evidence": {
         "api": "simulada-vacia-o-no-disponible",
         "network": [],
         "requests": [
           {
-            "url": "http://127.0.0.1:8000/api/v1/visitas/proyecto",
+            "url": "http://127.0.0.1:8000/api/v1/visitas/registrar",
             "origin": "http://127.0.0.1:8000",
             "status": 200,
             "cors": null
           },
           {
-            "url": "http://127.0.0.1:8000/api/v1/visitas/registrar",
+            "url": "http://127.0.0.1:8000/api/v1/visitas/proyecto",
             "origin": "http://127.0.0.1:8000",
             "status": 200,
             "cors": null
@@ -2699,10 +2646,16 @@
       "viewport": "movil",
       "escenario": "spa-clic-atras-adelante",
       "estado": "APROBADO",
-      "duration_ms": 726,
+      "duration_ms": 904,
       "evidence": {
         "api": "simulada-vacia-o-no-disponible",
-        "network": [],
+        "network": [
+          {
+            "type": "requestfailed",
+            "url": "http://127.0.0.1:8000/dashboards/dockmind/data.json",
+            "reason": "net::ERR_ABORTED"
+          }
+        ],
         "requests": [
           {
             "url": "http://127.0.0.1:8000/api/v1/visitas/registrar",
@@ -2731,7 +2684,72 @@
       "viewport": "escritorio",
       "escenario": "entrada-directa",
       "estado": "APROBADO",
-      "duration_ms": 500,
+      "duration_ms": 621,
+      "evidence": {
+        "api": "simulada-vacia-o-no-disponible",
+        "network": [],
+        "requests": [
+          {
+            "url": "http://127.0.0.1:8000/api/v1/visitas/registrar",
+            "origin": "http://127.0.0.1:8000",
+            "status": 200,
+            "cors": null
+          },
+          {
+            "url": "http://127.0.0.1:8000/api/v1/visitas/proyecto",
+            "origin": "http://127.0.0.1:8000",
+            "status": 200,
+            "cors": null
+          },
+          {
+            "url": "http://127.0.0.1:8000/api/v1/visitas",
+            "origin": "http://127.0.0.1:8000",
+            "status": 200,
+            "cors": null
+          }
+        ],
+        "requestsWithoutFixture": []
+      }
+    },
+    {
+      "fase": "determinista",
+      "project_id": "analista-asistido",
+      "viewport": "escritorio",
+      "escenario": "spa-clic-atras-adelante",
+      "estado": "APROBADO",
+      "duration_ms": 875,
+      "evidence": {
+        "api": "simulada-vacia-o-no-disponible",
+        "network": [],
+        "requests": [
+          {
+            "url": "http://127.0.0.1:8000/api/v1/visitas/registrar",
+            "origin": "http://127.0.0.1:8000",
+            "status": 200,
+            "cors": null
+          },
+          {
+            "url": "http://127.0.0.1:8000/api/v1/visitas",
+            "origin": "http://127.0.0.1:8000",
+            "status": 200,
+            "cors": null
+          },
+          {
+            "url": "http://127.0.0.1:8000/api/v1/visitas/proyecto",
+            "origin": "http://127.0.0.1:8000",
+            "status": 200,
+            "cors": null
+          }
+        ]
+      }
+    },
+    {
+      "fase": "determinista",
+      "project_id": "analista-asistido",
+      "viewport": "movil",
+      "escenario": "entrada-directa",
+      "estado": "APROBADO",
+      "duration_ms": 615,
       "evidence": {
         "api": "simulada-vacia-o-no-disponible",
         "network": [],
@@ -2761,75 +2779,10 @@
     {
       "fase": "determinista",
       "project_id": "analista-asistido",
-      "viewport": "escritorio",
-      "escenario": "spa-clic-atras-adelante",
-      "estado": "APROBADO",
-      "duration_ms": 730,
-      "evidence": {
-        "api": "simulada-vacia-o-no-disponible",
-        "network": [],
-        "requests": [
-          {
-            "url": "http://127.0.0.1:8000/api/v1/visitas/registrar",
-            "origin": "http://127.0.0.1:8000",
-            "status": 200,
-            "cors": null
-          },
-          {
-            "url": "http://127.0.0.1:8000/api/v1/visitas",
-            "origin": "http://127.0.0.1:8000",
-            "status": 200,
-            "cors": null
-          },
-          {
-            "url": "http://127.0.0.1:8000/api/v1/visitas/proyecto",
-            "origin": "http://127.0.0.1:8000",
-            "status": 200,
-            "cors": null
-          }
-        ]
-      }
-    },
-    {
-      "fase": "determinista",
-      "project_id": "analista-asistido",
-      "viewport": "movil",
-      "escenario": "entrada-directa",
-      "estado": "APROBADO",
-      "duration_ms": 521,
-      "evidence": {
-        "api": "simulada-vacia-o-no-disponible",
-        "network": [],
-        "requests": [
-          {
-            "url": "http://127.0.0.1:8000/api/v1/visitas/proyecto",
-            "origin": "http://127.0.0.1:8000",
-            "status": 200,
-            "cors": null
-          },
-          {
-            "url": "http://127.0.0.1:8000/api/v1/visitas/registrar",
-            "origin": "http://127.0.0.1:8000",
-            "status": 200,
-            "cors": null
-          },
-          {
-            "url": "http://127.0.0.1:8000/api/v1/visitas",
-            "origin": "http://127.0.0.1:8000",
-            "status": 200,
-            "cors": null
-          }
-        ],
-        "requestsWithoutFixture": []
-      }
-    },
-    {
-      "fase": "determinista",
-      "project_id": "analista-asistido",
       "viewport": "movil",
       "escenario": "spa-clic-atras-adelante",
       "estado": "APROBADO",
-      "duration_ms": 749,
+      "duration_ms": 830,
       "evidence": {
         "api": "simulada-vacia-o-no-disponible",
         "network": [],
@@ -2861,7 +2814,7 @@
       "viewport": "escritorio",
       "escenario": "error",
       "estado": "APROBADO",
-      "duration_ms": 1495,
+      "duration_ms": 1897,
       "evidence": {
         "expected": "error",
         "observed": "error",
@@ -2870,7 +2823,7 @@
         "network": [
           {
             "type": "requestfailed",
-            "url": "http://127.0.0.1:8000/api/v1/visitas/registrar",
+            "url": "http://127.0.0.1:8000/api/v1/visitas/proyecto",
             "reason": "net::ERR_FAILED"
           },
           {
@@ -2879,7 +2832,7 @@
           },
           {
             "type": "requestfailed",
-            "url": "http://127.0.0.1:8000/api/v1/visitas/proyecto",
+            "url": "http://127.0.0.1:8000/api/v1/visitas/registrar",
             "reason": "net::ERR_FAILED"
           },
           {
@@ -2914,7 +2867,7 @@
       "viewport": "escritorio",
       "escenario": "empty",
       "estado": "APROBADO",
-      "duration_ms": 489,
+      "duration_ms": 796,
       "evidence": {
         "expected": "empty",
         "observed": "empty",
@@ -2923,13 +2876,13 @@
         "network": [],
         "requests": [
           {
-            "url": "http://127.0.0.1:8000/api/v1/visitas/proyecto",
+            "url": "http://127.0.0.1:8000/api/v1/visitas/registrar",
             "origin": "http://127.0.0.1:8000",
             "status": 200,
             "cors": null
           },
           {
-            "url": "http://127.0.0.1:8000/api/v1/visitas/registrar",
+            "url": "http://127.0.0.1:8000/api/v1/visitas/proyecto",
             "origin": "http://127.0.0.1:8000",
             "status": 200,
             "cors": null
@@ -2955,7 +2908,7 @@
       "viewport": "escritorio",
       "escenario": "retry-empty",
       "estado": "APROBADO",
-      "duration_ms": 1665,
+      "duration_ms": 1901,
       "evidence": {
         "expected": "empty",
         "observed": "empty",
@@ -3015,7 +2968,7 @@
       "viewport": "movil",
       "escenario": "error",
       "estado": "APROBADO",
-      "duration_ms": 1498,
+      "duration_ms": 1803,
       "evidence": {
         "expected": "error",
         "observed": "error",
@@ -3024,7 +2977,7 @@
         "network": [
           {
             "type": "requestfailed",
-            "url": "http://127.0.0.1:8000/api/v1/visitas/proyecto",
+            "url": "http://127.0.0.1:8000/api/v1/visitas/registrar",
             "reason": "net::ERR_FAILED"
           },
           {
@@ -3033,7 +2986,7 @@
           },
           {
             "type": "requestfailed",
-            "url": "http://127.0.0.1:8000/api/v1/visitas/registrar",
+            "url": "http://127.0.0.1:8000/api/v1/visitas/proyecto",
             "reason": "net::ERR_FAILED"
           },
           {
@@ -3068,7 +3021,7 @@
       "viewport": "movil",
       "escenario": "empty",
       "estado": "APROBADO",
-      "duration_ms": 520,
+      "duration_ms": 806,
       "evidence": {
         "expected": "empty",
         "observed": "empty",
@@ -3077,13 +3030,13 @@
         "network": [],
         "requests": [
           {
-            "url": "http://127.0.0.1:8000/api/v1/visitas/proyecto",
+            "url": "http://127.0.0.1:8000/api/v1/visitas/registrar",
             "origin": "http://127.0.0.1:8000",
             "status": 200,
             "cors": null
           },
           {
-            "url": "http://127.0.0.1:8000/api/v1/visitas/registrar",
+            "url": "http://127.0.0.1:8000/api/v1/visitas/proyecto",
             "origin": "http://127.0.0.1:8000",
             "status": 200,
             "cors": null
@@ -3109,7 +3062,7 @@
       "viewport": "movil",
       "escenario": "retry-empty",
       "estado": "APROBADO",
-      "duration_ms": 1582,
+      "duration_ms": 1908,
       "evidence": {
         "expected": "empty",
         "observed": "empty",
@@ -3169,7 +3122,7 @@
       "viewport": "escritorio",
       "escenario": "error",
       "estado": "APROBADO",
-      "duration_ms": 1531,
+      "duration_ms": 1803,
       "evidence": {
         "expected": "error",
         "observed": "error",
@@ -3240,7 +3193,7 @@
       "viewport": "escritorio",
       "escenario": "empty",
       "estado": "APROBADO",
-      "duration_ms": 519,
+      "duration_ms": 718,
       "evidence": {
         "expected": "empty",
         "observed": "empty",
@@ -3249,13 +3202,13 @@
         "network": [],
         "requests": [
           {
-            "url": "http://127.0.0.1:8000/api/v1/visitas/registrar",
+            "url": "http://127.0.0.1:8000/api/v1/visitas/proyecto",
             "origin": "http://127.0.0.1:8000",
             "status": 200,
             "cors": null
           },
           {
-            "url": "http://127.0.0.1:8000/api/v1/visitas/proyecto",
+            "url": "http://127.0.0.1:8000/api/v1/visitas/registrar",
             "origin": "http://127.0.0.1:8000",
             "status": 200,
             "cors": null
@@ -3287,7 +3240,7 @@
       "viewport": "escritorio",
       "escenario": "retry-empty",
       "estado": "APROBADO",
-      "duration_ms": 1567,
+      "duration_ms": 1798,
       "evidence": {
         "expected": "empty",
         "observed": "empty",
@@ -3296,7 +3249,7 @@
         "network": [
           {
             "type": "requestfailed",
-            "url": "http://127.0.0.1:8000/api/v1/visitas/proyecto",
+            "url": "http://127.0.0.1:8000/api/v1/visitas/registrar",
             "reason": "net::ERR_FAILED"
           },
           {
@@ -3305,7 +3258,7 @@
           },
           {
             "type": "requestfailed",
-            "url": "http://127.0.0.1:8000/api/v1/visitas/registrar",
+            "url": "http://127.0.0.1:8000/api/v1/visitas/proyecto",
             "reason": "net::ERR_FAILED"
           },
           {
@@ -3365,7 +3318,7 @@
       "viewport": "movil",
       "escenario": "error",
       "estado": "APROBADO",
-      "duration_ms": 1563,
+      "duration_ms": 1788,
       "evidence": {
         "expected": "error",
         "observed": "error",
@@ -3374,7 +3327,7 @@
         "network": [
           {
             "type": "requestfailed",
-            "url": "http://127.0.0.1:8000/api/v1/visitas/registrar",
+            "url": "http://127.0.0.1:8000/api/v1/visitas/proyecto",
             "reason": "net::ERR_FAILED"
           },
           {
@@ -3383,7 +3336,7 @@
           },
           {
             "type": "requestfailed",
-            "url": "http://127.0.0.1:8000/api/v1/visitas/proyecto",
+            "url": "http://127.0.0.1:8000/api/v1/visitas/registrar",
             "reason": "net::ERR_FAILED"
           },
           {
@@ -3436,7 +3389,7 @@
       "viewport": "movil",
       "escenario": "empty",
       "estado": "APROBADO",
-      "duration_ms": 507,
+      "duration_ms": 904,
       "evidence": {
         "expected": "empty",
         "observed": "empty",
@@ -3483,7 +3436,7 @@
       "viewport": "movil",
       "escenario": "retry-empty",
       "estado": "APROBADO",
-      "duration_ms": 1595,
+      "duration_ms": 1815,
       "evidence": {
         "expected": "empty",
         "observed": "empty",
@@ -3561,7 +3514,7 @@
       "viewport": "escritorio",
       "escenario": "error",
       "estado": "APROBADO",
-      "duration_ms": 6482,
+      "duration_ms": 6678,
       "evidence": {
         "expected": "error",
         "observed": "error",
@@ -3668,7 +3621,7 @@
       "viewport": "escritorio",
       "escenario": "empty",
       "estado": "APROBADO",
-      "duration_ms": 6464,
+      "duration_ms": 6770,
       "evidence": {
         "expected": "empty",
         "observed": "empty",
@@ -3677,13 +3630,13 @@
         "network": [],
         "requests": [
           {
-            "url": "http://127.0.0.1:8000/api/v1/visitas/proyecto",
+            "url": "http://127.0.0.1:8000/api/v1/visitas/registrar",
             "origin": "http://127.0.0.1:8000",
             "status": 200,
             "cors": null
           },
           {
-            "url": "http://127.0.0.1:8000/api/v1/visitas/registrar",
+            "url": "http://127.0.0.1:8000/api/v1/visitas/proyecto",
             "origin": "http://127.0.0.1:8000",
             "status": 200,
             "cors": null
@@ -3739,7 +3692,7 @@
       "viewport": "escritorio",
       "escenario": "retry-empty",
       "estado": "APROBADO",
-      "duration_ms": 6699,
+      "duration_ms": 6974,
       "evidence": {
         "expected": "empty",
         "observed": "empty",
@@ -3748,7 +3701,7 @@
         "network": [
           {
             "type": "requestfailed",
-            "url": "http://127.0.0.1:8000/api/v1/visitas/proyecto",
+            "url": "http://127.0.0.1:8000/api/v1/visitas/registrar",
             "reason": "net::ERR_FAILED"
           },
           {
@@ -3757,7 +3710,7 @@
           },
           {
             "type": "requestfailed",
-            "url": "http://127.0.0.1:8000/api/v1/visitas/registrar",
+            "url": "http://127.0.0.1:8000/api/v1/visitas/proyecto",
             "reason": "net::ERR_FAILED"
           },
           {
@@ -3871,7 +3824,7 @@
       "viewport": "movil",
       "escenario": "error",
       "estado": "APROBADO",
-      "duration_ms": 6784,
+      "duration_ms": 6901,
       "evidence": {
         "expected": "error",
         "observed": "error",
@@ -3978,7 +3931,7 @@
       "viewport": "movil",
       "escenario": "empty",
       "estado": "APROBADO",
-      "duration_ms": 6474,
+      "duration_ms": 6727,
       "evidence": {
         "expected": "empty",
         "observed": "empty",
@@ -3987,13 +3940,13 @@
         "network": [],
         "requests": [
           {
-            "url": "http://127.0.0.1:8000/api/v1/visitas/proyecto",
+            "url": "http://127.0.0.1:8000/api/v1/visitas/registrar",
             "origin": "http://127.0.0.1:8000",
             "status": 200,
             "cors": null
           },
           {
-            "url": "http://127.0.0.1:8000/api/v1/visitas/registrar",
+            "url": "http://127.0.0.1:8000/api/v1/visitas/proyecto",
             "origin": "http://127.0.0.1:8000",
             "status": 200,
             "cors": null
@@ -4049,7 +4002,7 @@
       "viewport": "movil",
       "escenario": "retry-empty",
       "estado": "APROBADO",
-      "duration_ms": 6777,
+      "duration_ms": 6785,
       "evidence": {
         "expected": "empty",
         "observed": "empty",
@@ -4181,7 +4134,7 @@
       "viewport": "escritorio",
       "escenario": "error",
       "estado": "APROBADO",
-      "duration_ms": 6718,
+      "duration_ms": 6733,
       "evidence": {
         "expected": "error",
         "observed": "error",
@@ -4261,7 +4214,7 @@
       "viewport": "escritorio",
       "escenario": "empty",
       "estado": "APROBADO",
-      "duration_ms": 6660,
+      "duration_ms": 6743,
       "evidence": {
         "expected": "empty",
         "observed": "empty",
@@ -4270,13 +4223,13 @@
         "network": [],
         "requests": [
           {
-            "url": "http://127.0.0.1:8000/api/v1/visitas/proyecto",
+            "url": "http://127.0.0.1:8000/api/v1/visitas/registrar",
             "origin": "http://127.0.0.1:8000",
             "status": 200,
             "cors": null
           },
           {
-            "url": "http://127.0.0.1:8000/api/v1/visitas/registrar",
+            "url": "http://127.0.0.1:8000/api/v1/visitas/proyecto",
             "origin": "http://127.0.0.1:8000",
             "status": 200,
             "cors": null
@@ -4326,7 +4279,7 @@
       "viewport": "escritorio",
       "escenario": "retry-empty",
       "estado": "APROBADO",
-      "duration_ms": 6736,
+      "duration_ms": 6833,
       "evidence": {
         "expected": "empty",
         "observed": "empty",
@@ -4335,7 +4288,7 @@
         "network": [
           {
             "type": "requestfailed",
-            "url": "http://127.0.0.1:8000/api/v1/visitas/proyecto",
+            "url": "http://127.0.0.1:8000/api/v1/visitas/registrar",
             "reason": "net::ERR_FAILED"
           },
           {
@@ -4344,7 +4297,7 @@
           },
           {
             "type": "requestfailed",
-            "url": "http://127.0.0.1:8000/api/v1/visitas/registrar",
+            "url": "http://127.0.0.1:8000/api/v1/visitas/proyecto",
             "reason": "net::ERR_FAILED"
           },
           {
@@ -4425,7 +4378,7 @@
       "viewport": "movil",
       "escenario": "error",
       "estado": "APROBADO",
-      "duration_ms": 7121,
+      "duration_ms": 6774,
       "evidence": {
         "expected": "error",
         "observed": "error",
@@ -4434,7 +4387,7 @@
         "network": [
           {
             "type": "requestfailed",
-            "url": "http://127.0.0.1:8000/api/v1/visitas/registrar",
+            "url": "http://127.0.0.1:8000/api/v1/visitas/proyecto",
             "reason": "net::ERR_FAILED"
           },
           {
@@ -4443,7 +4396,7 @@
           },
           {
             "type": "requestfailed",
-            "url": "http://127.0.0.1:8000/api/v1/visitas/proyecto",
+            "url": "http://127.0.0.1:8000/api/v1/visitas/registrar",
             "reason": "net::ERR_FAILED"
           },
           {
@@ -4505,7 +4458,7 @@
       "viewport": "movil",
       "escenario": "empty",
       "estado": "APROBADO",
-      "duration_ms": 6673,
+      "duration_ms": 6753,
       "evidence": {
         "expected": "empty",
         "observed": "empty",
@@ -4570,7 +4523,7 @@
       "viewport": "movil",
       "escenario": "retry-empty",
       "estado": "APROBADO",
-      "duration_ms": 6937,
+      "duration_ms": 6760,
       "evidence": {
         "expected": "empty",
         "observed": "empty",

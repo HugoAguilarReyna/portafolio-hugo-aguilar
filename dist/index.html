@@ -560,10 +560,10 @@
             <div class="cap">
               <h3 class="cap-title">IA generativa, RAG y agentes</h3>
               <p class="cap-stack">
-                <span class="cap-nivel">Demostrado</span>LLMs mediante APIs · RAG léxico · LangGraph · LangChain · Flujos supervisados con aprobación humana
+                <span class="cap-nivel">Demostrado</span>LLMs mediante APIs · RAG léxico · LangGraph · LangChain · MCP local (stdio) · Flujos supervisados con aprobación humana
               </p>
               <p class="cap-stack">
-                <span class="cap-nivel cap-nivel--formacion">Formación</span>LangSmith (integración opcional) · MCP · Agentes autónomos
+                <span class="cap-nivel cap-nivel--formacion">Formación</span>LangSmith (integración opcional) · Agentes autónomos
               </p>
               <p class="cap-text">
                 Preparación y fragmentación de documentos, recuperación de contexto por
@@ -574,15 +574,16 @@
                 modelo elija herramientas de solo lectura y ajuste el siguiente paso; el servidor
                 valida argumentos, evidencia y recomendación, y conserva el flujo determinista.
                 LangSmith está integrado como traza opcional, pero no se ejecutó contra el
-                servicio en esta validación. MCP quedó documentado, no implementado, porque
-                «Analista asistido por IA» todavía no tiene consumidor. Los agentes autónomos no
-                se han usado en ningún proyecto publicado.
+                servicio en esta validación. El piloto MCP local expone
+                «banxico_buscar_fragmentos» por stdio y se invoca desde un cliente separado con
+                la recuperación real; no está publicado ni integrado en la interfaz. Los agentes
+                autónomos no se han usado en ningún proyecto publicado.
               </p>
               <p class="cap-evidencia">
                 Evidencia: <code>backend/app/incident_commander/grafo.py</code> ·
-                <code>backend/app/incident_commander/herramientas.py</code> ·
-                <code>backend/app/rag_banxico/service.py</code> ·
-                <code>backend/app/nl_sql/service.py</code>
+                <code>backend/app/mcp_banxico/server.py</code> ·
+                <code>backend/scripts/mcp_cliente_banxico.py</code> ·
+                <code>backend/app/rag_banxico/service.py</code>
               </p>
             </div>
           </div>
