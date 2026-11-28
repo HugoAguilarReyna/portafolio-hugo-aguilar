@@ -60,7 +60,7 @@ const EXITO = {
   pasos: 2, llamadas_modelo: 2, llamadas_herramientas: 1,
   tokens_consumidos: 1200, presupuesto_tokens: 23000,
   solo_lectura: true, advisory_only: true, approved: false, executed: false, external_writes: 0,
-  observabilidad: { langsmith: 'desactivado' },
+  observabilidad: { phoenix: 'desactivado' },
 };
 
 const REAL = { ...EXITO, modelo: 'gpt-4.1-mini' };
@@ -137,6 +137,7 @@ try {
     comprobar(llamadas.agente === 1, 'una llamada explícita al agente');
     comprobar((await pagina.locator('#flow-mode').innerText()).includes('SIMULACIÓN'), 'distingue una corrida simulada');
     comprobar((await pagina.locator('#flow-note').innerText()).includes('traza al finalizar'), 'declara que es reproducción');
+    comprobar((await pagina.locator('#flow-disclaimer').innerText()).includes('Phoenix local desactivado'), 'declara Phoenix sin claves externas');
     comprobar((await pagina.locator('#flow-events').innerText()).includes('perfil_copia'), 'muestra la herramienta elegida');
     comprobar((await pagina.locator('#flow-events').innerText()).includes('Resultado devuelto'), 'muestra el resultado');
     comprobar((await pagina.locator('#flow-validation-text').innerText()).includes('validados'), 'muestra la validación');

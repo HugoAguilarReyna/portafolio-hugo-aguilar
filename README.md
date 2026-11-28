@@ -111,7 +111,7 @@ existe, de modo que una fila nunca apunta a un destino inexistente.
 | Arquitecturas RAG | ✅ | Briefing Banxico: corpus versionado, recuperación léxica, citas verificadas y abstención. **Sin embeddings**: la recuperación no es vectorial. |
 | Sistemas de decisión supervisados | ✅ | Data Incident Commander ejecuta un grafo LangGraph con herramientas de solo lectura, recomendación consultiva y parada antes de cualquier escritura; Kilómetro Cero, The Ripple Room y DockMind conservan sus motores deterministas. **Ninguno aprueba ni ejecuta acciones con el LLM.** |
 | LangGraph / LangChain | ✅ | [`portfolio-api`](https://github.com/HugoAguilarReyna/portfolio-api) `app/incident_commander/grafo.py`: estado de la corrida, nodos de modelo y herramienta, paradas por pasos, tiempo y presupuesto, y validación de evidencia. |
-| LangSmith | ◐ | Integración opcional en el grafo, apagada por omisión. No se ejecutó una traza real contra el servicio porque el entorno no tiene clave; la prueba cubre el apagado y los metadatos sanitizados. |
+| Arize Phoenix / OpenTelemetry | ✅ | `portfolio-api` exporta trazas OTel sanitizadas a un Phoenix autoalojado, apagado por omisión. Verificado en local con dos rutas sintéticas, spans de modelo y herramientas, y persistencia tras reiniciar el contenedor; el panel no se publica y no requiere cuenta ni clave externa. |
 | MCP | ✅ | Piloto local en [`portfolio-api`](https://github.com/HugoAguilarReyna/portfolio-api): `app/mcp_banxico/server.py` expone por **stdio** `banxico_buscar_fragmentos`, con recuperación léxica real y salida acotada. `scripts/mcp_cliente_banxico.py` hace descubrimiento e invocación; la evidencia está en `docs/evidencia-mcp.json`. No está expuesto ni integrado en la interfaz; el analista de producto sigue pendiente. |
 | Validación de entradas y salidas | ✅ | NL-to-SQL valida el plan antes de construir SQL de solo lectura; Banxico valida citas; Incident Commander, Kilómetro Cero, Ripple Room y DockMind limitan las respuestas al catálogo y al contexto permitido. |
 
@@ -320,7 +320,7 @@ afirmación en [`docs/MATRIZ_EVIDENCIA_PROYECTOS.csv`](docs/MATRIZ_EVIDENCIA_PRO
 npm ci
 npx playwright install chromium
 npm run verificar                 # 96 casos con la API simulada
-npm run verificar:agente-flujo    # 31 comprobaciones del flujo del agente
+npm run verificar:agente-flujo    # 32 comprobaciones del flujo del agente
 npm run verificar:config          # build de producción: URL /api y Gaza
 npm run verificar:produccion      # comportamiento: ninguna petición a una API local
 npm run verificar:real            # + fase real aislada (requiere API y datos)
@@ -331,7 +331,7 @@ para cambiarlo) y verifica las 18 fichas en escritorio y móvil, la navegación
 SPA y los estados de error, vacío y reintento de los cuatro tableros. La batería
 predeterminada usa respuestas interceptadas con contratos explícitos y se
 informa como **simulada**; no certifica la API real. La última ejecución local:
-**96/96** casos, más **31/31** del flujo del agente, **8/8** de configuración de
+**96/96** casos, más **32/32** del flujo del agente, **8/8** de configuración de
 producción y **5/5** de comportamiento de producción.
 
 `npm run verificar:real` añade 8 casos contra una API con datos reales, en un

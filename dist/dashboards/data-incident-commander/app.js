@@ -324,9 +324,9 @@ el('run-button').addEventListener('click',runInvestigation);el('approve-button')
     el('flow-meta').textContent = meta.join(' · ');
     el('flow-disclaimer').textContent = 'Reproducción de la corrida. La API entrega la traza al finalizar; la animación no es streaming. ' +
       'No se muestran prompts, razonamiento interno, secretos ni datos sensibles. ' +
-      (datos.observabilidad && datos.observabilidad.langsmith === 'activado'
-        ? 'LangSmith activado con metadatos sanitizados. '
-        : 'LangSmith desactivado. ') +
+      (datos.observabilidad && datos.observabilidad.phoenix === 'activado'
+        ? 'Phoenix local activado con metadatos sanitizados. '
+        : 'Phoenix local desactivado. ') +
       'La aprobación y la simulación pertenecen al flujo determinista. Escrituras externas: 0.';
   }
 
@@ -422,7 +422,7 @@ el('run-button').addEventListener('click',runInvestigation);el('approve-button')
       ],
       eventos: ev, traza: [], pasos: 1, llamadas_modelo: 0, llamadas_herramientas: 3,
       tokens_consumidos: 0, presupuesto_tokens: 0, external_writes: 0,
-      observabilidad: { langsmith: 'desactivado' },
+      observabilidad: { phoenix: 'desactivado' },
     };
   }
 
