@@ -320,7 +320,7 @@ afirmación en [`docs/MATRIZ_EVIDENCIA_PROYECTOS.csv`](docs/MATRIZ_EVIDENCIA_PRO
 npm ci
 npx playwright install chromium
 npm run verificar                 # 96 casos con la API simulada
-npm run verificar:agente-flujo    # 24 comprobaciones del flujo del agente
+npm run verificar:agente-flujo    # 25 comprobaciones del flujo del agente
 npm run verificar:config          # build de producción: URL /api y Gaza
 npm run verificar:produccion      # comportamiento: ninguna petición a una API local
 npm run verificar:real            # + fase real aislada (requiere API y datos)
@@ -331,7 +331,7 @@ para cambiarlo) y verifica las 18 fichas en escritorio y móvil, la navegación
 SPA y los estados de error, vacío y reintento de los cuatro tableros. La batería
 predeterminada usa respuestas interceptadas con contratos explícitos y se
 informa como **simulada**; no certifica la API real. La última ejecución local:
-**96/96** casos, más **24/24** del flujo del agente, **8/8** de configuración de
+**96/96** casos, más **25/25** del flujo del agente, **8/8** de configuración de
 producción y **5/5** de comportamiento de producción.
 
 `npm run verificar:real` añade 8 casos contra una API con datos reales, en un
@@ -402,3 +402,4 @@ humana y la simulación en memoria siguen en el flujo determinista. La evaluaci�
 del backend usa un doble simulado y no se presenta como calidad de un modelo real.
 El código de las tres capacidades recientes se enlaza a la API canónica desde las
 fichas.
+

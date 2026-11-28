@@ -483,8 +483,11 @@ el('run-button').addEventListener('click',runInvestigation);el('approve-button')
         modo('SIN RECOMENDACIÓN', 'sim');
         return;
       }
-      modo('REPRODUCCIÓN DE LA CORRIDA', 'replay');
-      el('flow-note').textContent = 'La API devolvió la traza al finalizar; se reproduce paso a paso. La recomendación sigue pendiente de revisión humana.';
+      const simulado = /mock|simulad/i.test(String(datos.modelo || '')) || datos.modo === 'simulado';
+      modo(simulado ? 'REPRODUCCIÓN · SIMULACIÓN' : 'REPRODUCCIÓN · MODELO CONFIGURADO', 'replay');
+      el('flow-note').textContent = 'La API devolvió la traza al finalizar; se reproduce paso a paso. ' +
+        (simulado ? 'Corrida simulada: no es un modelo real. ' : 'Corrida con el modelo configurado. ') +
+        'La recomendación sigue pendiente de revisión humana.';
       await animar(datos.eventos, datos);
     } catch (error) {
       el('flow-note').textContent = 'La corrida no respondió; no se modificó nada. Puedes reintentar.';

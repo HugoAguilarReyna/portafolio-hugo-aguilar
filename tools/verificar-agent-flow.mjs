@@ -127,6 +127,7 @@ try {
     await pagina.waitForFunction(() => /REPRODUCCIÓN/.test(document.querySelector('#flow-mode')?.textContent || ''), null, { timeout: 20000 });
     await pagina.waitForFunction(() => /pasos/.test(document.querySelector('#flow-meta')?.textContent || ''), null, { timeout: 20000 });
     comprobar(llamadas.agente === 1, 'una llamada explícita al agente');
+    comprobar((await pagina.locator('#flow-mode').innerText()).includes('SIMULACIÓN'), 'distingue una corrida simulada');
     comprobar((await pagina.locator('#flow-note').innerText()).includes('traza al finalizar'), 'declara que es reproducción');
     comprobar((await pagina.locator('#flow-events').innerText()).includes('perfil_copia'), 'muestra la herramienta elegida');
     comprobar((await pagina.locator('#flow-events').innerText()).includes('Resultado devuelto'), 'muestra el resultado');
