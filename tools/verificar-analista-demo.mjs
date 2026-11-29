@@ -38,7 +38,7 @@ function comprobar(condicion, mensaje) {
 const norm = (value) => String(value || '').replace(/\s+/g, ' ').trim();
 const vp = (width) => ({ width, height: width === 390 ? 844 : 1000 });
 
-async function abrirDemo(width) {
+async function abrirDemo(width, opciones = {}) {
   const contexto = await chromium.launch();
   const page = await contexto.newPage({ viewport: vp(width) });
   const errores = [];
@@ -52,6 +52,19 @@ async function abrirDemo(width) {
   page.on('request', (request) => {
     if (/\/api\/v1\/analista\/query/.test(request.url())) api.push(request.url());
   });
+  if (opciones.healthEnabled !== undefined) {
+    await page.route('**/api/v1/analista/health', (route) => route.fulfill({
+      status: 200,
+      contentType: 'application/json',
+      body: JSON.stringify({
+        ok: true,
+        consulta_publica: {
+          habilitada: Boolean(opciones.healthEnabled),
+          nota: 'Control de verificación'
+        }
+      })
+    }));
+  }
   await page.goto(`${BASE}/dashboards/analista-asistido/index.html`, { waitUntil: 'networkidle' });
   await page.waitForFunction(() => window.__analistaDemo?.state?.data);
   return { navegador: contexto, page, errores, api };
@@ -81,6 +94,7 @@ for (const width of [1440, 390]) {
   const entorno = await abrirDemo(width);
   const { page } = entorno;
   comprobar(entorno.api.length === 0, `la demo hizo una petición a la API al cargar a ${width} px`);
+  comprobar(await page.locator('#api-button').isDisabled(), `la consulta real debería estar desactivada a ${width} px`);
 
   await ejecutarEjemplo(page, 'banxico');
   comprobar(norm(await page.locator('#mode-badge').innerText()) === 'SIMULACIÓN LOCAL', 'Banxico: modo distinto de simulación local');
@@ -127,8 +141,9 @@ for (const width of [1440, 390]) {
 }
 
 /* ---------------------------------------------------------------- API mode */
-const apiEntorno = await abrirDemo(1440);
+const apiEntorno = await abrirDemo(1440, { healthEnabled: true });
 const { page } = apiEntorno;
+comprobar(!(await page.locator('#api-button').isDisabled()), 'API: el botón real debería habilitarse cuando el servidor lo permite');
 let modoApi = 'real';
 await page.route('**/api/v1/analista/query', async (route) => {
   const respuesta = demo.casos.banxico;
