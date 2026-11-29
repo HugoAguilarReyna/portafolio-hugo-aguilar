@@ -17,6 +17,7 @@
     return '';
   })();
   const API_URL = API_BASE + '/api/v1/analista/query';
+  const HEALTH_URL = API_BASE + '/api/v1/analista/health';
   const MAX_QUESTION = 500;
   const MIN_QUESTION = 5;
 
@@ -25,7 +26,8 @@
     current: null,
     mode: 'idle',
     running: false,
-    apiAttempted: false
+    apiAttempted: false,
+    apiEnabled: false
   };
 
   const $ = (id) => document.getElementById(id);
@@ -77,6 +79,40 @@
     if (!node) return;
     node.textContent = message;
     node.hidden = false;
+  }
+
+  function setApiAvailability(enabled, note) {
+    state.apiEnabled = Boolean(enabled);
+    const button = $('api-button');
+    if (button) {
+      button.disabled = !state.apiEnabled;
+      button.innerHTML = state.apiEnabled
+        ? 'Probar API real <span aria-hidden="true">↗</span>'
+        : 'Consulta real desactivada';
+      button.setAttribute('aria-disabled', String(!state.apiEnabled));
+    }
+    const text = $('api-note');
+    if (text && note) text.textContent = note;
+  }
+
+  async function checkApiHealth() {
+    try {
+      const response = await fetch(HEALTH_URL, { cache: 'no-store' });
+      if (!response.ok) throw new Error(`HTTP ${response.status}`);
+      const data = await response.json();
+      const enabled = Boolean(data && data.consulta_publica && data.consulta_publica.habilitada);
+      setApiAvailability(
+        enabled,
+        enabled
+          ? 'La consulta real usa cuota y proveedor compartidos. La demo simulada sigue disponible sin coste.'
+          : 'El servidor mantiene desactivada la consulta real. La demo simulada funciona sin proveedor ni cuota.'
+      );
+    } catch (error) {
+      setApiAvailability(
+        false,
+        'No se pudo comprobar la consulta real; se mantiene desactivada. La demo simulada funciona sin proveedor.'
+      );
+    }
   }
 
   function clearError() {
@@ -421,6 +457,10 @@
 
   async function runApi() {
     if (state.running) return;
+    if (!state.apiEnabled) {
+      renderError('error', 'La consulta real está desactivada en este despliegue. Usa la demo simulada.');
+      return;
+    }
     const input = $('question');
     const check = validateQuestion(input ? input.value : '');
     if (!check.ok) {
@@ -530,6 +570,7 @@
   async function init() {
     bind();
     await loadData();
+    await checkApiHealth();
     setText('run-status', 'Listo para reproducir una corrida local. No se ha llamado a ningún proveedor.');
   }
 

@@ -364,13 +364,16 @@ La demo **«Analista asistido por IA»** usa el mismo patrón de flujo, pero con
 `POST /api/v1/analista/query` y cuerpo `{"question":"..."}`. Por omisión no llama
 a ningún proveedor: reproduce cuatro corridas simuladas y rotula la vista como
 **simulación local**. La consulta real es un botón explícito y distingue
-respuesta real, abstención, cuota agotada y error. La evidencia documental y las
-cifras WDI se presentan en bloques separados; una coincidencia de tema no se
-presenta como relación causal. `npm run verificar:analista` comprueba los cuatro
-casos a 390 y 1440 px, la ficha dentro del sitio, la separación de fuentes y los
-estados de API interceptados (77 comprobaciones); las capturas quedan en
-`artifacts/analista-demo/`. La corrida real con modelo sigue pendiente y la ficha
-permanece **En desarrollo**.
+respuesta real, abstención, cuota agotada y error. En producción el interruptor
+`ANALISTA_CONSULTA_PUBLICA_HABILITADA` está en `false`: la API responde `503`
+antes de reservar cuota o llamar al proveedor y la interfaz deshabilita el botón
+tras comprobar `/api/v1/analista/health`. La evidencia documental y las cifras
+WDI se presentan en bloques separados; una coincidencia de tema no se presenta
+como relación causal. `npm run verificar:analista` comprueba los cuatro casos a
+390 y 1440 px, la ficha dentro del sitio, la separación de fuentes, el botón real
+deshabilitado y los estados de API interceptados (80 comprobaciones); las
+capturas quedan en `artifacts/analista-demo/`. La corrida real con modelo sigue
+pendiente y la ficha permanece **En desarrollo**.
 
 
 
