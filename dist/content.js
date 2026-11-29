@@ -1112,7 +1112,7 @@ window.PORTAFOLIO = {
           demoUrl: 'dashboards/analista-asistido/index.html',
           codigoUrl: 'https://github.com/HugoAguilarReyna/portfolio-api',
           enlaces: [],
-          notaEstado: 'Demo local en desarrollo: la interfaz y el contrato de evidencia están publicados en el PR del sitio; la API #5 está en revisión. No se declara una corrida real ni un despliegue de producción.'
+          notaEstado: 'Demo local en desarrollo: la interfaz y el contrato de evidencia están incluidos en el PR del sitio; la API #5 está en revisión. No se declara una corrida real ni un despliegue de producción.'
         }
       ]
     }
