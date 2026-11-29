@@ -176,7 +176,7 @@
       "project_id": "analista-asistido",
       "area": "Agentes y sistemas de decisión",
       "estado": "desarrollo",
-      "codigo_url": "https://github.com/HugoAguilarReyna/portfolio-api",
+      "codigo_url": "https://github.com/HugoAguilarReyna/portfolio-api/tree/feat/analista-asistido/app/analista",
       "demo_url": "dashboards/analista-asistido/index.html",
       "resultados_declarados": "Demo local integrada y verificada en navegador a 390 y 1440 px con cuatro casos: Banxico solo (1 cita), indicador WDI solo (1 cifra), ambas fuentes (1 cita + 1 cifra) y abstención (0 afirmaciones). 3 corridas completadas, 1 abstención, 0 escrituras externas. La interfaz distingue simulación local, respuesta real, abstención, cuota agotada y error. No se ejecutó una corrida real con modelo: faltan credenciales aisladas.",
       "limites_declarados": "La demo local reproduce evidencia simulada; no demuestra la calidad de un modelo real. La API real requiere configuración, cuota compartida y MongoDB para el contador; si no está disponible, la UI lo declara y no inventa una respuesta. La evidencia documental y las cifras WDI se muestran separadas: una coincidencia de tema no implica relación causal. La recuperación de Banxico es léxica, no vectorial. El piloto MCP sigue siendo independiente y no se usa en esta demo. No hay despliegue de producción: la ficha permanece en desarrollo hasta publicar API y UI con evidencia real.",

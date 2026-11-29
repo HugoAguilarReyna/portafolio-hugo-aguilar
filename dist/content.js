@@ -1110,7 +1110,7 @@ window.PORTAFOLIO = {
           tecnologias: ['Python', 'FastAPI', 'LangGraph', 'OpenAI API', 'SQLite', 'JavaScript', 'CSS'],
           capturas: [],
           demoUrl: 'dashboards/analista-asistido/index.html',
-          codigoUrl: 'https://github.com/HugoAguilarReyna/portfolio-api',
+          codigoUrl: 'https://github.com/HugoAguilarReyna/portfolio-api/tree/feat/analista-asistido/app/analista',
           enlaces: [],
           notaEstado: 'Demo local en desarrollo: la interfaz y el contrato de evidencia están incluidos en el PR del sitio; la API #5 está en revisión. No se declara una corrida real ni un despliegue de producción.'
         }
