@@ -1,6 +1,6 @@
 # Revisión de fichas y demos · 2026-11-26
 
-Alcance: catálogo de 19 proyectos y 5 áreas de `dist/content.js`. No se
+Alcance: catálogo de 18 proyectos y 4 áreas de `dist/content.js`. No se
 inventaron URLs ni se cambiaron estados sin una demo verificable.
 
 ## Las cinco fichas publicadas con demo montada en la ficha

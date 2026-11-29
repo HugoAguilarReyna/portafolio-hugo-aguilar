@@ -14,7 +14,7 @@ No se desplegó al VPS ni se modificó producción.
 
 ## Catálogo y demos
 
-- 19 proyectos y 5 áreas; IDs coincidentes con el catálogo del API.
+- 18 proyectos y 4 áreas; IDs coincidentes con el catálogo del API.
 - Las **cinco fichas publicadas** que montan la demo dentro de la ficha
   (`comparativo-bancario`, `atlas-vial`, `marketing-clientes`,
   `pulso-comercial`, `atlas-comercial`) ahora declaran:
@@ -29,23 +29,24 @@ No se desplegó al VPS ni se modificó producción.
 
 ## Interfaz de `/agent`
 
-- `dist/dashboards/data-incident-commander/index.html` incorpora el botón
-  explícito **«Ejecutar agente»** y un panel de resultado.
-- `app.js` llama a `POST /api/v1/incident-commander/runs/{id}/agent` con el
-  mismo origen `/api`, sin credenciales en el navegador.
-- No hay llamada automática al cargar: el botón está deshabilitado hasta que
-  existe un run. Muestra carga, plan, justificación, evidencia, riesgos, traza,
-  tokens y el aviso de que la recomendación es consultiva y no ejecuta.
+- `dist/dashboards/data-incident-commander/index.html` conserva una sola
+  interfaz del agente: la pestaña **«Flujo del agente»**. No se añade el panel
+  `agent-button` duplicado.
+- `app.js` reproduce los eventos de
+  `POST /api/v1/incident-commander/runs/{id}/agent` con el mismo origen `/api`,
+  sin credenciales en el navegador.
+- No hay llamada automática al cargar: el botón de la pestaña está deshabilitado
+  hasta que existe un run. Muestra eventos, plan, evidencia, validación y el
+  aviso de que la recomendación es consultiva.
 - Maneja 429 con `Retry-After`, 422, 502, 503 y errores de red.
-- Prueba de navegador aislada: `npm run verificar:agente` → **15 comprobaciones
-  OK** (éxito, sin llamada al cargar, 429 y 503). Se añadió al workflow
-  `fichas-browser.yml`.
+- Prueba de navegador aislada: `npm run verificar:agente-flujo` → **32
+  comprobaciones OK**; el workflow `fichas-browser.yml` ya la ejecuta.
 
 ## Verificación de navegador
 
-- `npm run verificar` abre las 19 fichas en escritorio y móvil, con entrada
+- `npm run verificar` abre las 18 fichas en escritorio y móvil, con entrada
   directa y navegación atrás/adelante, y las variantes de API vacía/error/reintento:
-  **100/100 casos aprobados** (salida de consola de la corrida; el artifact
+  **96/96 casos aprobados** (salida de consola de la corrida; el artifact
   versionado se regenera con el mismo comando).
 - `node tools/generar-evidencia.mjs --check` pasa.
 - La rama se publicó en `origin/audit/cierre-auditoria-2026-11-26`; no se creó

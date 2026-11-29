@@ -32,8 +32,8 @@ const EMBEBIDAS = [
 ];
 
 test('catálogo de fichas y áreas', () => {
-  assert.equal(ctx.window.PORTAFOLIO.areas.length, 5);
-  assert.equal(proyectos.length, 19);
+  assert.equal(ctx.window.PORTAFOLIO.areas.length, 4);
+  assert.equal(proyectos.length, 18);
   assert.equal(new Set(proyectos.map((p) => p.id)).size, proyectos.length);
 });
 

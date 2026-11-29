@@ -7,7 +7,7 @@
    app.js se encarga de la presentación, la navegación y las interacciones.
 
    NAVEGACIÓN (rutas hash)
-     #portafolio                          galería con las cinco áreas
+     #portafolio                          galería con las cuatro áreas
      #/area/<id>                          proyectos del área
      #/area/<id>/<proyecto>               proyecto integrado y su aplicación
 
@@ -54,9 +54,6 @@
      demoUrl       ruta relativa de la demo publicada (dentro de dist/). La
                    tarjeta ofrece «Abrir demo» en pestaña nueva; la ficha del
                    proyecto sigue montando la aplicación dentro del sitio
-     demo          metadatos de la demo montada en la ficha: {modo:'ficha',
-                   descripcion}. Se usa cuando no hay URL independiente; no
-                   sustituye a demoUrl en las demos autónomas
      codigoUrl     URL del repositorio público o, si el código no se publica,
                    la carpeta del artefacto publicado. La tarjeta ofrece el
                    enlace en pestaña nueva
@@ -80,7 +77,7 @@
    ========================================================================== */
 
 window.PORTAFOLIO = {
-  actualizado: '2026-11-26',
+  actualizado: '2026-11-27',
 
   estados: {
     previsto: {
@@ -147,7 +144,7 @@ window.PORTAFOLIO = {
           demo: {
             modo: 'ficha',
             verificado: '2026-11-26',
-            descripcion: 'Demo montada dentro de la ficha; no tiene URL independiente. Verificada el 2026-11-26.'
+            descripcion: 'Demo montada dentro de la ficha; no tiene URL independiente.'
           },
           codigoUrl: 'https://github.com/Dev-HugoAguilar/mexican-banking-analytics',
           enlaces: [
@@ -174,7 +171,7 @@ window.PORTAFOLIO = {
           demo: {
             modo: 'ficha',
             verificado: '2026-11-26',
-            descripcion: 'Demo montada dentro de la ficha; no tiene URL independiente. Verificada el 2026-11-26.'
+            descripcion: 'Demo montada dentro de la ficha; no tiene URL independiente.'
           },
           codigoUrl: 'https://github.com/Dev-HugoAguilar/cdmx-traffic-atlas',
           problema: 'La SSC publica los hechos de tránsito de 2024 en cinco archivos separados de unas 30 655 filas cada uno. Para responder preguntas elementales —dónde ocurren, a qué hora, quiénes resultan afectados— hay que descargarlos, adivinar la codificación y el separador, cruzar cinco tablas por folio y reconstruir los mapas a mano. El riesgo no es solo el esfuerzo: al sumar desgloses de personas se cuentan dos veces las mismas víctimas y al unir archivos por folio se multiplican los hechos.',
@@ -214,11 +211,10 @@ window.PORTAFOLIO = {
           capturaRatio: '1600 / 1726',
           capturaAlt: 'Captura del tablero «Marketing y clientes» en su vista Resumen: ocho indicadores del periodo (210 672 eventos, 13 509 usuarios, 17 906 sesiones, 261 compras), el bloque de muestra y cobertura con la población de 270 154 usuarios, la serie diaria de usuarios y el diagrama de la adquisición a la compra con sus tres columnas.',
           demoUrl: null,
-          demoUrl: null,
           demo: {
             modo: 'ficha',
             verificado: '2026-11-26',
-            descripcion: 'Demo montada dentro de la ficha; no tiene URL independiente. Verificada el 2026-11-26.'
+            descripcion: 'Demo montada dentro de la ficha; no tiene URL independiente.'
           },
           codigoUrl: 'https://github.com/Dev-HugoAguilar/ga4-marketing-analytics',
           hallazgos: '',
@@ -262,11 +258,10 @@ window.PORTAFOLIO = {
           capturaRatio: '1600 / 1726',
           capturaAlt: 'Captura del tablero «Pulso comercial · Walmex» en su vista Resumen comercial completa: cabecera con el último trimestre publicado, controles de rango y trimestre, tres indicadores con su tendencia —ingresos consolidados, crecimiento anual y brecha entre mercados—, el puente de origen del crecimiento con los totales de 3T25 y 3T26 y la aportación de cada mercado, las áreas de mezcla del negocio y el calendario comercial de círculos proporcionales.',
           demoUrl: null,
-          demoUrl: null,
           demo: {
             modo: 'ficha',
             verificado: '2026-11-26',
-            descripcion: 'Demo montada dentro de la ficha; no tiene URL independiente. Verificada el 2026-11-26.'
+            descripcion: 'Demo montada dentro de la ficha; no tiene URL independiente.'
           },
           codigoUrl: 'https://github.com/Dev-HugoAguilar/walmex-financial-pulse',
           hallazgos: '',
@@ -476,11 +471,10 @@ window.PORTAFOLIO = {
           capturaAlt:
             'Resumen del tablero «Walmart M5 — Planeación de demanda y evaluación de pronósticos», pantalla «Resultados»: encabezado del caso con la nota de independencia y la navegación de las seis pantallas, el plan de ventas a cuatro semanas con el corte del 22 de mayo de 2016, el resumen del conjunto filtrado (1 335 219,04 unidades previstas, 1 231 764 observadas, +103 455 de diferencia y 30 490 series), la tabla semanal por artículo y tienda con sus cuatro semanas y paginación, y el detalle de la serie seleccionada.',
           demoUrl: null,
-          demoUrl: null,
           demo: {
             modo: 'ficha',
             verificado: '2026-11-26',
-            descripcion: 'Demo montada dentro de la ficha; no tiene URL independiente. Verificada el 2026-11-26.'
+            descripcion: 'Demo montada dentro de la ficha; no tiene URL independiente.'
           },
           codigoUrl: 'https://github.com/HugoAguilarReyna/demand-forecasting-m5',
           hallazgos: null,
@@ -772,42 +766,8 @@ window.PORTAFOLIO = {
     },
 
     {
-      id: 'ingenieria-de-datos',
-      numero: '03',
-      nombre: 'Ingeniería de datos',
-      etiqueta: 'Ingeniería de datos',
-      descripcion: 'Pipelines y modelos de datos con trazabilidad verificable.',
-      resumen: 'Ingesta, transformación y modelado con calidad y trazabilidad verificables.',
-      alcance: ['SAS → Python', 'SQL', 'MongoDB Atlas', 'Neo4j · Cypher', 'Spark', 'Kafka', 'HDFS', 'Snowflake', 'BigQuery', 'Docker', 'Docker Compose', 'FastAPI', 'Pydantic', 'REST APIs', 'Git', 'Ingesta', 'Calidad', 'Trazabilidad'],
-      ilustracion: 'pipeline',
-      escenaAlt: 'Ilustración conceptual: fuentes, transformación, validación y almacenamiento conectados, con una línea de trazabilidad.',
-      proyectos: [
-        {
-          id: 'modernizacion-sas-python',
-          titulo: 'Modernización SAS → Python',
-          estado: 'previsto',
-          resumen: 'Caso previsto: migrar procesos de SAS a Python conservando el resultado numérico, con reconciliación automática entre el proceso original y el migrado.',
-          categoria: 'Arquitectura & ETL',
-          descripcion: 'Caso previsto y no implementado: un arnés que ejecute el proceso heredado y su versión en Python sobre la misma entrada, compare los resultados celda por celda y documente los tiempos y las reglas sin equivalente directo. Todavía no hay proceso migrado ni conciliación ejecutada, así que el espacio reservado de la ficha está vacío a propósito.',
-          destinatario: 'Pensado para equipos que mantienen procesos heredados y necesitan migrarlos sin perder trazabilidad.',
-          problema: 'Los procesos regulatorios escritos en SAS acumulan reglas que solo viven en el código; migrarlos sin una comparación reproducible contra el original cambia cifras sin que nadie lo note.',
-          contribucion: 'Alcance previsto, no implementado: no existe arnés ni proceso migrado; el repositorio del sitio solo reserva el lugar de la aplicación. Entregable siguiente, concreto: un generador de datos sintéticos con el contrato de entrada, el proceso migrado en Python y un comparador que informe diferencias por campo y por regla con la tolerancia declarada, sin código SAS propietario ni datos confidenciales.',
-          fuentes: 'Fuentes candidatas, ninguna integrada: los conjuntos de entrada del proceso original y sus salidas históricas. No se publican datos; la verificación futura usará datos sintéticos y una muestra autorizada.',
-          metodo: 'Criterio previsto: comparación celda por celda contra la salida vigente, tolerancia declarada para decimales y fallo explícito cuando una regla no tenga equivalente directo. Ninguna regla se cambia sin registrar el motivo.',
-          resultados: 'No hay resultados: el caso está definido y pendiente de desarrollo. No se ejecutó ninguna migración ni se declaran tiempos ni ahorros.',
-          limitaciones: 'Caso previsto: no existe un proceso migrado ni una conciliación ejecutada, de modo que no hay nada que reproducir todavía. La licencia de SAS impide redistribuir el código original; el arnés solo puede publicarse con datos sintéticos y una muestra autorizada, nunca con código SAS propietario ni datos confidenciales.',
-          tecnologias: ['SAS', 'Python', 'SQL', 'ETL'],
-          capturas: [],
-          demoUrl: null,
-          codigoUrl: null,
-          enlaces: []
-        }
-      ]
-    },
-
-    {
       id: 'ia-generativa',
-      numero: '04',
+      numero: '03',
       nombre: 'IA generativa y LLMs',
       etiqueta: 'IA generativa',
       descripcion: 'Búsqueda documental, RAG y consultas SQL en lenguaje natural con trazabilidad.',
@@ -927,7 +887,7 @@ window.PORTAFOLIO = {
 
     {
       id: 'agentes',
-      numero: '05',
+      numero: '04',
       nombre: 'Agentes y sistemas de decisión',
       etiqueta: 'Agentes',
       descripcion: 'Herramientas coordinadas, respuesta a incidentes y supervisión humana.',
@@ -942,30 +902,30 @@ window.PORTAFOLIO = {
           estado: 'desarrollo',
           categoria: 'Data Reliability',
           notaEstado:
-            'Demo desplegada con un flujo base determinista y reproducible. Después de iniciar un run, se puede solicitar una consulta opcional a OpenAI desde la API; los runs y recibos son efímeros y la consulta no aprueba ni ejecuta cambios.',
+            'Agente supervisado con autonomía acotada para investigar. El backend ejecuta un grafo LangGraph que elige herramientas de solo lectura dentro de un presupuesto y valida la evidencia; el flujo determinista sigue disponible. La nueva orquestación se verificó localmente y se entrega en una rama revisable, sin desplegar desde esta integración.',
           descripcion:
-            'Prototipo supervisado para DataOps. El flujo determinista expone evidencia, linaje, alternativas y controles, y se detiene para aprobación humana antes de cualquier reparación simulada. Una consulta opcional a OpenAI aporta una recomendación consultiva sin cambiar el run ni ejecutar acciones.',
+            'Prototipo supervisado para DataOps. El agente LangGraph investiga con herramientas de solo lectura, el flujo determinista expone evidencia, linaje, alternativas y controles, y ambos se detienen para aprobación humana antes de cualquier reparación simulada. La recomendación del modelo es consultiva: no cambia el run ni ejecuta acciones.',
           resumen:
-            'Prototipo de respuesta a incidentes para DataOps: investiga el incidente con reglas deterministas, compara remediaciones, permite consultar una recomendación de OpenAI y espera aprobación humana antes de simular la reparación.',
+            'Agente supervisado con autonomía acotada para investigar: elige herramientas de solo lectura, recibe la evidencia, valida la recomendación y se detiene ante una persona; incluye flujo determinista y reproducción de eventos.',
           destinatario:
-            'Equipos de Data Engineering, DataOps, Analytics Engineering y gobierno de datos que quieren explorar un flujo de respuesta a incidentes con trazabilidad, consulta LLM opcional y límites de autoridad.',
+            'Equipos de Data Engineering, DataOps, Analytics Engineering y gobierno de datos que quieren explorar un flujo de respuesta a incidentes con trazabilidad, selección de herramientas y límites de autoridad.',
           problema:
             'Cuando falla un pipeline, una respuesta rápida puede propagar errores o ejecutar una corrección no autorizada. Los equipos necesitan entender qué activos están afectados, qué alternativas existen y qué evidencia respalda cada decisión antes de intervenir.',
           contribucion:
-            'Diseñé e implementé un prototipo supervisado para DataOps. Modelé el ciclo de triage, consulta de evidencia, análisis del linaje declarado, comparación de cuatro remediaciones, validación de políticas y pausa de aprobación humana. Construí cuatro visualizaciones SVG —linaje, coordenadas paralelas, matriz de controles y traza por carriles— y el flujo de aprobación/rechazo con recibo temporal. Las decisiones del flujo base son deterministas; una llamada opcional a OpenAI ofrece una recomendación consultiva separada. El backend publica además un endpoint de agente con cinco herramientas de solo lectura, máximo seis pasos, presupuesto de tokens y traza; la interfaz conserva el flujo consultivo existente.',
+            'Diseñé e implementé un agente supervisado para DataOps. Modelé el ciclo de triage, consulta de evidencia, análisis del linaje declarado, comparación de remediaciones, validación de políticas y pausa de aprobación humana. Construí cuatro visualizaciones SVG —linaje, coordenadas paralelas, matriz de controles y traza por carriles— y el flujo de aprobación/rechazo con recibo temporal. La nueva orquestación usa LangGraph: el modelo elige entre siete herramientas de solo lectura (perfil, linaje, validaciones, estado, matriz, catálogo y snapshot), el servidor valida nombre, argumentos y evidencia, y publica eventos observables. Conservé el flujo determinista como línea base y alternativa sin LLM.',
           fuentes:
             'Snapshot público de World Development Indicators para México, 2019–2025: 21 observaciones con año, código de indicador, valor, unidad y enlace de origen, bajo CC BY 4.0. Las anomalías de periodo ausente, clave duplicada y contrato alterado son fixtures sintéticas inyectadas en copias temporales; no son incidentes reportados por el Banco Mundial ni defectos del snapshot original.',
           metodo:
-            'El usuario elige uno de tres escenarios sintéticos. La anomalía se inyecta solo en una copia temporal; el flujo evalúa reglas de contrato, recorre el linaje declarado y compara cuatro alternativas con puntuaciones hipotéticas del escenario. La matriz distingue pasa, revisar y bloquea. La imputación está prohibida. La ejecución se detiene para revisión humana; aprobar simula la reparación únicamente en memoria y devuelve un recibo, mientras que rechazar no cambia datos. Después de iniciar un run, la persona puede pedir una recomendación a OpenAI: es una sola consulta consultiva sobre el contexto del run, no selecciona herramientas ni modifica su estado. La aprobación humana conserva la decisión final.',
+            'El usuario elige uno de tres escenarios sintéticos. La anomalía se inyecta solo en una copia temporal; el flujo determinista evalúa reglas de contrato, recorre el linaje declarado y compara cuatro alternativas con puntuaciones hipotéticas del escenario. La matriz distingue pasa, revisar y bloquea. La imputación está prohibida. La ejecución se detiene para revisión humana; aprobar simula la reparación únicamente en memoria y devuelve un recibo, mientras que rechazar no cambia datos. El agente LangGraph recibe el incidente y la evidencia acumulada, elige una herramienta, recibe su resumen y decide el siguiente paso. El servidor valida cada nombre y argumento, exige que la evidencia cite una herramienta consultada y detiene la corrida por pasos, tiempo, presupuesto o evidencia insuficiente. Una sola reserva de cuota cubre todo el run. Phoenix es opcional, local y recibe solo trazas OTel sanitizadas; la demo funciona con la exportación apagada.',
           resultados:
-            'El demo permite inspeccionar tres escenarios, el radio de impacto, cuatro remediaciones, la matriz de validaciones y la traza del flujo. La ficha ofrece una acción explícita para ejecutar el agente de solo lectura después de iniciar un run, además de la consulta consultiva de OpenAI si la API está configurada. La persona puede aprobar o rechazar; la reparación aprobada se simula en una copia temporal y el recibo queda visible durante la sesión. Las métricas del agente de backend corresponden a la corrida simulada con «mock-agente-v1», no a un modelo real: 10/10 casos válidos con plan y herramientas exactos, y 2/2 bloqueos de seguridad correctos (una petición fuera de alcance y un intento de escritura), con cero escrituras externas. El baseline determinista de referencia, que solo propone «quarantine», acierta 7 de los 10 casos válidos.',
+            'El demo permite inspeccionar tres escenarios, el radio de impacto, cuatro remediaciones, la matriz de validaciones y la traza del flujo. La pestaña «Flujo del agente» reproduce la entrada, el LLM, la herramienta elegida, el resultado, la validación y la recomendación pendiente de revisión humana; como la API entrega la traza al finalizar, se etiqueta como reproducción. La evaluación simulada del 27 de noviembre de 2026 usó 14 incidentes (12 evaluables y 2 adversariales): el agente acertó el plan y la selección de herramientas en 12/12 casos evaluables, bloqueó 2/2 intentos fuera de política, hizo 35 llamadas al modelo y 23 a herramientas, con 17.8 ms de latencia media local y cero escrituras. El flujo determinista acertó 8/12 planes y no bloquea herramientas hostiles. Son cifras del doble simulado con «mock-agente-v1», no de un modelo real.',
           resumenMetricas:
-            '10/10 casos válidos con plan y herramientas exactos; 2/2 bloqueos de seguridad correctos (fuera de alcance y adversarial); baseline determinista: 7/10 casos válidos. Corrida simulada con mock-agente-v1, no un modelo real.',
+            '12/12 casos evaluables con plan y selección de herramientas correctos; 2/2 bloqueos de seguridad; 35 llamadas al modelo y 23 a herramientas; baseline determinista 8/12. Corrida simulada con mock-agente-v1, no un modelo real.',
           limitaciones:
-            'La interfaz publicada conserva una consulta consultiva de una sola llamada y añade una acción explícita para el agente de solo lectura; la aprobación y reparación simulada pertenecen al flujo determinista. El agente del backend sí selecciona herramientas de solo lectura dentro de un bucle acotado, pero no aprueba, cambia estados ni repara. Su evaluación utiliza un proveedor simulado; no se verificó en un VPS ni con un modelo real. Las puntuaciones comparan opciones hipotéticas del demo, no métricas operativas. Los recibos viven en memoria y desaparecen al reiniciar. No se escriben archivos, bases de datos, Atlas ni sistemas externos.',
-          tecnologias: ['Python', 'FastAPI', 'Flujo de agente simulado', 'Agente de solo lectura', 'Validaciones de contrato', 'Aprobación humana', 'Estado efímero', 'JavaScript', 'SVG', 'HTML/CSS'],
+            'El agente no aprueba, no cambia el estado del run, no escribe datos y no ejecuta reparaciones: recomienda y se detiene. La evaluación se hizo con un proveedor simulado, no con un modelo real; no hay credenciales de modelo en este entorno y no se inventaron métricas. La latencia es de pared local, no latencia de red. El baseline determinista no fue diseñado para bloquear herramientas hostiles, por eso sus bloqueos se reportan como 0. La interfaz reproduce la traza al finalizar; no hay streaming. El linaje es una fixture declarada del escenario, no un catálogo corporativo. «Analista asistido por IA» sigue sin producto publicado; el piloto MCP local sí existe y se demuestra con un cliente separado por stdio, pero no está expuesto ni integrado en la interfaz. La orquestación está integrada; no se desplegó en producción desde esta ficha.',
+          tecnologias: ['Python', 'FastAPI', 'LangGraph', 'LangChain', 'Phoenix local (OTel)', 'MCP local (stdio)', 'Agente de solo lectura', 'Validaciones de contrato', 'Aprobación humana', 'Estado efímero', 'JavaScript', 'SVG', 'HTML/CSS'],
           tecnologiasGrupos: [
-            { funcion: 'Orquestación y controles', items: ['Python', 'FastAPI', 'flujo de agente simulado', 'validaciones de contrato', 'aprobación humana', 'estado efímero'] },
+            { funcion: 'Orquestación y controles', items: ['Python', 'FastAPI', 'LangGraph', 'LangChain', 'Phoenix local (OTel)', 'MCP local (stdio)', 'agente de solo lectura', 'validaciones de contrato', 'aprobación humana', 'estado efímero'] },
             { funcion: 'Interfaz y explicabilidad', items: ['JavaScript', 'SVG', 'HTML/CSS'] }
           ],
           capturas: ['img/data-incident-commander-resumen.jpg'],
@@ -1188,16 +1148,3 @@ window.PORTAFOLIO = {
     }
   ]
 };
-
-
-
-
-
-
-
-
-
-
-
-
-

@@ -229,169 +229,346 @@ el('run-button').addEventListener('click',runInvestigation);el('approve-button')
   window.__dicReiniciarConsulta = reiniciarConsulta;
   boton.addEventListener('click', consultarOpenAI);
 })();
-
-
 /* ============================================================================
-   AGENTE DE SOLO LECTURA · /agent
+   FLUJO DEL AGENTE · LangGraph, eventos observables y reproducción
    ----------------------------------------------------------------------------
-   Acción explícita: no se llama al cargar la página. Usa el mismo origen /api,
-   no maneja credenciales y presenta la recomendación como consultiva. El botón
-   solo se habilita después de crear un run en la API.
+   La API devuelve la traza al terminar; por eso la animación se etiqueta como
+   reproducción. El flujo determinista se puede ejecutar contra la API o, si no
+   hay run conectado, reproducirse localmente como simulación. No se muestran
+   prompts, razonamiento interno, credenciales ni filas crudas.
    ========================================================================== */
 (() => {
-  const boton = el('agent-button');
-  if (!boton) return;
+  const panel = el('agent-flow-panel');
+  if (!panel) return;
 
-  const AVISOS = {
-    404: 'El run ya no existe en el servicio; inicia otra investigación.',
-    422: 'El agente bloqueó la petición por política. No se ejecutó nada.',
-    429: 'Se alcanzó el límite de consultas de IA para este visitante.',
-    502: 'El agente o el proveedor no devolvieron una respuesta válida.',
-    503: 'El agente no está configurado en este despliegue.',
+  const reducirMovimiento = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const ETIQUETAS = {
+    entrada: 'entrada', modelo: 'modelo', seleccion: 'selección',
+    herramienta: 'herramienta', resultado: 'resultado', validacion: 'validación',
+    recomendacion: 'recomendación', revision_humana: 'revisión humana',
+    rechazo: 'rechazo', parada: 'parada', salida_invalida: 'salida inválida',
   };
-  let limiteHasta = 0;
-  let temporizador = null;
+  let animando = false;
 
-  function detalle(datos) {
-    const crudo = datos && (datos.detail ?? datos.mensaje ?? datos.message);
-    if (typeof crudo === 'string' && crudo.trim()) return crudo.trim();
-    if (crudo && typeof crudo.detail === 'string') return crudo.detail.trim();
-    return '';
+  function modo(texto, kind) {
+    const nodo = el('flow-mode');
+    nodo.textContent = texto;
+    if (kind) nodo.dataset.kind = kind;
+    else delete nodo.dataset.kind;
   }
 
-  function espera(segundos) {
-    const total = Math.max(0, Math.ceil(segundos));
-    if (total < 60) return total + (total === 1 ? ' segundo' : ' segundos');
-    const minutos = Math.floor(total / 60);
-    const resto = total % 60;
-    return resto ? minutos + ' min ' + resto + ' s' : minutos + ' min';
+  function esSimulado(datos) {
+    return /mock|simulad/i.test(String(datos.modelo || '')) || datos.modo === 'simulado';
   }
 
-  function segundosLimite() {
-    return Math.max(0, Math.ceil((limiteHasta - Date.now()) / 1000));
+  function etiquetaResultado(datos) {
+    if (datos.modo === 'determinista' || datos.flujo === 'determinista') {
+      return ['RESULTADO · RESPALDO DETERMINISTA', 'determinista'];
+    }
+    if (esSimulado(datos)) return ['RESULTADO · SIMULACIÓN', 'sim'];
+    return ['RESULTADO · MODELO REAL', 'real'];
   }
 
-  function limpiarTemporizador() {
-    if (temporizador) {
-      clearInterval(temporizador);
-      temporizador = null;
+  function estado(id, value, texto) {
+    const nodo = el(id);
+    if (!nodo) return;
+    nodo.dataset.state = value;
+    if (texto !== undefined) {
+      const small = nodo.querySelector('small');
+      if (small) small.textContent = texto;
     }
   }
 
-  function bloquear(segundos) {
-    const total = Number.isFinite(segundos) && segundos > 0 ? Math.ceil(segundos) : 0;
-    limiteHasta = Date.now() + total * 1000;
-    limpiarTemporizador();
-    if (!total) return;
-    const refrescar = () => {
-      const restante = segundosLimite();
-      if (restante > 0) {
-        boton.disabled = true;
-        boton.textContent = 'Reintenta en ' + espera(restante);
-        return;
-      }
-      limpiarTemporizador();
-      limiteHasta = 0;
-      boton.textContent = '▶ Ejecutar agente';
-      boton.disabled = !SERVER_RUNS.get('run_id');
+  function eventoLista(evento) {
+    const li = document.createElement('li');
+    li.dataset.kind = evento.tipo || 'evento';
+    const seq = document.createElement('span');
+    seq.className = 'flow-event-seq';
+    seq.textContent = String(evento.seq ?? '·').padStart(2, '0');
+    const kind = document.createElement('span');
+    kind.className = 'flow-event-kind';
+    kind.textContent = ETIQUETAS[evento.tipo] || evento.tipo || 'evento';
+    const summary = document.createElement('span');
+    summary.className = 'flow-event-summary';
+    summary.textContent = (evento.herramienta ? evento.herramienta + ': ' : '') + (evento.resumen || 'Evento sin resumen.');
+    li.append(seq, kind, summary);
+    el('flow-events').append(li);
+    el('flow-events').scrollTop = el('flow-events').scrollHeight;
+  }
+
+  function pintarResultado(datos) {
+    const rec = datos.recomendacion || null;
+    const detenido = datos.estado === 'detenido' || !rec;
+    el('flow-plan').textContent = rec ? (rec.name || rec.plan || 'Recomendación') : 'Sin recomendación';
+    el('flow-recommendation-text').textContent = detenido
+      ? (datos.motivo_parada ? 'Corrida detenida: ' + datos.motivo_parada.replaceAll('_', ' ') + '.' : 'La corrida se detuvo sin una recomendación verificable.')
+      : 'Pendiente de revisión humana. No se aprobó ni se ejecutó nada.';
+    estado('flow-recommendation', detenido ? 'error' : 'wait');
+    const evidencia = Array.isArray(datos.evidencia) ? datos.evidencia : [];
+    const lista = el('flow-evidence');
+    lista.replaceChildren(...evidencia.slice(0, 6).map((item) => {
+      const li = document.createElement('li');
+      li.textContent = String(item);
+      return li;
+    }));
+    el('flow-justification').textContent = datos.justificacion || '';
+    const modelo = datos.modelo || (datos.modo === 'determinista' ? 'sin LLM' : 'modelo');
+    const meta = [
+      modelo,
+      String(datos.pasos ?? 0) + ' pasos',
+      String(datos.llamadas_modelo ?? 0) + ' llamadas al modelo',
+      String(datos.llamadas_herramientas ?? 0) + ' herramientas',
+      String(datos.tokens_consumidos ?? 0) + '/' + String(datos.presupuesto_tokens ?? 0) + ' tokens',
+      '0 escrituras',
+    ];
+    el('flow-meta').textContent = meta.join(' · ');
+    el('flow-disclaimer').textContent = 'Reproducción de la corrida. La API entrega la traza al finalizar; la animación no es streaming. ' +
+      'No se muestran prompts, razonamiento interno, secretos ni datos sensibles. ' +
+      (datos.observabilidad && datos.observabilidad.phoenix === 'activado'
+        ? 'Phoenix local activado con metadatos sanitizados. '
+        : 'Phoenix local desactivado. ') +
+      'La aprobación y la simulación pertenecen al flujo determinista. Escrituras externas: 0.';
+  }
+
+  function aplicarEvento(evento) {
+    const tipo = evento.tipo;
+    if (tipo === 'entrada') {
+      estado('flow-input', 'active', evento.resumen);
+    } else if (tipo === 'modelo') {
+      estado('flow-input', 'done');
+      estado('flow-llm', 'active', evento.resumen);
+    } else if (tipo === 'seleccion') {
+      estado('flow-llm', 'done');
+      estado('flow-tool', 'wait', evento.herramienta || 'Herramienta elegida por el modelo.');
+      el('flow-tool-text').textContent = evento.resumen || 'Herramienta elegida.';
+    } else if (tipo === 'herramienta') {
+      estado('flow-tool', 'done', evento.resumen);
+      estado('flow-result', 'active', 'Resultado pendiente de volver al modelo.');
+    } else if (tipo === 'resultado') {
+      estado('flow-result', 'done', evento.resumen || 'Resultado devuelto al modelo.');
+    } else if (tipo === 'validacion') {
+      estado('flow-validation', evento.estado_validacion === 'aprobada' ? 'done' : 'error', evento.resumen);
+    } else if (tipo === 'recomendacion') {
+      estado('flow-validation', 'done');
+      el('flow-plan').textContent = evento.plan || 'Recomendación';
+      estado('flow-recommendation', 'wait', 'Pendiente de revisión humana; no se ejecutó nada.');
+    } else if (tipo === 'revision_humana') {
+      estado('flow-recommendation', 'wait', evento.resumen);
+    } else if (tipo === 'parada' || tipo === 'rechazo' || tipo === 'salida_invalida') {
+      estado('flow-validation', 'error', evento.resumen);
+    }
+  }
+
+  function eventosDesdeTraza(traza) {
+    return (Array.isArray(traza) ? traza : []).map((paso, i) => ({
+      seq: i + 1,
+      tipo: paso.tipo,
+      resumen: paso.tipo === 'herramienta'
+        ? 'Herramienta ' + (paso.herramienta || 'desconocida') + ' ejecutada.'
+        : paso.tipo === 'final'
+          ? 'Recomendación ' + (paso.plan || '') + '.'
+          : paso.tipo === 'rechazo'
+            ? 'Petición rechazada por el servidor.'
+            : 'Paso ' + paso.tipo + '.',
+      herramienta: paso.herramienta,
+      plan: paso.plan,
+    }));
+  }
+
+  async function animar(eventos, datos) {
+    if (animando) return;
+    animando = true;
+    el('flow-events').replaceChildren();
+    estado('flow-input', 'done');
+    estado('flow-llm', 'idle');
+    estado('flow-tool', 'idle');
+    estado('flow-result', 'idle');
+    estado('flow-validation', 'idle');
+    estado('flow-recommendation', 'idle');
+    el('flow-evidence').replaceChildren();
+    el('flow-justification').textContent = '';
+    const lista = Array.isArray(eventos) && eventos.length ? eventos : eventosDesdeTraza(datos && datos.traza);
+    for (const evento of lista) {
+      eventoLista(evento);
+      aplicarEvento(evento);
+      await wait(reducirMovimiento ? 0 : 330);
+    }
+    pintarResultado(datos || {});
+    animando = false;
+  }
+
+  function eventosLocales() {
+    const s = scenarios[current];
+    const ev = [];
+    const add = (tipo, resumen, extra) => ev.push({ seq: ev.length + 1, tipo, resumen, ...extra });
+    add('entrada', 'Incidente ' + s.title + ' recibido; simulación determinista local.');
+    add('herramienta', 'Perfil agregado de la copia: filas, cobertura y duplicados.', { herramienta: 'perfil_copia' });
+    add('resultado', 'Perfil devuelto al orquestador.', { herramienta: 'perfil_copia' });
+    add('herramienta', 'Linaje declarado: activos aguas abajo del indicador.', { herramienta: 'linaje' });
+    add('resultado', 'Linaje devuelto al orquestador.', { herramienta: 'linaje' });
+    add('herramienta', 'Validaciones de contrato y política sobre la copia.', { herramienta: 'validaciones' });
+    add('resultado', 'Validaciones devueltas al orquestador.', { herramienta: 'validaciones' });
+    add('validacion', 'Cuarentena permitida; imputación bloqueada por política.', { estado_validacion: 'aprobada' });
+    add('recomendacion', 'Recomendación determinista: quarantine.', { plan: 'quarantine' });
+    add('revision_humana', 'Pendiente de revisión humana; sin escrituras.', { estado_revision: 'pendiente' });
+    return {
+      modo: 'determinista-local', modelo: null, estado: 'completado',
+      recomendacion: { plan: 'quarantine', name: 'Cuarentena + recarga de fuente' },
+      justificacion: 'La copia se aísla y se recarga desde la fuente; la imputación está bloqueada.',
+      evidencia: [
+        'perfil_copia: ' + s.description,
+        'linaje: activos aguas abajo declarados en la demo.',
+        'validaciones: ' + s.rule + ' requiere revisión.',
+      ],
+      eventos: ev, traza: [], pasos: 1, llamadas_modelo: 0, llamadas_herramientas: 3,
+      tokens_consumidos: 0, presupuesto_tokens: 0, external_writes: 0,
+      observabilidad: { phoenix: 'desactivado' },
     };
-    temporizador = setInterval(refrescar, 1000);
-    refrescar();
   }
 
   function reiniciar() {
-    limpiarTemporizador();
-    limiteHasta = 0;
-    el('agent-result').hidden = true;
-    boton.disabled = true;
-    boton.textContent = '▶ Ejecutar agente';
-    el('agent-note').textContent = 'Disponible al iniciar un run conectado a la API. La recomendación es consultiva: no aprueba, no ejecuta y no escribe. Consume la cuota de IA del visitante.';
+    modo('SIN EJECUCIÓN');
+    el('flow-note').textContent = 'Inicia una investigación para habilitar el agente. La recomendación es consultiva: no aprueba, no ejecuta y no escribe.';
+    el('flow-input-text').textContent = scenarios[current].title + ' · ' + scenarios[current].rule;
+    el('flow-llm-text').textContent = 'Elige la siguiente consulta con la evidencia acumulada.';
+    el('flow-tool-text').textContent = 'Pendiente de ejecución.';
+    el('flow-result-text').textContent = 'El resumen vuelve al modelo; no se muestran filas crudas.';
+    el('flow-validation-text').textContent = 'Nombre, argumentos, política y vínculo de evidencia.';
+    el('flow-plan').textContent = 'Pendiente';
+    el('flow-recommendation-text').textContent = 'La decisión final sigue siendo humana.';
+    el('flow-evidence').replaceChildren();
+    el('flow-justification').textContent = '';
+    el('flow-meta').textContent = '—';
+    [['flow-input', 'idle'], ['flow-llm', 'idle'], ['flow-tool', 'idle'], ['flow-result', 'idle'], ['flow-validation', 'idle'], ['flow-recommendation', 'idle']]
+      .forEach(([id, value]) => estado(id, value));
+    el('flow-events').replaceChildren();
+    const idle = document.createElement('li');
+    idle.className = 'flow-event-idle';
+    idle.textContent = 'Todavía no hay eventos. Ejecuta el agente o el flujo determinista.';
+    el('flow-events').append(idle);
+    el('flow-agent-button').disabled = !SERVER_RUNS.get('run_id');
+    el('flow-baseline-button').disabled = false;
+    el('flow-disclaimer').textContent = 'La API entrega la traza al finalizar: la animación es una reproducción de la corrida, no streaming. No se muestran prompts, razonamiento interno, secretos ni datos sensibles. Escrituras externas: 0. La aprobación y la simulación pertenecen al flujo determinista.';
   }
 
   function habilitar() {
-    if (!SERVER_RUNS.get('run_id') || segundosLimite() > 0) return;
-    boton.disabled = false;
-    el('agent-note').textContent = 'Run conectado. El agente solo lee y recomienda; no aprueba, no ejecuta y no escribe. Consume la cuota de IA del visitante.';
+    if (!SERVER_RUNS.get('run_id')) return;
+    el('flow-agent-button').disabled = false;
+    el('flow-note').textContent = 'Run conectado. El agente elige herramientas de solo lectura; la recomendación es consultiva y consume la cuota de IA.';
   }
 
-  function lista(id, valores) {
-    el(id).replaceChildren(...(valores || []).map((texto) => {
-      const item = document.createElement('li');
-      item.textContent = String(texto);
-      return item;
-    }));
+  async function leerJson(res) {
+    try { return await res.json(); } catch { return {}; }
   }
 
-  function pintar(datos) {
-    const rec = datos.recomendacion || {};
-    el('agent-result').hidden = false;
-    const insignia = el('agent-badge');
-    insignia.textContent = rec.plan || '—';
-    insignia.dataset.plan = rec.plan || '';
-    setText('agent-plan', rec.name || 'Recomendación del agente');
-    const pasos = datos.pasos == null ? '—' : datos.pasos;
-    const tokens = datos.tokens_consumidos == null ? '—' : datos.tokens_consumidos;
-    const presupuesto = datos.presupuesto_tokens == null ? '—' : datos.presupuesto_tokens;
-    setText('agent-meta', (datos.modelo || 'proveedor') + ' · ' + pasos + ' pasos · ' + tokens + '/' + presupuesto + ' tokens · 0 escrituras');
-    setText('agent-justification', datos.justificacion || '');
-    lista('agent-evidence', datos.evidencia);
-    lista('agent-risks', datos.riesgos);
-    const traza = Array.isArray(datos.traza) ? datos.traza : [];
-    el('agent-trace').replaceChildren(...traza.map((paso) => {
-      const item = document.createElement('li');
-      const nombre = paso.herramienta || paso.plan || paso.tipo || 'paso';
-      item.textContent = 'Paso ' + (paso.paso == null ? '—' : paso.paso) + ': ' + nombre;
-      return item;
-    }));
-    setText('agent-disclaimer', 'Recomendación consultiva del agente de solo lectura. No aprueba, no ejecuta y no modifica la copia; la aprobación humana sigue siendo la única vía. Escrituras externas: 0.');
-    setText('agent-note', 'Ejecución completada. La recomendación es consultiva y no cambió el estado.');
-    boton.disabled = true;
-    boton.textContent = 'Agente ejecutado';
+  function detalle(datos) {
+    if (!datos) return '';
+    if (typeof datos.detail === 'string') return datos.detail;
+    if (datos.detail && typeof datos.detail.detail === 'string') return datos.detail.detail;
+    return '';
   }
 
-  async function ejecutar() {
+  async function ejecutarAgente() {
     const runId = SERVER_RUNS.get('run_id');
-    if (!runId) {
-      showToast('Inicia un run conectado a la API para ejecutar el agente.');
-      return;
-    }
-    boton.disabled = true;
-    boton.textContent = 'Ejecutando agente…';
-    setText('agent-note', 'El agente está leyendo el run con herramientas de solo lectura…');
+    if (!runId) { el('flow-note').textContent = 'Inicia una investigación con la API para ejecutar el agente.'; return; }
+    if (animando) return;
+    el('flow-agent-button').disabled = true;
+    modo('EJECUTANDO AGENTE…', 'live');
+    el('flow-note').textContent = 'El modelo está eligiendo herramientas de solo lectura…';
     try {
       const res = await fetch(apiUrl('/runs/' + encodeURIComponent(runId) + '/agent'), {
-        method: 'POST',
-        headers: { Accept: 'application/json' },
+        method: 'POST', headers: { Accept: 'application/json' },
       });
-      const datos = await res.json().catch(() => null);
-      if (!res.ok || !datos) {
+      const datos = await leerJson(res);
+      if (!res.ok) {
+        const espera = res.headers.get('Retry-After');
         const extra = detalle(datos);
-        if (res.status === 429) {
-          const valor = res.headers.get('Retry-After');
-          const segundos = Number(valor);
-          const esperaS = Number.isFinite(segundos) && segundos > 0 ? segundos : 3;
-          bloquear(esperaS);
-          setText('agent-note', 'Límite de IA alcanzado.' + (extra ? ' ' + extra : '') + ' Reintenta en ' + espera(esperaS) + '.');
-          showToast('Límite de IA alcanzado.');
-          return;
+        el('flow-note').textContent = (res.status === 429
+          ? 'Límite de IA alcanzado.' + (espera ? ' Reintenta en ' + espera + ' s.' : '')
+          : res.status === 503
+            ? 'El agente no está configurado en este despliegue; puedes usar el flujo determinista.'
+            : 'La corrida no devolvió una recomendación válida.') + (extra ? ' ' + extra : '');
+        if (res.status === 422 || res.status === 502 || res.status === 504) {
+          const ev = datos.detail && Array.isArray(datos.detail.eventos) ? datos.detail.eventos : [];
+          if (ev.length) await animar(ev, { estado: 'detenido', eventos: ev, traza: [] });
         }
-        setText('agent-note', (AVISOS[res.status] || 'No se pudo ejecutar el agente.') + (extra ? ' ' + extra : ''));
-        showToast(AVISOS[res.status] || 'No se pudo ejecutar el agente.');
-        boton.textContent = '▶ Ejecutar agente';
-        boton.disabled = false;
+        modo('RESULTADO · ERROR', 'error');
         return;
       }
-      pintar(datos);
-      showToast('Agente completado: ' + ((datos.recomendacion && datos.recomendacion.plan) || 'recomendación recibida') + '.');
+      const simulado = esSimulado(datos);
+      const [etiqueta, kind] = etiquetaResultado(datos);
+      modo(etiqueta, kind);
+      el('flow-note').textContent = 'La API devolvió la traza al finalizar; se reproduce paso a paso. ' +
+        (simulado
+          ? 'Resultado de simulación: no es un modelo real. '
+          : datos.modo === 'determinista' || datos.flujo === 'determinista'
+            ? 'Respaldo determinista: sin LLM, con herramientas de solo lectura. '
+            : 'Resultado de un modelo real. ') +
+        'La recomendación sigue pendiente de revisión humana.';
+      await animar(datos.eventos, datos);
     } catch (error) {
-      setText('agent-note', 'La ejecución falló; no se modificó nada. Puedes reintentar.');
-      showToast('La ejecución falló; no se modificó nada.');
-      boton.textContent = '▶ Ejecutar agente';
-      boton.disabled = false;
+      el('flow-note').textContent = 'La corrida no respondió; no se modificó nada. Puedes reintentar.';
+      modo('RESULTADO · ERROR', 'error');
+    } finally {
+      el('flow-agent-button').disabled = false;
     }
   }
 
+  async function ejecutarDeterminista() {
+    if (animando) return;
+    el('flow-baseline-button').disabled = true;
+    const runId = SERVER_RUNS.get('run_id');
+    try {
+      let datos;
+      if (runId) {
+        const res = await fetch(apiUrl('/runs/' + encodeURIComponent(runId) + '/agent?flujo=determinista'), {
+          method: 'POST', headers: { Accept: 'application/json' },
+        });
+        if (!res.ok) throw new Error('determinista');
+        datos = await leerJson(res);
+        modo('RESULTADO · RESPALDO DETERMINISTA', 'determinista');
+        el('flow-note').textContent = 'Respaldo determinista de la API: sin LLM, sin cuota de modelo y con las mismas herramientas de lectura.';
+      } else {
+        datos = eventosLocales();
+        modo('RESULTADO · SIMULACIÓN', 'sim');
+        el('flow-note').textContent = 'Simulación local determinista: no llama a la API ni consume cuota. La recomendación es de la demo, no una inferencia.';
+      }
+      await animar(datos.eventos, datos);
+    } catch {
+      const datos = eventosLocales();
+      modo('RESULTADO · SIMULACIÓN', 'sim');
+      el('flow-note').textContent = 'La API no estaba disponible; se muestra la simulación local determinista. No es un modelo real ni un respaldo ejecutado por la API.';
+      await animar(datos.eventos, datos);
+    } finally {
+      el('flow-baseline-button').disabled = false;
+    }
+  }
+
+  const tabs = [...document.querySelectorAll('[data-view]')];
+  function seleccionarVista(vista, focus = false) {
+    tabs.forEach((tab) => {
+      const activo = tab.dataset.view === vista;
+      tab.classList.toggle('active', activo);
+      tab.setAttribute('aria-selected', String(activo));
+      tab.tabIndex = activo ? 0 : -1;
+      if (activo && focus) tab.focus();
+    });
+    el('incident-panel').hidden = vista === 'flujo';
+    panel.hidden = vista !== 'flujo';
+  }
+  tabs.forEach((tab) => tab.addEventListener('click', () => seleccionarVista(tab.dataset.view)));
+  document.querySelector('.view-tabs')?.addEventListener('keydown', (event) => {
+    if (!['ArrowRight', 'ArrowLeft', 'Home', 'End'].includes(event.key)) return;
+    const i = tabs.findIndex((tab) => tab.dataset.view === (panel.hidden ? 'investigacion' : 'flujo'));
+    if (i < 0) return;
+    event.preventDefault();
+    const next = event.key === 'Home' ? 0 : event.key === 'End' ? tabs.length - 1 : event.key === 'ArrowRight' ? (i + 1) % tabs.length : (i - 1 + tabs.length) % tabs.length;
+    seleccionarVista(tabs[next].dataset.view, true);
+  });
+
+  el('flow-agent-button').addEventListener('click', ejecutarAgente);
+  el('flow-baseline-button').addEventListener('click', ejecutarDeterminista);
   window.__dicHabilitarAgente = habilitar;
   window.__dicReiniciarAgente = reiniciar;
-  boton.addEventListener('click', ejecutar);
+  reiniciar();
 })();

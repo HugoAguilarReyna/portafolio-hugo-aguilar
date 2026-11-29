@@ -2,16 +2,20 @@
 <html lang="es">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#f2f4fb"><meta name="description" content="Data Incident Commander: flujo determinista de respuesta a incidentes de calidad de datos con linaje, remediaciones, validaciones y aprobación humana."><title>Data Incident Commander · AgentOps Lab</title>
+<meta name="theme-color" content="#f2f4fb"><meta name="description" content="Data Incident Commander: agente supervisor LangGraph con herramientas de solo lectura, flujo determinista, linaje, remediaciones, validaciones y aprobación humana."><title>Data Incident Commander · AgentOps Lab</title>
 <link rel="stylesheet" href="styles.css">
 </head>
 <body>
 <a class="skip-link" href="#inicio">Saltar al contenido</a>
 <div class="app-shell">
 <main class="workspace">
-<header class="topbar"><div class="crumb">AGENTOPS LAB <span>/</span> DATA RELIABILITY</div><div class="top-actions"><span class="local-pill"><i></i> ENTORNO LOCAL · SIN ESCRITURAS</span><button class="icon-button" aria-label="Notificaciones">◌</button><span class="avatar">HA</span></div></header>
-<section class="hero"><div><p class="eyebrow">DATA INCIDENT COMMANDER <span>·</span> PROTOTIPO 01</p><h1>Del dato roto<br><em>a una reparación verificable.</em></h1><p class="hero-copy">Un agente investiga el impacto, compara remediaciones y ejecuta pruebas en un sandbox. La decisión final permanece en manos de una persona.</p><p class="hero-meta">Snapshot WDI · México · 21 observaciones · corte 15 nov 2026 · fallas inyectadas en copias temporales</p></div><div class="hero-aside"><span class="live-indicator"><i></i> WORKFLOW OBSERVABLE</span><p>Run <b>DI-2026-0417</b><br>5 pasos · pausa humana explícita<br><span class="hero-mode">Determinista · sin LLM · estado efímero</span></p><button class="secondary-button" id="run-button">Iniciar investigación <span>↗</span></button></div></section>
+
+<section class="hero"><div><p class="eyebrow">DATA INCIDENT COMMANDER <span>·</span> PROTOTIPO 01</p><h1>Del dato roto<br><em>a una reparación verificable.</em></h1><p class="hero-copy">Un agente investiga el impacto, elige herramientas de solo lectura, compara remediaciones y ejecuta pruebas en un sandbox. La decisión final permanece en manos de una persona.</p><p class="hero-meta">Snapshot WDI · México · 21 observaciones · corte 15 nov 2026 · fallas inyectadas en copias temporales</p></div><div class="hero-aside"><span class="live-indicator"><i></i> WORKFLOW OBSERVABLE</span><p>Run <b>DI-2026-0417</b><br>5 pasos · pausa humana explícita<br><span class="hero-mode">Determinista disponible · agente LLM opcional · estado efímero</span></p><button class="secondary-button" id="run-button">Iniciar investigación <span>↗</span></button></div></section>
 <section class="scenario-strip" aria-labelledby="scenario-label"><span class="strip-label" id="scenario-label">ELIGE UN INCIDENTE</span><div class="scenario-tabs" role="tablist" aria-labelledby="scenario-label"><button class="scenario" id="tab-missing" type="button" role="tab" aria-selected="true" aria-controls="incident-panel" tabindex="0" data-scenario="missing"><span class="scenario-dot orange" aria-hidden="true"></span><span><b>Periodo ausente</b><small>WDI · PIB 2025</small></span><span class="scenario-sev">SEV 2</span></button><button class="scenario" id="tab-duplicate" type="button" role="tab" aria-selected="false" aria-controls="incident-panel" tabindex="-1" data-scenario="duplicate"><span class="scenario-dot violet" aria-hidden="true"></span><span><b>Clave duplicada</b><small>WDI · observaciones</small></span><span class="scenario-sev">SEV 3</span></button><button class="scenario" id="tab-schema" type="button" role="tab" aria-selected="false" aria-controls="incident-panel" tabindex="-1" data-scenario="schema"><span class="scenario-dot blue" aria-hidden="true"></span><span><b>Contrato alterado</b><small>Pipeline · esquema</small></span><span class="scenario-sev">SEV 2</span></button></div><span class="scenario-note">Las anomalías son fallas inyectadas para la demo.</span></section>
+<nav class="view-tabs" role="tablist" aria-label="Vistas de la investigación">
+  <button class="view-tab active" id="view-tab-investigacion" type="button" role="tab" aria-selected="true" aria-controls="incident-panel" tabindex="0" data-view="investigacion">Investigación</button>
+  <button class="view-tab" id="view-tab-flujo" type="button" role="tab" aria-selected="false" aria-controls="agent-flow-panel" tabindex="-1" data-view="flujo">Flujo del agente</button>
+</nav>
 <div class="incident-tab-panel" id="incident-panel" role="tabpanel" aria-labelledby="tab-missing">
 <section class="kpis" aria-label="Resumen del incidente"><article class="kpi"><span class="kpi-label">ESTADO DEL INCIDENTE</span><div class="kpi-value"><span class="status-orb" id="incident-orb"></span><strong id="incident-state">Investigación pendiente</strong></div><small id="incident-sub">No se han ejecutado herramientas</small></article><article class="kpi"><span class="kpi-label">CALIDAD OBSERVADA</span><div class="kpi-value"><strong id="quality-value">94.8</strong><span class="unit">/ 100</span><span class="delta negative" id="quality-delta">−5.2 pts</span></div><small>Reglas del contrato · escenario de demo</small></article><article class="kpi"><span class="kpi-label">RADIO DE IMPACTO</span><div class="kpi-value"><strong id="impact-value">3</strong><span class="unit">activos</span><span class="delta" id="impact-delta">2 productos</span></div><small>Derivado del linaje declarado</small></article><article class="kpi"><span class="kpi-label">TIEMPO DE RESPUESTA</span><div class="kpi-value"><strong id="duration-value">—</strong><span class="unit">seg</span><span class="delta" id="duration-delta">estimado 42 s</span></div><small>Tiempo del workflow, no del modelo</small></article></section>
 <section class="main-grid">
@@ -25,7 +29,7 @@
 </div>
 <aside class="side-column">
 <article class="panel incident-card"><div class="incident-top"><span class="severity" id="severity">SEV 2</span><span class="incident-id">INC · 0417</span></div><p class="eyebrow">EVENTO DETECTADO</p><h2 id="incident-title">Observación 2025 ausente</h2><p class="incident-desc" id="incident-description">El snapshot conserva 2019–2024 para PIB, pero falta el periodo 2025 esperado en el contrato de carga.</p><div class="incident-tags"><span>Completeness</span><span>Contrato WDI-MX</span></div><div class="rule-row"><span>Regla afectada</span><b id="rule-name">period_coverage = 100%</b></div><div class="rule-progress"><span id="rule-progress"></span></div><div class="rule-foot"><span>Esperado: <b id="expected-value">7 años</b></span><span>Actual: <b id="actual-value">6 años</b></span></div></article>
-<article class="panel proposal-card"><header class="panel-head compact"><div><p class="eyebrow">PLAN PROPUESTO</p><h2>Acción con límites claros.</h2></div><span class="lock">▣</span></header><div class="proposal-step"><span class="step-num">01</span><div><b id="proposal-title">Reconsultar periodo 2025</b><small id="proposal-desc">Validar respuesta oficial y cargar en copia temporal.</small></div></div><div class="proposal-step"><span class="step-num">02</span><div><b>Ejecutar contrato y regresión</b><small>7 periodos · unicidad · unidades · reconciliación</small></div></div><div class="proposal-step"><span class="step-num">03</span><div><b>Promover solo con aprobación</b><small>Sin escritura al origen ni a producción.</small></div></div><div class="review-actions"><button class="reject-button" id="reject-button" disabled>Rechazar</button><button class="approve-button" id="approve-button" disabled><span>✓</span> Aprobar en sandbox</button></div><p class="approval-note" id="approval-note">Disponible al terminar la investigación y las pruebas.</p><section class="llm-consult" id="llm-consult" aria-labelledby="llm-title"><header class="llm-head"><div><p class="eyebrow" id="llm-title">SEGUNDA OPINIÓN · OPENAI</p><h3>Consulta consultiva</h3></div><button class="llm-button" id="llm-button" type="button" disabled>◈ Consultar OpenAI</button></header><p class="llm-note" id="llm-note">Disponible al iniciar un run conectado a la API. La consulta puede generar cargos y no aprueba ni ejecuta nada.</p><div class="llm-result" id="llm-result" hidden><div class="llm-verdict"><span class="llm-badge" id="llm-badge">—</span><div><b id="llm-plan">—</b><small id="llm-meta"></small></div></div><div class="llm-block"><h4>Justificación</h4><p id="llm-justification"></p></div><div class="llm-block"><h4>Evidencia</h4><ul id="llm-evidence"></ul></div><div class="llm-block"><h4>Riesgos</h4><ul id="llm-risks"></ul></div><p class="llm-disclaimer" id="llm-disclaimer"></p></div></section><section class="llm-consult agent-consult" id="agent-consult" aria-labelledby="agent-title"><header class="llm-head"><div><p class="eyebrow" id="agent-title">AGENTE · SOLO LECTURA</p><h3>Traza con herramientas</h3></div><button class="llm-button" id="agent-button" type="button" disabled>▶ Ejecutar agente</button></header><p class="llm-note" id="agent-note" aria-live="polite">Disponible al iniciar un run conectado a la API. La recomendación es consultiva: no aprueba, no ejecuta y no escribe. Consume la cuota de IA del visitante.</p><div class="llm-result" id="agent-result" hidden aria-live="polite"><div class="llm-verdict"><span class="llm-badge" id="agent-badge">—</span><div><b id="agent-plan">—</b><small id="agent-meta"></small></div></div><div class="llm-block"><h4>Justificación</h4><p id="agent-justification"></p></div><div class="llm-block"><h4>Evidencia</h4><ul id="agent-evidence"></ul></div><div class="llm-block"><h4>Riesgos</h4><ul id="agent-risks"></ul></div><details class="agent-trace"><summary>Traza de herramientas (solo lectura)</summary><ol id="agent-trace"></ol></details><p class="llm-disclaimer" id="agent-disclaimer"></p></div></section></article>
+<article class="panel proposal-card"><header class="panel-head compact"><div><p class="eyebrow">PLAN PROPUESTO</p><h2>Acción con límites claros.</h2></div><span class="lock">▣</span></header><div class="proposal-step"><span class="step-num">01</span><div><b id="proposal-title">Reconsultar periodo 2025</b><small id="proposal-desc">Validar respuesta oficial y cargar en copia temporal.</small></div></div><div class="proposal-step"><span class="step-num">02</span><div><b>Ejecutar contrato y regresión</b><small>7 periodos · unicidad · unidades · reconciliación</small></div></div><div class="proposal-step"><span class="step-num">03</span><div><b>Promover solo con aprobación</b><small>Sin escritura al origen ni a producción.</small></div></div><div class="review-actions"><button class="reject-button" id="reject-button" disabled>Rechazar</button><button class="approve-button" id="approve-button" disabled><span>✓</span> Aprobar en sandbox</button></div><p class="approval-note" id="approval-note">Disponible al terminar la investigación y las pruebas.</p><section class="llm-consult" id="llm-consult" aria-labelledby="llm-title"><header class="llm-head"><div><p class="eyebrow" id="llm-title">SEGUNDA OPINIÓN · OPENAI</p><h3>Consulta consultiva</h3></div><button class="llm-button" id="llm-button" type="button" disabled>◈ Consultar OpenAI</button></header><p class="llm-note" id="llm-note">Disponible al iniciar un run conectado a la API. La consulta puede generar cargos y no aprueba ni ejecuta nada.</p><div class="llm-result" id="llm-result" hidden><div class="llm-verdict"><span class="llm-badge" id="llm-badge">—</span><div><b id="llm-plan">—</b><small id="llm-meta"></small></div></div><div class="llm-block"><h4>Justificación</h4><p id="llm-justification"></p></div><div class="llm-block"><h4>Evidencia</h4><ul id="llm-evidence"></ul></div><div class="llm-block"><h4>Riesgos</h4><ul id="llm-risks"></ul></div><p class="llm-disclaimer" id="llm-disclaimer"></p></div></section></article>
 <article class="panel evidence-card"><header class="panel-head compact"><div><p class="eyebrow">EVIDENCIA Y ALCANCE</p><h2>Qué sabe y qué no.</h2></div></header><div class="evidence-row"><span class="evidence-icon real">●</span><div><b>Base real</b><small id="snapshot-note">Snapshot real WDI · México · 2019–2025</small></div></div><div class="evidence-row"><span class="evidence-icon shield">▣</span><div><b>Unidades</b><small>PIB e inflación: % anual · desempleo: % de la fuerza laboral (estimación OIT)</small></div></div><div class="evidence-row"><span class="evidence-icon simulated">◌</span><div><b>Falla inyectada</b><small>El defecto es una fixture de demostración; no se atribuye al Banco Mundial.</small></div></div><div class="evidence-row"><span class="evidence-icon shield">▣</span><div><b>Autoridad del agente</b><small>Lectura, diagnóstico y sandbox temporal. Sin cambios externos.</small></div></div><a class="source-link" id="source-link" href="https://data.worldbank.org/" target="_blank" rel="noreferrer">World Development Indicators <span>↗</span></a></article>
 <article class="panel code-card"><div class="code-title"><span>▧</span><div><b>Run artifact</b><small>propuesta · evidencia · evaluación</small></div><button class="copy-button" id="copy-json">Copiar JSON</button></div><pre id="artifact-json">{
   "run_id": "DI-2026-0417",
@@ -35,6 +39,62 @@
 }</pre></article>
 </aside></section>
 </div>
+<section class="panel agent-flow-panel" id="agent-flow-panel" role="tabpanel" aria-labelledby="view-tab-flujo" hidden>
+  <header class="panel-head">
+    <div><p class="eyebrow">FLUJO DEL AGENTE · SOLO LECTURA</p><h2>El modelo decide; el servidor valida.</h2><p class="panel-sub">Entrada, herramienta elegida, resultado de vuelta, validación y recomendación pendiente de revisión.</p></div>
+    <span class="flow-mode" id="flow-mode">SIN EJECUCIÓN</span>
+  </header>
+  <div class="flow-toolbar">
+    <button class="llm-button" id="flow-agent-button" type="button" disabled>▶ Ejecutar agente</button>
+    <button class="secondary-button" id="flow-baseline-button" type="button" disabled>◇ Flujo determinista</button>
+    <p class="flow-note" id="flow-note" aria-live="polite">Inicia una investigación para habilitar el agente. La recomendación es consultiva: no aprueba, no ejecuta y no escribe.</p>
+  </div>
+  <div class="flow-canvas" id="flow-canvas" aria-live="polite">
+    <div class="flow-stage flow-input" id="flow-input" data-state="idle">
+      <span class="flow-kicker">01 · ENTRADA</span>
+      <b>Incidente</b>
+      <small id="flow-input-text">Sin run conectado. El incidente se resume en el contexto del servidor.</small>
+    </div>
+    <div class="flow-center">
+      <div class="flow-node flow-llm" id="flow-llm" data-state="idle">
+        <span class="flow-node-mark">LLM</span>
+        <b>Modelo supervisor</b>
+        <small id="flow-llm-text">Elige la siguiente consulta con la evidencia acumulada.</small>
+      </div>
+      <span class="flow-connector" aria-hidden="true">↕</span>
+      <div class="flow-node flow-tool" id="flow-tool" data-state="idle">
+        <span class="flow-node-mark">TOOL</span>
+        <b>Herramienta elegida</b>
+        <small id="flow-tool-text">Pendiente de ejecución.</small>
+      </div>
+      <span class="flow-connector" aria-hidden="true">↕</span>
+      <div class="flow-node flow-result" id="flow-result" data-state="idle">
+        <span class="flow-node-mark">RESULT</span>
+        <b>Resultado al modelo</b>
+        <small id="flow-result-text">El resumen vuelve al modelo; no se muestran filas crudas.</small>
+      </div>
+    </div>
+    <div class="flow-side">
+      <div class="flow-stage" id="flow-validation" data-state="idle">
+        <span class="flow-kicker">04 · VALIDACIÓN</span>
+        <b>Servidor</b>
+        <small id="flow-validation-text">Nombre, argumentos, política y vínculo de evidencia.</small>
+      </div>
+      <div class="flow-stage flow-recommendation" id="flow-recommendation" data-state="idle">
+        <span class="flow-kicker">05 · RECOMENDACIÓN</span>
+        <b id="flow-plan">Pendiente</b>
+        <small id="flow-recommendation-text">La decisión final sigue siendo humana.</small>
+        <ul class="flow-evidence" id="flow-evidence"></ul>
+        <p class="flow-justification" id="flow-justification"></p>
+      </div>
+    </div>
+  </div>
+  <div class="flow-events-wrap">
+    <div class="flow-events-head"><h3>Acciones observables</h3><span id="flow-meta">—</span></div>
+    <ol class="flow-events" id="flow-events"><li class="flow-event-idle">Todavía no hay eventos. Ejecuta el agente o el flujo determinista.</li></ol>
+  </div>
+  <p class="flow-disclaimer" id="flow-disclaimer">La API entrega la traza al finalizar: la animación es una reproducción de la corrida, no streaming. No se muestran prompts, razonamiento interno, secretos ni datos sensibles. Escrituras externas: 0. La aprobación y la simulación pertenecen al flujo determinista.</p>
+</section>
 <footer class="footer"><span>DATA INCIDENT COMMANDER <i>·</i> SIMULACIÓN LOCAL · ESTADO EFÍMERO</span><span>La propuesta y los resultados no ejecutan cambios fuera de esta página.</span><span>WDI · CC BY 4.0</span></footer>
 </main></div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
