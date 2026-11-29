@@ -403,5 +403,3 @@ humana y la simulación en memoria siguen en el flujo determinista. La evaluaci�
 del backend usa un doble simulado y no se presenta como calidad de un modelo real.
 El código de las tres capacidades recientes se enlaza a la API canónica desde las
 fichas.
-
-

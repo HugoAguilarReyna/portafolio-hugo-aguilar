@@ -141,6 +141,11 @@ window.PORTAFOLIO = {
           categoria: 'Finanzas',
           meta: 'CNBV · Visualización interactiva',
           demoUrl: null,
+          demo: {
+            modo: 'ficha',
+            verificado: '2026-11-26',
+            descripcion: 'Demo montada dentro de la ficha; no tiene URL independiente.'
+          },
           codigoUrl: 'https://github.com/Dev-HugoAguilar/mexican-banking-analytics',
           enlaces: [
             {
@@ -163,6 +168,11 @@ window.PORTAFOLIO = {
           captura: 'img/atlas-vial-completo.jpg',
           capturaAlt: 'Captura del tablero «Atlas vial · Ciudad de México» con el mapa de las 16 alcaldías, el panel de resumen del filtro y la línea temporal de los hechos de tránsito de 2024.',
           demoUrl: null,
+          demo: {
+            modo: 'ficha',
+            verificado: '2026-11-26',
+            descripcion: 'Demo montada dentro de la ficha; no tiene URL independiente.'
+          },
           codigoUrl: 'https://github.com/Dev-HugoAguilar/cdmx-traffic-atlas',
           problema: 'La SSC publica los hechos de tránsito de 2024 en cinco archivos separados de unas 30 655 filas cada uno. Para responder preguntas elementales —dónde ocurren, a qué hora, quiénes resultan afectados— hay que descargarlos, adivinar la codificación y el separador, cruzar cinco tablas por folio y reconstruir los mapas a mano. El riesgo no es solo el esfuerzo: al sumar desgloses de personas se cuentan dos veces las mismas víctimas y al unir archivos por folio se multiplican los hechos.',
           contribucion: 'Diseñé y construí el proceso de datos (descarga desde el catálogo oficial, validación, normalización y publicación atómica en MongoDB), la API de consulta y este tablero con tres vistas conectadas por un mismo estado de filtros. La interfaz está escrita en React, TypeScript y D3; el backend, en Python y FastAPI.',
@@ -201,6 +211,11 @@ window.PORTAFOLIO = {
           capturaRatio: '1600 / 1726',
           capturaAlt: 'Captura del tablero «Marketing y clientes» en su vista Resumen: ocho indicadores del periodo (210 672 eventos, 13 509 usuarios, 17 906 sesiones, 261 compras), el bloque de muestra y cobertura con la población de 270 154 usuarios, la serie diaria de usuarios y el diagrama de la adquisición a la compra con sus tres columnas.',
           demoUrl: null,
+          demo: {
+            modo: 'ficha',
+            verificado: '2026-11-26',
+            descripcion: 'Demo montada dentro de la ficha; no tiene URL independiente.'
+          },
           codigoUrl: 'https://github.com/Dev-HugoAguilar/ga4-marketing-analytics',
           hallazgos: '',
           notaEstado: 'Versión publicada en MongoDB Atlas y servida solo desde ahí: muestra determinista del 5 % de usuarios (13 509 de 270 154) del periodo 1 nov 2020 – 31 ene 2021. Las cuatro vistas se recalculan sobre la misma muestra, y el panel de cobertura del tablero permite auditar población, proporción, método de selección y consistencia entre cada indicador y su gráfica.',
@@ -243,6 +258,11 @@ window.PORTAFOLIO = {
           capturaRatio: '1600 / 1726',
           capturaAlt: 'Captura del tablero «Pulso comercial · Walmex» en su vista Resumen comercial completa: cabecera con el último trimestre publicado, controles de rango y trimestre, tres indicadores con su tendencia —ingresos consolidados, crecimiento anual y brecha entre mercados—, el puente de origen del crecimiento con los totales de 3T25 y 3T26 y la aportación de cada mercado, las áreas de mezcla del negocio y el calendario comercial de círculos proporcionales.',
           demoUrl: null,
+          demo: {
+            modo: 'ficha',
+            verificado: '2026-11-26',
+            descripcion: 'Demo montada dentro de la ficha; no tiene URL independiente.'
+          },
           codigoUrl: 'https://github.com/Dev-HugoAguilar/walmex-financial-pulse',
           hallazgos: '',
           notaEstado: 'Primera versión publicada con datos oficiales del 1T23 al 3T26 (15 trimestres). Se sirve solo desde MongoDB Atlas y declara la fuente, la base de comparación y la unidad de cada cifra. El comercio electrónico y el detalle por tienda no se publican porque la empresa no los reporta con cobertura y definición comparables en todo el periodo.',
@@ -451,6 +471,11 @@ window.PORTAFOLIO = {
           capturaAlt:
             'Resumen del tablero «Walmart M5 — Planeación de demanda y evaluación de pronósticos», pantalla «Resultados»: encabezado del caso con la nota de independencia y la navegación de las seis pantallas, el plan de ventas a cuatro semanas con el corte del 22 de mayo de 2016, el resumen del conjunto filtrado (1 335 219,04 unidades previstas, 1 231 764 observadas, +103 455 de diferencia y 30 490 series), la tabla semanal por artículo y tienda con sus cuatro semanas y paginación, y el detalle de la serie seleccionada.',
           demoUrl: null,
+          demo: {
+            modo: 'ficha',
+            verificado: '2026-11-26',
+            descripcion: 'Demo montada dentro de la ficha; no tiene URL independiente.'
+          },
           codigoUrl: 'https://github.com/HugoAguilarReyna/demand-forecasting-m5',
           hallazgos: null,
           notaEstado:
@@ -891,16 +916,16 @@ window.PORTAFOLIO = {
           fuentes:
             'Snapshot público de World Development Indicators para México, 2019–2025: 21 observaciones con año, código de indicador, valor, unidad y enlace de origen, bajo CC BY 4.0. Las anomalías de periodo ausente, clave duplicada y contrato alterado son fixtures sintéticas inyectadas en copias temporales; no son incidentes reportados por el Banco Mundial ni defectos del snapshot original.',
           metodo:
-            'El usuario elige uno de tres escenarios sintéticos. La anomalía se inyecta solo en una copia temporal; el flujo determinista evalúa reglas de contrato, recorre el linaje declarado y compara cuatro alternativas con puntuaciones hipotéticas del escenario. La matriz distingue pasa, revisar y bloquea. La imputación está prohibida. La ejecución se detiene para revisión humana; aprobar simula la reparación únicamente en memoria y devuelve un recibo, mientras que rechazar no cambia datos. El agente LangGraph recibe el incidente y la evidencia acumulada, elige una herramienta, recibe su resumen y decide el siguiente paso. El servidor valida cada nombre y argumento, exige que la evidencia cite una herramienta consultada y detiene la corrida por pasos, tiempo, presupuesto o evidencia insuficiente. Una sola reserva de cuota cubre todo el run. LangSmith es opcional y, si se activa, solo recibe metadatos sanitizados; la demo funciona con la traza externa apagada.',
+            'El usuario elige uno de tres escenarios sintéticos. La anomalía se inyecta solo en una copia temporal; el flujo determinista evalúa reglas de contrato, recorre el linaje declarado y compara cuatro alternativas con puntuaciones hipotéticas del escenario. La matriz distingue pasa, revisar y bloquea. La imputación está prohibida. La ejecución se detiene para revisión humana; aprobar simula la reparación únicamente en memoria y devuelve un recibo, mientras que rechazar no cambia datos. El agente LangGraph recibe el incidente y la evidencia acumulada, elige una herramienta, recibe su resumen y decide el siguiente paso. El servidor valida cada nombre y argumento, exige que la evidencia cite una herramienta consultada y detiene la corrida por pasos, tiempo, presupuesto o evidencia insuficiente. Una sola reserva de cuota cubre todo el run. Phoenix es opcional, local y recibe solo trazas OTel sanitizadas; la demo funciona con la exportación apagada.',
           resultados:
             'El demo permite inspeccionar tres escenarios, el radio de impacto, cuatro remediaciones, la matriz de validaciones y la traza del flujo. La pestaña «Flujo del agente» reproduce la entrada, el LLM, la herramienta elegida, el resultado, la validación y la recomendación pendiente de revisión humana; como la API entrega la traza al finalizar, se etiqueta como reproducción. La evaluación simulada del 27 de noviembre de 2026 usó 14 incidentes (12 evaluables y 2 adversariales): el agente acertó el plan y la selección de herramientas en 12/12 casos evaluables, bloqueó 2/2 intentos fuera de política, hizo 35 llamadas al modelo y 23 a herramientas, con 17.8 ms de latencia media local y cero escrituras. El flujo determinista acertó 8/12 planes y no bloquea herramientas hostiles. Son cifras del doble simulado con «mock-agente-v1», no de un modelo real.',
           resumenMetricas:
             '12/12 casos evaluables con plan y selección de herramientas correctos; 2/2 bloqueos de seguridad; 35 llamadas al modelo y 23 a herramientas; baseline determinista 8/12. Corrida simulada con mock-agente-v1, no un modelo real.',
           limitaciones:
-            'El agente no aprueba, no cambia el estado del run, no escribe datos y no ejecuta reparaciones: recomienda y se detiene. La evaluación se hizo con un proveedor simulado, no con un modelo real; no hay credenciales de modelo en este entorno y no se inventaron métricas. La latencia es de pared local, no latencia de red. El baseline determinista no fue diseñado para bloquear herramientas hostiles, por eso sus bloqueos se reportan como 0. La interfaz reproduce la traza al finalizar; no hay streaming. El linaje es una fixture declarada del escenario, no un catálogo corporativo. «Analista asistido por IA» sigue sin producto publicado; el piloto MCP local sí existe y se demuestra con un cliente separado por stdio, pero no está expuesto ni integrado en la interfaz. La nueva orquestación no se desplegó desde esta integración.',
-          tecnologias: ['Python', 'FastAPI', 'LangGraph', 'LangChain', 'LangSmith opcional', 'MCP local (stdio)', 'Agente de solo lectura', 'Validaciones de contrato', 'Aprobación humana', 'Estado efímero', 'JavaScript', 'SVG', 'HTML/CSS'],
+            'El agente no aprueba, no cambia el estado del run, no escribe datos y no ejecuta reparaciones: recomienda y se detiene. La evaluación se hizo con un proveedor simulado, no con un modelo real; no hay credenciales de modelo en este entorno y no se inventaron métricas. La latencia es de pared local, no latencia de red. El baseline determinista no fue diseñado para bloquear herramientas hostiles, por eso sus bloqueos se reportan como 0. La interfaz reproduce la traza al finalizar; no hay streaming. El linaje es una fixture declarada del escenario, no un catálogo corporativo. «Analista asistido por IA» sigue sin producto publicado; el piloto MCP local sí existe y se demuestra con un cliente separado por stdio, pero no está expuesto ni integrado en la interfaz. La orquestación está integrada; no se desplegó en producción desde esta ficha.',
+          tecnologias: ['Python', 'FastAPI', 'LangGraph', 'LangChain', 'Phoenix local (OTel)', 'MCP local (stdio)', 'Agente de solo lectura', 'Validaciones de contrato', 'Aprobación humana', 'Estado efímero', 'JavaScript', 'SVG', 'HTML/CSS'],
           tecnologiasGrupos: [
-            { funcion: 'Orquestación y controles', items: ['Python', 'FastAPI', 'LangGraph', 'LangChain', 'LangSmith opcional', 'MCP local (stdio)', 'agente de solo lectura', 'validaciones de contrato', 'aprobación humana', 'estado efímero'] },
+            { funcion: 'Orquestación y controles', items: ['Python', 'FastAPI', 'LangGraph', 'LangChain', 'Phoenix local (OTel)', 'MCP local (stdio)', 'agente de solo lectura', 'validaciones de contrato', 'aprobación humana', 'estado efímero'] },
             { funcion: 'Interfaz y explicabilidad', items: ['JavaScript', 'SVG', 'HTML/CSS'] }
           ],
           capturas: ['img/data-incident-commander-resumen.jpg'],
