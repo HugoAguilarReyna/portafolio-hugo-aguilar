@@ -65,6 +65,27 @@ producción y en local.
   `MONGODB_URI=mongodb://mongo-local:27017/hugo_portfolio_test`. Es solo para
   pruebas: nunca en producción.
 
+## Analista asistido · consulta real desactivada
+
+La demo simulada del Analista funciona sin proveedor y se sirve desde
+`dist/dashboards/analista-asistido/`. La consulta real pública está apagada por
+omisión con `ANALISTA_CONSULTA_PUBLICA_HABILITADA=false`: el endpoint
+`POST /api/v1/analista/query` responde `503` antes de reservar cuota o llamar al
+proveedor, y la interfaz deshabilita el botón real tras consultar
+`/api/v1/analista/health`.
+
+Para habilitarla haría falta revisar credenciales, cuota y presupuesto, y
+cambiar el valor en `deploy/.env` (nunca en el repositorio):
+
+```bash
+ANALISTA_CONSULTA_PUBLICA_HABILITADA=true
+docker compose -p portafolio -f deploy/docker-compose.yml --env-file deploy/.env \
+  up -d --no-deps --force-recreate api
+```
+
+Esto no cambia las credenciales ni el comportamiento de DIC o de las demás
+demos. El tope de USD 0.50 pertenece al evaluador aislado, no a producción.
+
 ## Lo que este paquete no hace
 
 * No configura DNS ni certificados TLS: el proxy del host (o el balanceador del

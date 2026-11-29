@@ -47,14 +47,16 @@ const CON_REPO = [
   'comparativo-bancario', 'atlas-vial', 'marketing-clientes', 'pulso-comercial',
   'vidas-en-transito', 'orbita', 'atlas-comercial', 'clientes-campanas',
   'clientes-en-movimiento', 'gaza-observatorio', 'retailops', 'asistente-investigacion',
-  'copiloto-nl-sql', 'data-incident-commander', 'the-ripple-room', 'kilometro-cero', 'dockmind'
+  'copiloto-nl-sql', 'data-incident-commander', 'the-ripple-room', 'kilometro-cero', 'dockmind',
+  'analista-asistido'
 ];
 const CON_DEMO = [
   'vidas-en-transito', 'orbita', 'clientes-campanas', 'clientes-en-movimiento',
   'gaza-observatorio', 'retailops', 'asistente-investigacion', 'copiloto-nl-sql',
-  'data-incident-commander', 'the-ripple-room', 'kilometro-cero', 'dockmind'
+  'data-incident-commander', 'the-ripple-room', 'kilometro-cero', 'dockmind',
+  'analista-asistido'
 ];
-const PREVISTOS = ['analista-asistido'];
+const PREVISTOS = [];
 const ESTADOS = ['Publicado', 'En desarrollo', 'Próximamente'];
 
 const fallos = [];
@@ -65,8 +67,20 @@ function comprobar(condicion, mensaje) {
   console.log('FALLO: ' + mensaje);
 }
 
+/* La telemetría del pie no forma parte de esta prueba y el servidor estático no
+   acepta POST. Se responde localmente para no convertir un 501 esperado en un
+   error de consola; los tableros no se abren en esta pasada. */
+async function mockTelemetria(pagina) {
+  await pagina.route('**/api/v1/visitas**', (route) => route.fulfill({
+    status: 200,
+    contentType: 'application/json',
+    body: JSON.stringify({ visitas_totales: 0, proyectos: [] })
+  }));
+}
+
 const navegador = await chromium.launch();
 const pagina = await navegador.newPage({ viewport: { width: 1440, height: 1000 } });
+await mockTelemetria(pagina);
 const errores = [];
 pagina.on('pageerror', (e) => errores.push('JS: ' + e.message));
 pagina.on('console', (m) => { if (m.type() === 'error') errores.push('consola: ' + m.text()); });
@@ -111,6 +125,7 @@ async function recorrer(pagina) {
 }
 
 const galeria390 = await navegador.newPage({ viewport: { width: 390, height: 900 } });
+await mockTelemetria(galeria390);
 await galeria390.goto(BASE + '/#portafolio', { waitUntil: 'networkidle' });
 const desborde390 = await galeria390.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
 comprobar(desborde390 <= 1, `galería a 390 px con desborde horizontal de ${desborde390} px`);
@@ -243,6 +258,7 @@ await pagina.screenshot({ path: path.join(SALIDA, 'enlaces-tarjeta-1440.png') })
 
 /* La misma área en móvil: sin desborde y con los enlaces presentes. */
 const movil = await navegador.newPage({ viewport: { width: 390, height: 900 } });
+await mockTelemetria(movil);
 await movil.goto(`${BASE}/#/area/ciencia-de-datos`, { waitUntil: 'networkidle' });
 await movil.waitForSelector('.project-list');
 const desbordeArea = await movil.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
