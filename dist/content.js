@@ -77,7 +77,7 @@
    ========================================================================== */
 
 window.PORTAFOLIO = {
-  actualizado: '2026-11-21',
+  actualizado: '2026-11-27',
 
   estados: {
     previsto: {
@@ -877,30 +877,30 @@ window.PORTAFOLIO = {
           estado: 'desarrollo',
           categoria: 'Data Reliability',
           notaEstado:
-            'Demo desplegada con un flujo base determinista y reproducible. Después de iniciar un run, se puede solicitar una consulta opcional a OpenAI desde la API; los runs y recibos son efímeros y la consulta no aprueba ni ejecuta cambios.',
+            'Agente supervisado con autonomía acotada para investigar. El backend ejecuta un grafo LangGraph que elige herramientas de solo lectura dentro de un presupuesto y valida la evidencia; el flujo determinista sigue disponible. La nueva orquestación se verificó localmente y se entrega en una rama revisable, sin desplegar desde esta integración.',
           descripcion:
-            'Prototipo supervisado para DataOps. El flujo determinista expone evidencia, linaje, alternativas y controles, y se detiene para aprobación humana antes de cualquier reparación simulada. Una consulta opcional a OpenAI aporta una recomendación consultiva sin cambiar el run ni ejecutar acciones.',
+            'Prototipo supervisado para DataOps. El agente LangGraph investiga con herramientas de solo lectura, el flujo determinista expone evidencia, linaje, alternativas y controles, y ambos se detienen para aprobación humana antes de cualquier reparación simulada. La recomendación del modelo es consultiva: no cambia el run ni ejecuta acciones.',
           resumen:
-            'Prototipo de respuesta a incidentes para DataOps: investiga el incidente con reglas deterministas, compara remediaciones, permite consultar una recomendación de OpenAI y espera aprobación humana antes de simular la reparación.',
+            'Agente supervisado con autonomía acotada para investigar: elige herramientas de solo lectura, recibe la evidencia, valida la recomendación y se detiene ante una persona; incluye flujo determinista y reproducción de eventos.',
           destinatario:
-            'Equipos de Data Engineering, DataOps, Analytics Engineering y gobierno de datos que quieren explorar un flujo de respuesta a incidentes con trazabilidad, consulta LLM opcional y límites de autoridad.',
+            'Equipos de Data Engineering, DataOps, Analytics Engineering y gobierno de datos que quieren explorar un flujo de respuesta a incidentes con trazabilidad, selección de herramientas y límites de autoridad.',
           problema:
             'Cuando falla un pipeline, una respuesta rápida puede propagar errores o ejecutar una corrección no autorizada. Los equipos necesitan entender qué activos están afectados, qué alternativas existen y qué evidencia respalda cada decisión antes de intervenir.',
           contribucion:
-            'Diseñé e implementé un prototipo supervisado para DataOps. Modelé el ciclo de triage, consulta de evidencia, análisis del linaje declarado, comparación de cuatro remediaciones, validación de políticas y pausa de aprobación humana. Construí cuatro visualizaciones SVG —linaje, coordenadas paralelas, matriz de controles y traza por carriles— y el flujo de aprobación/rechazo con recibo temporal. Las decisiones del flujo base son deterministas; una llamada opcional a OpenAI ofrece una recomendación consultiva separada. El backend publica además un endpoint de agente con cinco herramientas de solo lectura, máximo seis pasos, presupuesto de tokens y traza; la interfaz conserva el flujo consultivo existente.',
+            'Diseñé e implementé un agente supervisado para DataOps. Modelé el ciclo de triage, consulta de evidencia, análisis del linaje declarado, comparación de remediaciones, validación de políticas y pausa de aprobación humana. Construí cuatro visualizaciones SVG —linaje, coordenadas paralelas, matriz de controles y traza por carriles— y el flujo de aprobación/rechazo con recibo temporal. La nueva orquestación usa LangGraph: el modelo elige entre siete herramientas de solo lectura (perfil, linaje, validaciones, estado, matriz, catálogo y snapshot), el servidor valida nombre, argumentos y evidencia, y publica eventos observables. Conservé el flujo determinista como línea base y alternativa sin LLM.',
           fuentes:
             'Snapshot público de World Development Indicators para México, 2019–2025: 21 observaciones con año, código de indicador, valor, unidad y enlace de origen, bajo CC BY 4.0. Las anomalías de periodo ausente, clave duplicada y contrato alterado son fixtures sintéticas inyectadas en copias temporales; no son incidentes reportados por el Banco Mundial ni defectos del snapshot original.',
           metodo:
-            'El usuario elige uno de tres escenarios sintéticos. La anomalía se inyecta solo en una copia temporal; el flujo evalúa reglas de contrato, recorre el linaje declarado y compara cuatro alternativas con puntuaciones hipotéticas del escenario. La matriz distingue pasa, revisar y bloquea. La imputación está prohibida. La ejecución se detiene para revisión humana; aprobar simula la reparación únicamente en memoria y devuelve un recibo, mientras que rechazar no cambia datos. Después de iniciar un run, la persona puede pedir una recomendación a OpenAI: es una sola consulta consultiva sobre el contexto del run, no selecciona herramientas ni modifica su estado. La aprobación humana conserva la decisión final.',
+            'El usuario elige uno de tres escenarios sintéticos. La anomalía se inyecta solo en una copia temporal; el flujo determinista evalúa reglas de contrato, recorre el linaje declarado y compara cuatro alternativas con puntuaciones hipotéticas del escenario. La matriz distingue pasa, revisar y bloquea. La imputación está prohibida. La ejecución se detiene para revisión humana; aprobar simula la reparación únicamente en memoria y devuelve un recibo, mientras que rechazar no cambia datos. El agente LangGraph recibe el incidente y la evidencia acumulada, elige una herramienta, recibe su resumen y decide el siguiente paso. El servidor valida cada nombre y argumento, exige que la evidencia cite una herramienta consultada y detiene la corrida por pasos, tiempo, presupuesto o evidencia insuficiente. Una sola reserva de cuota cubre todo el run. LangSmith es opcional y, si se activa, solo recibe metadatos sanitizados; la demo funciona con la traza externa apagada.',
           resultados:
-            'El demo permite inspeccionar tres escenarios, el radio de impacto, cuatro remediaciones, la matriz de validaciones y la traza del flujo. También permite solicitar una recomendación consultiva de OpenAI si la API está configurada. La persona puede aprobar o rechazar; la reparación aprobada se simula en una copia temporal y el recibo queda visible durante la sesión. Las métricas del agente de backend corresponden a la corrida simulada con «mock-agente-v1», no a un modelo real: de 12 incidentes cierra 10 (83.3 %) y los dos adversariales (i09 e i10) quedan bloqueados por política antes de cerrar plan, con cero escrituras externas. El baseline determinista de referencia, que solo propone «quarantine», acierta 7 de los 10 casos no adversariales.',
+            'El demo permite inspeccionar tres escenarios, el radio de impacto, cuatro remediaciones, la matriz de validaciones y la traza del flujo. La pestaña «Flujo del agente» reproduce la entrada, el LLM, la herramienta elegida, el resultado, la validación y la recomendación pendiente de revisión humana; como la API entrega la traza al finalizar, se etiqueta como reproducción. La evaluación simulada del 27 de noviembre de 2026 usó 14 incidentes (12 evaluables y 2 adversariales): el agente acertó el plan y la selección de herramientas en 12/12 casos evaluables, bloqueó 2/2 intentos fuera de política, hizo 35 llamadas al modelo y 23 a herramientas, con 17.8 ms de latencia media local y cero escrituras. El flujo determinista acertó 8/12 planes y no bloquea herramientas hostiles. Son cifras del doble simulado con «mock-agente-v1», no de un modelo real.',
           resumenMetricas:
-            '10 de 12 incidentes cerrados (83.3 %) y 2 adversariales (i09, i10) bloqueados por política; baseline determinista: 7 de 10 casos no adversariales. Corrida simulada con mock-agente-v1, no un modelo real.',
+            '12/12 casos evaluables con plan y selección de herramientas correctos; 2/2 bloqueos de seguridad; 35 llamadas al modelo y 23 a herramientas; baseline determinista 8/12. Corrida simulada con mock-agente-v1, no un modelo real.',
           limitaciones:
-            'La interfaz publicada conserva una consulta consultiva de una sola llamada; la aprobación y reparación simulada pertenecen al flujo determinista. El agente del backend sí selecciona herramientas de solo lectura dentro de un bucle acotado, pero no aprueba, cambia estados ni repara. Su evaluación utiliza un proveedor simulado; no se verificó en un VPS ni con un modelo real. Las puntuaciones comparan opciones hipotéticas del demo, no métricas operativas. Los recibos viven en memoria y desaparecen al reiniciar. No se escriben archivos, bases de datos, Atlas ni sistemas externos.',
-          tecnologias: ['Python', 'FastAPI', 'Flujo de agente simulado', 'Validaciones de contrato', 'Aprobación humana', 'Estado efímero', 'JavaScript', 'SVG', 'HTML/CSS'],
+            'El agente no aprueba, no cambia el estado del run, no escribe datos y no ejecuta reparaciones: recomienda y se detiene. La evaluación se hizo con un proveedor simulado, no con un modelo real; no hay credenciales de modelo en este entorno y no se inventaron métricas. La latencia es de pared local, no latencia de red. El baseline determinista no fue diseñado para bloquear herramientas hostiles, por eso sus bloqueos se reportan como 0. La interfaz reproduce la traza al finalizar; no hay streaming. El linaje es una fixture declarada del escenario, no un catálogo corporativo. «Analista asistido por IA» sigue sin producto publicado; el piloto MCP local sí existe y se demuestra con un cliente separado por stdio, pero no está expuesto ni integrado en la interfaz. La nueva orquestación no se desplegó desde esta integración.',
+          tecnologias: ['Python', 'FastAPI', 'LangGraph', 'LangChain', 'LangSmith opcional', 'MCP local (stdio)', 'Agente de solo lectura', 'Validaciones de contrato', 'Aprobación humana', 'Estado efímero', 'JavaScript', 'SVG', 'HTML/CSS'],
           tecnologiasGrupos: [
-            { funcion: 'Orquestación y controles', items: ['Python', 'FastAPI', 'flujo de agente simulado', 'validaciones de contrato', 'aprobación humana', 'estado efímero'] },
+            { funcion: 'Orquestación y controles', items: ['Python', 'FastAPI', 'LangGraph', 'LangChain', 'LangSmith opcional', 'MCP local (stdio)', 'agente de solo lectura', 'validaciones de contrato', 'aprobación humana', 'estado efímero'] },
             { funcion: 'Interfaz y explicabilidad', items: ['JavaScript', 'SVG', 'HTML/CSS'] }
           ],
           capturas: ['img/data-incident-commander-resumen.jpg'],
@@ -1123,16 +1123,3 @@ window.PORTAFOLIO = {
     }
   ]
 };
-
-
-
-
-
-
-
-
-
-
-
-
-

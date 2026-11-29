@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#f2f4fb"><meta name="description" content="Data Incident Commander: flujo determinista de respuesta a incidentes de calidad de datos con linaje, remediaciones, validaciones y aprobación humana."><title>Data Incident Commander · AgentOps Lab</title>
+<meta name="theme-color" content="#f2f4fb"><meta name="description" content="Data Incident Commander: agente supervisor LangGraph con herramientas de solo lectura, flujo determinista, linaje, remediaciones, validaciones y aprobación humana."><title>Data Incident Commander · AgentOps Lab</title>
 <link rel="stylesheet" href="styles.css">
 </head>
 <body>
@@ -10,8 +10,12 @@
 <div class="app-shell">
 <main class="workspace">
 
-<section class="hero"><div><p class="eyebrow">DATA INCIDENT COMMANDER <span>·</span> PROTOTIPO 01</p><h1>Del dato roto<br><em>a una reparación verificable.</em></h1><p class="hero-copy">Un agente investiga el impacto, compara remediaciones y ejecuta pruebas en un sandbox. La decisión final permanece en manos de una persona.</p><p class="hero-meta">Snapshot WDI · México · 21 observaciones · corte 15 nov 2026 · fallas inyectadas en copias temporales</p></div><div class="hero-aside"><span class="live-indicator"><i></i> WORKFLOW OBSERVABLE</span><p>Run <b>DI-2026-0417</b><br>5 pasos · pausa humana explícita<br><span class="hero-mode">Determinista · sin LLM · estado efímero</span></p><button class="secondary-button" id="run-button">Iniciar investigación <span>↗</span></button></div></section>
+<section class="hero"><div><p class="eyebrow">DATA INCIDENT COMMANDER <span>·</span> PROTOTIPO 01</p><h1>Del dato roto<br><em>a una reparación verificable.</em></h1><p class="hero-copy">Un agente investiga el impacto, elige herramientas de solo lectura, compara remediaciones y ejecuta pruebas en un sandbox. La decisión final permanece en manos de una persona.</p><p class="hero-meta">Snapshot WDI · México · 21 observaciones · corte 15 nov 2026 · fallas inyectadas en copias temporales</p></div><div class="hero-aside"><span class="live-indicator"><i></i> WORKFLOW OBSERVABLE</span><p>Run <b>DI-2026-0417</b><br>5 pasos · pausa humana explícita<br><span class="hero-mode">Determinista disponible · agente LLM opcional · estado efímero</span></p><button class="secondary-button" id="run-button">Iniciar investigación <span>↗</span></button></div></section>
 <section class="scenario-strip" aria-labelledby="scenario-label"><span class="strip-label" id="scenario-label">ELIGE UN INCIDENTE</span><div class="scenario-tabs" role="tablist" aria-labelledby="scenario-label"><button class="scenario" id="tab-missing" type="button" role="tab" aria-selected="true" aria-controls="incident-panel" tabindex="0" data-scenario="missing"><span class="scenario-dot orange" aria-hidden="true"></span><span><b>Periodo ausente</b><small>WDI · PIB 2025</small></span><span class="scenario-sev">SEV 2</span></button><button class="scenario" id="tab-duplicate" type="button" role="tab" aria-selected="false" aria-controls="incident-panel" tabindex="-1" data-scenario="duplicate"><span class="scenario-dot violet" aria-hidden="true"></span><span><b>Clave duplicada</b><small>WDI · observaciones</small></span><span class="scenario-sev">SEV 3</span></button><button class="scenario" id="tab-schema" type="button" role="tab" aria-selected="false" aria-controls="incident-panel" tabindex="-1" data-scenario="schema"><span class="scenario-dot blue" aria-hidden="true"></span><span><b>Contrato alterado</b><small>Pipeline · esquema</small></span><span class="scenario-sev">SEV 2</span></button></div><span class="scenario-note">Las anomalías son fallas inyectadas para la demo.</span></section>
+<nav class="view-tabs" role="tablist" aria-label="Vistas de la investigación">
+  <button class="view-tab active" id="view-tab-investigacion" type="button" role="tab" aria-selected="true" aria-controls="incident-panel" tabindex="0" data-view="investigacion">Investigación</button>
+  <button class="view-tab" id="view-tab-flujo" type="button" role="tab" aria-selected="false" aria-controls="agent-flow-panel" tabindex="-1" data-view="flujo">Flujo del agente</button>
+</nav>
 <div class="incident-tab-panel" id="incident-panel" role="tabpanel" aria-labelledby="tab-missing">
 <section class="kpis" aria-label="Resumen del incidente"><article class="kpi"><span class="kpi-label">ESTADO DEL INCIDENTE</span><div class="kpi-value"><span class="status-orb" id="incident-orb"></span><strong id="incident-state">Investigación pendiente</strong></div><small id="incident-sub">No se han ejecutado herramientas</small></article><article class="kpi"><span class="kpi-label">CALIDAD OBSERVADA</span><div class="kpi-value"><strong id="quality-value">94.8</strong><span class="unit">/ 100</span><span class="delta negative" id="quality-delta">−5.2 pts</span></div><small>Reglas del contrato · escenario de demo</small></article><article class="kpi"><span class="kpi-label">RADIO DE IMPACTO</span><div class="kpi-value"><strong id="impact-value">3</strong><span class="unit">activos</span><span class="delta" id="impact-delta">2 productos</span></div><small>Derivado del linaje declarado</small></article><article class="kpi"><span class="kpi-label">TIEMPO DE RESPUESTA</span><div class="kpi-value"><strong id="duration-value">—</strong><span class="unit">seg</span><span class="delta" id="duration-delta">estimado 42 s</span></div><small>Tiempo del workflow, no del modelo</small></article></section>
 <section class="main-grid">
@@ -35,6 +39,62 @@
 }</pre></article>
 </aside></section>
 </div>
+<section class="panel agent-flow-panel" id="agent-flow-panel" role="tabpanel" aria-labelledby="view-tab-flujo" hidden>
+  <header class="panel-head">
+    <div><p class="eyebrow">FLUJO DEL AGENTE · SOLO LECTURA</p><h2>El modelo decide; el servidor valida.</h2><p class="panel-sub">Entrada, herramienta elegida, resultado de vuelta, validación y recomendación pendiente de revisión.</p></div>
+    <span class="flow-mode" id="flow-mode">SIN EJECUCIÓN</span>
+  </header>
+  <div class="flow-toolbar">
+    <button class="llm-button" id="flow-agent-button" type="button" disabled>▶ Ejecutar agente</button>
+    <button class="secondary-button" id="flow-baseline-button" type="button" disabled>◇ Flujo determinista</button>
+    <p class="flow-note" id="flow-note" aria-live="polite">Inicia una investigación para habilitar el agente. La recomendación es consultiva: no aprueba, no ejecuta y no escribe.</p>
+  </div>
+  <div class="flow-canvas" id="flow-canvas" aria-live="polite">
+    <div class="flow-stage flow-input" id="flow-input" data-state="idle">
+      <span class="flow-kicker">01 · ENTRADA</span>
+      <b>Incidente</b>
+      <small id="flow-input-text">Sin run conectado. El incidente se resume en el contexto del servidor.</small>
+    </div>
+    <div class="flow-center">
+      <div class="flow-node flow-llm" id="flow-llm" data-state="idle">
+        <span class="flow-node-mark">LLM</span>
+        <b>Modelo supervisor</b>
+        <small id="flow-llm-text">Elige la siguiente consulta con la evidencia acumulada.</small>
+      </div>
+      <span class="flow-connector" aria-hidden="true">↕</span>
+      <div class="flow-node flow-tool" id="flow-tool" data-state="idle">
+        <span class="flow-node-mark">TOOL</span>
+        <b>Herramienta elegida</b>
+        <small id="flow-tool-text">Pendiente de ejecución.</small>
+      </div>
+      <span class="flow-connector" aria-hidden="true">↕</span>
+      <div class="flow-node flow-result" id="flow-result" data-state="idle">
+        <span class="flow-node-mark">RESULT</span>
+        <b>Resultado al modelo</b>
+        <small id="flow-result-text">El resumen vuelve al modelo; no se muestran filas crudas.</small>
+      </div>
+    </div>
+    <div class="flow-side">
+      <div class="flow-stage" id="flow-validation" data-state="idle">
+        <span class="flow-kicker">04 · VALIDACIÓN</span>
+        <b>Servidor</b>
+        <small id="flow-validation-text">Nombre, argumentos, política y vínculo de evidencia.</small>
+      </div>
+      <div class="flow-stage flow-recommendation" id="flow-recommendation" data-state="idle">
+        <span class="flow-kicker">05 · RECOMENDACIÓN</span>
+        <b id="flow-plan">Pendiente</b>
+        <small id="flow-recommendation-text">La decisión final sigue siendo humana.</small>
+        <ul class="flow-evidence" id="flow-evidence"></ul>
+        <p class="flow-justification" id="flow-justification"></p>
+      </div>
+    </div>
+  </div>
+  <div class="flow-events-wrap">
+    <div class="flow-events-head"><h3>Acciones observables</h3><span id="flow-meta">—</span></div>
+    <ol class="flow-events" id="flow-events"><li class="flow-event-idle">Todavía no hay eventos. Ejecuta el agente o el flujo determinista.</li></ol>
+  </div>
+  <p class="flow-disclaimer" id="flow-disclaimer">La API entrega la traza al finalizar: la animación es una reproducción de la corrida, no streaming. No se muestran prompts, razonamiento interno, secretos ni datos sensibles. Escrituras externas: 0. La aprobación y la simulación pertenecen al flujo determinista.</p>
+</section>
 <footer class="footer"><span>DATA INCIDENT COMMANDER <i>·</i> SIMULACIÓN LOCAL · ESTADO EFÍMERO</span><span>La propuesta y los resultados no ejecutan cambios fuera de esta página.</span><span>WDI · CC BY 4.0</span></footer>
 </main></div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>

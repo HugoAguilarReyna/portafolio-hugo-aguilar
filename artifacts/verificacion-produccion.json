@@ -1,0 +1,181 @@
+{
+  "version": "1.0.0",
+  "origen_prueba": "http://127.0.0.1:16321",
+  "fecha": "2026-11-28T16:31:50.510Z",
+  "fichas": [
+    {
+      "ficha": "comparativo-bancario",
+      "origen": "http://127.0.0.1:16321",
+      "base_resuelta": "/api",
+      "extremos": {
+        "banca": "/api/v1/cnbv/banca-multiple",
+        "atlas": "/api/v1/atlas-vial",
+        "marketing": "/api/v1/marketing",
+        "walmex": "/api/v1/walmex",
+        "comercial": "/api/v1/comercial/m5"
+      },
+      "peticiones_api": [
+        {
+          "url": "http://127.0.0.1:16321/api/v1/visitas/proyecto",
+          "origen": "http://127.0.0.1:16321"
+        },
+        {
+          "url": "http://127.0.0.1:16321/api/v1/visitas/registrar",
+          "origen": "http://127.0.0.1:16321"
+        },
+        {
+          "url": "http://127.0.0.1:16321/api/v1/cnbv/banca-multiple/catalogo",
+          "origen": "http://127.0.0.1:16321"
+        },
+        {
+          "url": "http://127.0.0.1:16321/api/v1/cnbv/banca-multiple/catalogo",
+          "origen": "http://127.0.0.1:16321"
+        }
+      ],
+      "errores_consola": [],
+      "estado": "APROBADO"
+    },
+    {
+      "ficha": "atlas-vial",
+      "origen": "http://127.0.0.1:16321",
+      "base_resuelta": "/api",
+      "extremos": {
+        "banca": "/api/v1/cnbv/banca-multiple",
+        "atlas": "/api/v1/atlas-vial",
+        "marketing": "/api/v1/marketing",
+        "walmex": "/api/v1/walmex",
+        "comercial": "/api/v1/comercial/m5"
+      },
+      "peticiones_api": [
+        {
+          "url": "http://127.0.0.1:16321/api/v1/visitas/proyecto",
+          "origen": "http://127.0.0.1:16321"
+        },
+        {
+          "url": "http://127.0.0.1:16321/api/v1/visitas/registrar",
+          "origen": "http://127.0.0.1:16321"
+        },
+        {
+          "url": "http://127.0.0.1:16321/api/v1/atlas-vial/catalogo",
+          "origen": "http://127.0.0.1:16321"
+        },
+        {
+          "url": "http://127.0.0.1:16321/api/v1/atlas-vial/geometria",
+          "origen": "http://127.0.0.1:16321"
+        },
+        {
+          "url": "http://127.0.0.1:16321/api/v1/atlas-vial/catalogo",
+          "origen": "http://127.0.0.1:16321"
+        },
+        {
+          "url": "http://127.0.0.1:16321/api/v1/atlas-vial/geometria",
+          "origen": "http://127.0.0.1:16321"
+        }
+      ],
+      "errores_consola": [],
+      "estado": "APROBADO"
+    },
+    {
+      "ficha": "marketing-clientes",
+      "origen": "http://127.0.0.1:16321",
+      "base_resuelta": "/api",
+      "extremos": {
+        "banca": "/api/v1/cnbv/banca-multiple",
+        "atlas": "/api/v1/atlas-vial",
+        "marketing": "/api/v1/marketing",
+        "walmex": "/api/v1/walmex",
+        "comercial": "/api/v1/comercial/m5"
+      },
+      "peticiones_api": [
+        {
+          "url": "http://127.0.0.1:16321/api/v1/visitas/proyecto",
+          "origen": "http://127.0.0.1:16321"
+        },
+        {
+          "url": "http://127.0.0.1:16321/api/v1/visitas/registrar",
+          "origen": "http://127.0.0.1:16321"
+        },
+        {
+          "url": "http://127.0.0.1:16321/api/v1/marketing/estado",
+          "origen": "http://127.0.0.1:16321"
+        },
+        {
+          "url": "http://127.0.0.1:16321/api/v1/marketing/catalogo",
+          "origen": "http://127.0.0.1:16321"
+        },
+        {
+          "url": "http://127.0.0.1:16321/api/v1/marketing/estado",
+          "origen": "http://127.0.0.1:16321"
+        },
+        {
+          "url": "http://127.0.0.1:16321/api/v1/marketing/catalogo",
+          "origen": "http://127.0.0.1:16321"
+        }
+      ],
+      "errores_consola": [],
+      "estado": "APROBADO"
+    },
+    {
+      "ficha": "pulso-comercial",
+      "origen": "http://127.0.0.1:16321",
+      "base_resuelta": "/api",
+      "extremos": {
+        "banca": "/api/v1/cnbv/banca-multiple",
+        "atlas": "/api/v1/atlas-vial",
+        "marketing": "/api/v1/marketing",
+        "walmex": "/api/v1/walmex",
+        "comercial": "/api/v1/comercial/m5"
+      },
+      "peticiones_api": [
+        {
+          "url": "http://127.0.0.1:16321/api/v1/visitas/proyecto",
+          "origen": "http://127.0.0.1:16321"
+        },
+        {
+          "url": "http://127.0.0.1:16321/api/v1/visitas/registrar",
+          "origen": "http://127.0.0.1:16321"
+        },
+        {
+          "url": "http://127.0.0.1:16321/api/v1/walmex/estado",
+          "origen": "http://127.0.0.1:16321"
+        },
+        {
+          "url": "http://127.0.0.1:16321/api/v1/walmex/catalogo",
+          "origen": "http://127.0.0.1:16321"
+        }
+      ],
+      "errores_consola": [],
+      "estado": "APROBADO"
+    },
+    {
+      "ficha": "atlas-comercial",
+      "origen": "http://127.0.0.1:16321",
+      "base_resuelta": "/api",
+      "extremos": {
+        "banca": "/api/v1/cnbv/banca-multiple",
+        "atlas": "/api/v1/atlas-vial",
+        "marketing": "/api/v1/marketing",
+        "walmex": "/api/v1/walmex",
+        "comercial": "/api/v1/comercial/m5"
+      },
+      "peticiones_api": [
+        {
+          "url": "http://127.0.0.1:16321/api/v1/visitas/proyecto",
+          "origen": "http://127.0.0.1:16321"
+        },
+        {
+          "url": "http://127.0.0.1:16321/api/v1/visitas/registrar",
+          "origen": "http://127.0.0.1:16321"
+        },
+        {
+          "url": "http://127.0.0.1:16321/api/v1/comercial/m5/estado",
+          "origen": "http://127.0.0.1:16321"
+        }
+      ],
+      "errores_consola": [],
+      "estado": "APROBADO"
+    }
+  ],
+  "fallos": [],
+  "ok": true
+}
