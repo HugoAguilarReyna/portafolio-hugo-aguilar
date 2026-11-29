@@ -560,30 +560,31 @@
             <div class="cap">
               <h3 class="cap-title">IA generativa, RAG y agentes</h3>
               <p class="cap-stack">
-                <span class="cap-nivel">Demostrado</span>LLMs mediante APIs · RAG léxico · LangGraph · LangChain · MCP local (stdio) · Flujos supervisados con aprobación humana
-              </p>
-              <p class="cap-stack">
-                <span class="cap-nivel cap-nivel--formacion">Formación</span>LangSmith (integración opcional) · Agentes autónomos
+                <span class="cap-nivel">Demostrado</span>LLMs mediante APIs · RAG léxico · LangGraph · LangChain · Phoenix (OpenTelemetry, local) · MCP local (stdio) · Investigación supervisada con herramientas de solo lectura
               </p>
               <p class="cap-text">
                 Preparación y fragmentación de documentos, recuperación de contexto por
                 coincidencia de términos y respuestas con fuentes. El briefing de Banxico es
                 recuperación léxica: no usa embeddings ni búsqueda vectorial. Diseño de
                 instrucciones, integración de herramientas, flujos de decisión con estado,
-                trazabilidad y evaluación. Data Incident Commander usa LangGraph para que el
-                modelo elija herramientas de solo lectura y ajuste el siguiente paso; el servidor
-                valida argumentos, evidencia y recomendación, y conserva el flujo determinista.
-                LangSmith está integrado como traza opcional, pero no se ejecutó contra el
-                servicio en esta validación. El piloto MCP local expone
+                trazabilidad y evaluación. Data Incident Commander implementa una investigación
+                supervisada: el modelo configurado (gpt-4.1-mini, observado en `/health`) elige
+                la siguiente lectura entre herramientas de solo lectura; el servidor valida
+                argumentos, evidencia, política y recomendación, y conserva el flujo determinista.
+                Phoenix recibe trazas OpenTelemetry sanitizadas únicamente en local; se verificó
+                con dos corridas simuladas (`missing→linaje` y `schema→validaciones`) y no se
+                expone públicamente. El piloto MCP local expone
                 «banxico_buscar_fragmentos» por stdio y se invoca desde un cliente separado con
-                la recuperación real; no está publicado ni integrado en la interfaz. Los agentes
-                autónomos no se han usado en ningún proyecto publicado.
+                la recuperación real; no está publicado ni integrado en la interfaz.
               </p>
               <p class="cap-evidencia">
-                Evidencia: <code>backend/app/incident_commander/grafo.py</code> ·
-                <code>backend/app/mcp_banxico/server.py</code> ·
-                <code>backend/scripts/mcp_cliente_banxico.py</code> ·
-                <code>backend/app/rag_banxico/service.py</code>
+                Evidencia:
+                <a href="https://github.com/HugoAguilarReyna/portfolio-api/blob/main/app/incident_commander/grafo.py"><code>app/incident_commander/grafo.py</code></a> ·
+                <a href="https://github.com/HugoAguilarReyna/portfolio-api/blob/main/app/incident_commander/observabilidad.py"><code>app/incident_commander/observabilidad.py</code></a> ·
+                <a href="https://github.com/HugoAguilarReyna/portfolio-api/blob/main/scripts/evaluar_agente_dic.py"><code>scripts/evaluar_agente_dic.py</code></a> ·
+                <a href="https://github.com/HugoAguilarReyna/portfolio-api/blob/main/docs/evidencia-phoenix.json"><code>docs/evidencia-phoenix.json</code></a> ·
+                <a href="https://github.com/HugoAguilarReyna/portfolio-api/blob/main/app/mcp_banxico/server.py"><code>app/mcp_banxico/server.py</code></a> ·
+                <a href="https://github.com/HugoAguilarReyna/portfolio-api/blob/main/scripts/mcp_cliente_banxico.py"><code>scripts/mcp_cliente_banxico.py</code></a>
               </p>
             </div>
           </div>
