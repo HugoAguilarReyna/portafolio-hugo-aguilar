@@ -12,6 +12,7 @@
     "verificar:limites": "node tools/verificar-limites-ia.mjs",
     "verificar:produccion": "node tools/verificar-produccion.mjs",
     "verificar:agente-flujo": "node tools/verificar-agent-flow.mjs",
+    "verificar:analista": "node tools/verificar-analista-demo.mjs",
     "verificar:real": "node tools/ejecutar-verificacion.mjs --api-real"
   },
   "devDependencies": {

@@ -1,0 +1,177 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#f4f7fb">
+<meta name="description" content="Analista asistido por IA: demo local con evidencia documental de Banxico y cifras WDI, citas verificadas y abstención. Sin llamadas pagadas por omisión.">
+<title>Analista asistido por IA · Demo local</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<a class="skip-link" href="#consulta">Saltar a la consulta</a>
+<div class="app-shell">
+<header class="topbar">
+  <a class="brand" href="../../index.html#/area/agentes/analista-asistido" target="_top">
+    <span class="brand-mark">A</span>
+    <span><b>ANALISTA ASISTIDO</b><small>PORTAFOLIO · AGENTES</small></span>
+  </a>
+  <div class="topbar-right">
+    <span class="mode-badge" id="mode-badge" data-mode="simulacion">SIMULACIÓN LOCAL</span>
+    <a class="topbar-link" href="../../index.html#/area/agentes/analista-asistido" target="_top">Volver a la ficha <span aria-hidden="true">↗</span></a>
+  </div>
+</header>
+
+<main class="workspace">
+<section class="hero" aria-labelledby="hero-title">
+  <div class="hero-copy">
+    <p class="eyebrow">DEMO LOCAL · EVIDENCIA VERIFICABLE</p>
+    <h1 id="hero-title">Pregunta.<br><em>Mira la evidencia.</em></h1>
+    <p class="lead">Un analista que elige entre documentos de Banxico, series del Banco Mundial o ambas fuentes. Cada cita y cada cifra conserva su procedencia; si no alcanza, se abstiene.</p>
+    <p class="hero-meta">4 casos simulados · 0 escrituras · sin proveedor por defecto</p>
+  </div>
+  <aside class="hero-aside" aria-label="Alcance de la demo">
+    <p class="eyebrow">QUÉ ESTÁS VIENDO</p>
+    <p id="scope-copy">La demo local reproduce cuatro corridas ya verificadas. No llama a OpenAI ni gasta crédito.</p>
+    <button class="ghost-button" id="api-button" type="button">Probar API real <span aria-hidden="true">↗</span></button>
+    <p class="fine-print">La consulta real es explícita, usa la cuota compartida y puede consumir el proveedor. Requiere la API configurada.</p>
+  </aside>
+</section>
+
+<section class="query-panel panel" id="consulta" aria-labelledby="query-title">
+  <div class="panel-head">
+    <div>
+      <p class="eyebrow">PUNTO DE ENTRADA</p>
+      <h2 id="query-title">Haz una pregunta acotada.</h2>
+      <p class="panel-sub">Entrada libre o uno de los cuatro ejemplos. El servidor acepta entre 5 y 500 caracteres.</p>
+    </div>
+    <span class="api-contract">POST /api/v1/analista/query</span>
+  </div>
+  <form id="query-form" novalidate>
+    <label class="field-label" for="question">Pregunta</label>
+    <div class="query-row">
+      <input id="question" name="question" type="text" maxlength="500" autocomplete="off" spellcheck="false" placeholder="Ej. ¿Qué decidió Banxico sobre la tasa en noviembre de 2026?" aria-describedby="question-help question-error">
+      <button class="primary-button" id="run-button" type="submit">Analizar <span aria-hidden="true">→</span></button>
+    </div>
+    <p class="help" id="question-help"><span id="char-count">0</span>/500 · La pregunta se valida antes de llamar al proveedor.</p>
+    <p class="error" id="question-error" role="alert" hidden></p>
+  </form>
+  <div class="examples" role="group" aria-label="Ejemplos de consulta">
+    <button class="example" type="button" data-example="banxico"><span>01</span><b>Banxico</b><small>Decisión de tasa</small></button>
+    <button class="example" type="button" data-example="indicador"><span>02</span><b>Indicador WDI</b><small>Inflación máxima</small></button>
+    <button class="example" type="button" data-example="ambas"><span>03</span><b>Ambas fuentes</b><small>Tasa e inflación</small></button>
+    <button class="example" type="button" data-example="abstencion"><span>04</span><b>Abstención</b><small>Sin evidencia</small></button>
+  </div>
+  <p class="run-status" id="run-status" role="status" aria-live="polite">Listo para reproducir una corrida local.</p>
+</section>
+
+<section class="flow-panel panel" id="flow-panel" aria-labelledby="flow-title">
+  <div class="panel-head flow-head">
+    <div>
+      <p class="eyebrow">FLUJO DEL AGENTE · SOLO LECTURA</p>
+      <h2 id="flow-title">El modelo decide; el servidor valida.</h2>
+      <p class="panel-sub" id="flow-sub">Entrada, herramienta elegida, resultado, siguiente decisión y validación. La API entrega la traza al finalizar.</p>
+    </div>
+    <span class="flow-mode" id="flow-mode">SIN CORRIDA</span>
+  </div>
+  <p class="reproduction-label" id="reproduction-label" hidden>Reproducción de la corrida · no streaming</p>
+  <div class="flow-canvas" id="flow-canvas" aria-live="polite">
+    <div class="flow-stage flow-input" data-state="idle">
+      <span class="flow-kicker">01 · ENTRADA</span>
+      <b id="flow-input-title">Pregunta</b>
+      <small id="flow-input-text">Selecciona un ejemplo o escribe una pregunta.</small>
+    </div>
+    <div class="flow-center">
+      <div class="flow-node flow-llm" data-state="idle">
+        <span class="flow-node-mark">LLM</span>
+        <b id="flow-llm-title">Modelo analista</b>
+        <small id="flow-llm-text">Elige la herramienta con la evidencia disponible.</small>
+      </div>
+      <span class="flow-connector" aria-hidden="true">↕</span>
+      <div class="flow-node flow-tool" data-state="idle">
+        <span class="flow-node-mark">TOOL</span>
+        <b id="flow-tool-title">Herramienta elegida</b>
+        <small id="flow-tool-text">Pendiente de ejecución.</small>
+      </div>
+      <span class="flow-connector" aria-hidden="true">↕</span>
+      <div class="flow-node flow-result" data-state="idle">
+        <span class="flow-node-mark">RESULT</span>
+        <b id="flow-result-title">Resultado al modelo</b>
+        <small id="flow-result-text">El resumen vuelve al modelo; no se muestran prompts ni filas crudas.</small>
+      </div>
+      <span class="flow-connector" aria-hidden="true">↕</span>
+      <div class="flow-node flow-next" data-state="idle">
+        <span class="flow-node-mark">NEXT</span>
+        <b id="flow-next-title">Siguiente decisión</b>
+        <small id="flow-next-text">El resultado cambia el paso siguiente o cierra la corrida.</small>
+      </div>
+    </div>
+    <div class="flow-side">
+      <div class="flow-stage" data-state="idle" id="flow-validation">
+        <span class="flow-kicker">04 · VALIDACIÓN</span>
+        <b>Servidor</b>
+        <small id="flow-validation-text">Nombre, argumentos, límites, citas y filas.</small>
+      </div>
+      <div class="flow-stage flow-answer" data-state="idle" id="flow-answer">
+        <span class="flow-kicker">05 · RESPUESTA</span>
+        <b id="flow-answer-title">Pendiente</b>
+        <small id="flow-answer-text">La respuesta solo se publica si la evidencia alcanza.</small>
+      </div>
+    </div>
+  </div>
+  <div class="flow-events-wrap">
+    <div class="flow-events-head"><h3>Acciones observables</h3><span id="flow-meta">—</span></div>
+    <ol class="flow-events" id="flow-events"><li class="flow-event-idle">Todavía no hay eventos. Elige un ejemplo o ejecuta una consulta.</li></ol>
+  </div>
+  <p class="flow-disclaimer" id="flow-disclaimer">La traza se reproduce cuando la corrida termina. No hay streaming, prompts, razonamiento interno, secretos ni escrituras externas. La coincidencia de tema entre fuentes no demuestra causalidad.</p>
+</section>
+
+<section class="results" id="results" aria-label="Resultado de la corrida">
+  <article class="panel answer-panel" id="answer-panel">
+    <div class="panel-head compact">
+      <div><p class="eyebrow">RESPUESTA</p><h2 id="answer-title">Sin corrida todavía.</h2></div>
+      <span class="result-badge" id="result-badge" data-mode="idle">PENDIENTE</span>
+    </div>
+    <p class="answer-text" id="answer-text">Elige uno de los cuatro ejemplos para ver la respuesta y sus fuentes.</p>
+    <p class="abstention-note" id="abstention-note" hidden></p>
+    <div class="separation-note" id="separation-note" hidden>
+      <b>Dos fuentes, dos afirmaciones.</b>
+      <span>La evidencia documental y las cifras WDI se presentan separadas. Que una pregunta mencione ambos temas no convierte la coincidencia en una relación causal.</span>
+    </div>
+  </article>
+
+  <article class="panel evidence-panel" id="documental-panel">
+    <div class="panel-head compact">
+      <div><p class="eyebrow">EVIDENCIA DOCUMENTAL · BANXICO</p><h2>Citas con fuente.</h2></div>
+      <span class="count-badge" id="documental-count">0</span>
+    </div>
+    <div class="claim-list" id="documental-claims"><p class="empty-state">Sin citas documentales en esta corrida.</p></div>
+  </article>
+
+  <article class="panel figures-panel" id="numeric-panel">
+    <div class="panel-head compact">
+      <div><p class="eyebrow">CIFRAS WDI · MÉXICO</p><h2>Indicador, año y unidad.</h2></div>
+      <span class="count-badge" id="numeric-count">0</span>
+    </div>
+    <div class="table-wrap" id="numeric-wrap" hidden>
+      <table>
+        <caption class="sr-only">Cifras WDI devueltas por la corrida</caption>
+        <thead><tr><th scope="col">Indicador</th><th scope="col">Año</th><th scope="col">Valor</th><th scope="col">Unidad</th><th scope="col">Fuente</th></tr></thead>
+        <tbody id="numeric-rows"></tbody>
+      </table>
+    </div>
+    <p class="empty-state" id="numeric-empty">Sin cifras WDI en esta corrida.</p>
+  </article>
+</section>
+
+<footer class="footer">
+  <span>ANALISTA ASISTIDO POR IA <i>·</i> DEMO LOCAL</span>
+  <span>Recuperación léxica de Banxico + plantilla SQL WDI · 0 escrituras externas</span>
+  <span>Banxico · WDI CC BY 4.0</span>
+</footer>
+</main>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script src="app.js"></script>
+</body>
+</html>

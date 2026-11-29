@@ -60,7 +60,7 @@ su repositorio público.
 | 2 | The Ripple Room — disrupciones de semiconductores | En desarrollo | Simulación / Supply Chain | [`ripple-room-supply-chain`](https://github.com/Dev-HugoAguilar/ripple-room-supply-chain) |
 | 3 | Kilómetro Cero — control de red de envíos | En desarrollo | Logística | [`kilometro-cero-logistics`](https://github.com/Dev-HugoAguilar/kilometro-cero-logistics) |
 | 4 | DockMind — pronóstico y planificación de inventario | En desarrollo | Operaciones | [`dockmind-demand-planning`](https://github.com/Dev-HugoAguilar/dockmind-demand-planning) |
-| 5 | Analista asistido por IA | Próximamente | Agentes | Sin repositorio (Roadmap) |
+| 5 | Analista asistido por IA | En desarrollo | Agentes | [`portfolio-api/app/analista`](https://github.com/HugoAguilarReyna/portfolio-api/tree/feat/analista-asistido/app/analista) |
 
 ## Infraestructura compartida
 
@@ -79,10 +79,10 @@ repositorios de infraestructura responden **HTTP 200** y son públicos —
 se volvió a comprobar en esa fecha; si alguno cambia de nombre o deja de ser público,
 el enlace falla y la ficha se queda sin destino hasta corregirlo.
 
-El caso **Próximamente** —Analista asistido por IA— no tiene repositorio todavía:
-solo tiene caso definido. Cuando se publique se añadirá su enlace a la tabla y su
-`codigoUrl` en el contenido; el sitio solo dibuja un enlace cuando el repositorio
-existe, de modo que una fila nunca apunta a un destino inexistente.
+El **Analista asistido por IA** ya tiene API y demo local en la rama
+`feat/analista-asistido` de `portfolio-api`; la interfaz se publica desde este
+repositorio. Sigue en **En desarrollo**: no hay corrida real con modelo ni
+despliegue de producción, así que la ficha no declara resultados de un modelo real.
 
 ## Stack tecnológico
 
@@ -109,11 +109,11 @@ existe, de modo que una fila nunca apunta a un destino inexistente.
 | Integración de modelos de lenguaje por API | ✅ | [`portfolio-api`](https://github.com/HugoAguilarReyna/portfolio-api) (cliente compartido, configuración solo en servidor), [`portafolio-hugo-aguilar`](https://github.com/HugoAguilarReyna/portafolio-hugo-aguilar/tree/main/dist/dashboards) (seis interfaces que llaman a la API del mismo origen) |
 | Diseño de prompts contextuales | ✅ | Briefing Banxico envía la pregunta y los fragmentos recuperados; NL-to-SQL solicita un plan JSON limitado al catálogo; las consultas consultivas de los otros tableros reciben el escenario activo. Las llamadas son explícitas y opcionales. |
 | Arquitecturas RAG | ✅ | Briefing Banxico: corpus versionado, recuperación léxica, citas verificadas y abstención. **Sin embeddings**: la recuperación no es vectorial. |
-| Sistemas de decisión supervisados | ✅ | Data Incident Commander ejecuta un grafo LangGraph con herramientas de solo lectura, recomendación consultiva y parada antes de cualquier escritura; Kilómetro Cero, The Ripple Room y DockMind conservan sus motores deterministas. **Ninguno aprueba ni ejecuta acciones con el LLM.** |
-| LangGraph / LangChain | ✅ | [`portfolio-api`](https://github.com/HugoAguilarReyna/portfolio-api) `app/incident_commander/grafo.py`: estado de la corrida, nodos de modelo y herramienta, paradas por pasos, tiempo y presupuesto, y validación de evidencia. |
-| Arize Phoenix / OpenTelemetry | ✅ | `portfolio-api` exporta trazas OTel sanitizadas a un Phoenix autoalojado, apagado por omisión. Verificado en local con dos rutas sintéticas, spans de modelo y herramientas, y persistencia tras reiniciar el contenedor; el panel no se publica y no requiere cuenta ni clave externa. |
-| MCP | ✅ | Piloto local en [`portfolio-api`](https://github.com/HugoAguilarReyna/portfolio-api): `app/mcp_banxico/server.py` expone por **stdio** `banxico_buscar_fragmentos`, con recuperación léxica real y salida acotada. `scripts/mcp_cliente_banxico.py` hace descubrimiento e invocación; la evidencia está en `docs/evidencia-mcp.json`. No está expuesto ni integrado en la interfaz; el analista de producto sigue pendiente. |
-| Validación de entradas y salidas | ✅ | NL-to-SQL valida el plan antes de construir SQL de solo lectura; Banxico valida citas; Incident Commander, Kilómetro Cero, Ripple Room y DockMind limitan las respuestas al catálogo y al contexto permitido. |
+| Sistemas de decisión supervisados | ✅ | Data Incident Commander ejecuta un grafo LangGraph con herramientas de solo lectura, recomendación consultiva y parada antes de cualquier escritura; el Analista asistido elige entre Banxico y WDI y se abstiene sin evidencia; Kilómetro Cero, The Ripple Room y DockMind conservan sus motores deterministas. **Ninguno aprueba ni ejecuta acciones con el LLM.** |
+| LangGraph / LangChain | ✅ | [`portfolio-api`](https://github.com/HugoAguilarReyna/portfolio-api): `app/incident_commander/grafo.py` (estado, herramientas, paradas y validación) y `app/analista/grafo.py` (dos herramientas y abstención). |
+| Arize Phoenix / OpenTelemetry | ✅ | `portfolio-api` exporta trazas OTel sanitizadas a un Phoenix autoalojado, apagado por omisión. Verificado en local con dos rutas sintéticas del DIC y cuatro del analista, spans de modelo y herramientas, y persistencia tras reiniciar el contenedor; el panel no se publica y no requiere cuenta ni clave externa. |
+| MCP | ✅ | Piloto local en [`portfolio-api`](https://github.com/HugoAguilarReyna/portfolio-api): `app/mcp_banxico/server.py` expone por **stdio** `banxico_buscar_fragmentos`, con recuperación léxica real y salida acotada. `scripts/mcp_cliente_banxico.py` hace descubrimiento e invocación; la evidencia está en `docs/evidencia-mcp.json`. No está expuesto ni integrado en la interfaz; el analista usa recuperación directa y el consumidor MCP de producto sigue pendiente. |
+| Validación de entradas y salidas | ✅ | NL-to-SQL valida el plan antes de construir SQL de solo lectura; Banxico valida citas; el Analista valida pregunta, herramientas, citas y filas antes de publicar; Incident Commander, Kilómetro Cero, Ripple Room y DockMind limitan las respuestas al catálogo y al contexto permitido. |
 
 ### Ingeniería de datos, bases de datos y cloud
 
@@ -208,8 +208,8 @@ node tools/verificar-taxonomia.mjs
 ```
 
 La taxonomía se verifica en un navegador real: orden de las cuatro áreas, sus etiquetas, el
-recuento de casos por estado, las fichas de cada área, los 17 enlaces a
-repositorio, los 12 enlaces a demo, el tratamiento de *roadmap* y la ausencia de
+recuento de casos por estado, las fichas de cada área, los 18 enlaces a
+repositorio, los 13 enlaces a demo, el tratamiento de *roadmap* y la ausencia de
 desbordes a 390 px. La última ejecución local se hizo sobre el commit indicado en el PR, no en GitHub Actions.
 
 La integración continua ejecuta la comprobación de sintaxis del JavaScript del
@@ -266,7 +266,9 @@ entrenamiento original sigue pendiente); *propuesta* en los casos de roadmap.
   tarjeta ofrece el enlace directo cuando existe una demo publicada.
 - Dos fichas comparten repositorio (*Clientes y campañas* y *Clientes en
   movimiento* documentan dos enfoques del mismo trabajo).
-- Los tres casos *Próximamente* no tienen repositorio: solo tienen caso definido.
+- Los casos *En desarrollo* no se presentan como producción: la ficha detalla la
+  demo y la evaluación disponibles, y los resultados pendientes se declaran como
+  pendientes.
 - El contenido de las fichas describe lo que cada repositorio demuestra; las
   tecnologías sin repositorio público están marcadas como experiencia profesional
   en la sección de stack.
@@ -308,8 +310,8 @@ dinámico de hallazgos que se calcula contra la API con los filtros activos; si 
 API no responde, el bloque informa el error en lugar de dejar un «Calculando…»
 indefinido. Los proyectos sin adaptador no muestran ese bloque.
 
-Los tres casos **Próximamente** describen alcance previsto y validaciones futuras,
-sin resultados ejecutados. El estándar completo está en
+Los casos **En desarrollo** describen la demo y la evaluación disponibles, y
+declaran explícitamente lo que aún no está desplegado. El estándar completo está en
 [`docs/ESTANDAR_EDITORIAL.md`](docs/ESTANDAR_EDITORIAL.md) y la evidencia por
 afirmación en [`docs/MATRIZ_EVIDENCIA_PROYECTOS.csv`](docs/MATRIZ_EVIDENCIA_PROYECTOS.csv).
 
@@ -321,6 +323,7 @@ npm ci
 npx playwright install chromium
 npm run verificar                 # 96 casos con la API simulada
 npm run verificar:agente-flujo    # 32 comprobaciones del flujo del agente
+npm run verificar:analista        # 77 comprobaciones de la demo del analista
 npm run verificar:config          # build de producción: URL /api y Gaza
 npm run verificar:produccion      # comportamiento: ninguna petición a una API local
 npm run verificar:real            # + fase real aislada (requiere API y datos)
@@ -356,6 +359,18 @@ la simulación local también se marca como simulación. No muestra prompts,
 razonamiento interno, secretos ni filas crudas. La verificación intercepta la API
 y comprueba que no hay llamada automática al cargar, que el baseline no usa LLM,
 que se distinguen los cuatro modos y que a 390 px no hay desbordes.
+
+La demo **«Analista asistido por IA»** usa el mismo patrón de flujo, pero con
+`POST /api/v1/analista/query` y cuerpo `{"question":"..."}`. Por omisión no llama
+a ningún proveedor: reproduce cuatro corridas simuladas y rotula la vista como
+**simulación local**. La consulta real es un botón explícito y distingue
+respuesta real, abstención, cuota agotada y error. La evidencia documental y las
+cifras WDI se presentan en bloques separados; una coincidencia de tema no se
+presenta como relación causal. `npm run verificar:analista` comprueba los cuatro
+casos a 390 y 1440 px, la ficha dentro del sitio, la separación de fuentes y los
+estados de API interceptados (77 comprobaciones); las capturas quedan en
+`artifacts/analista-demo/`. La corrida real con modelo sigue pendiente y la ficha
+permanece **En desarrollo**.
 
 
 

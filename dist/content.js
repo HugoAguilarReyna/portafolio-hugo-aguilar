@@ -77,7 +77,7 @@
    ========================================================================== */
 
 window.PORTAFOLIO = {
-  actualizado: '2026-11-27',
+  actualizado: '2026-11-29',
 
   estados: {
     previsto: {
@@ -877,7 +877,7 @@ window.PORTAFOLIO = {
           estado: 'desarrollo',
           categoria: 'Data Reliability',
           notaEstado:
-            'Investigación supervisada con herramientas de solo lectura. El backend ejecuta un grafo LangGraph que elige la siguiente lectura dentro de un presupuesto y valida la evidencia; el flujo determinista sigue disponible. La orquestación está fusionada en main; la interfaz nueva aún no se sirve en producción.',
+            'Investigación supervisada con herramientas de solo lectura. El agente y esta interfaz están desplegados; la evaluación real con un modelo sigue pendiente y se declara como pendiente, sin sustituirla por las cifras del doble simulado.',
           descripcion:
             'Prototipo supervisado para DataOps. El agente LangGraph investiga con herramientas de solo lectura, el flujo determinista expone evidencia, linaje, alternativas y controles, y ambos se detienen para aprobación humana antes de cualquier reparación simulada. La recomendación del modelo es consultiva: no cambia el run ni ejecuta acciones.',
           resumen:
@@ -893,11 +893,11 @@ window.PORTAFOLIO = {
           metodo:
             'El usuario elige uno de tres escenarios sintéticos. La anomalía se inyecta solo en una copia temporal; el flujo determinista evalúa reglas de contrato, recorre el linaje declarado y compara cuatro alternativas con puntuaciones hipotéticas del escenario. La matriz distingue pasa, revisar y bloquea. La imputación está prohibida. La ejecución se detiene para revisión humana; aprobar simula la reparación únicamente en memoria y devuelve un recibo, mientras que rechazar no cambia datos. El agente LangGraph recibe el incidente y la evidencia acumulada, elige una herramienta, recibe su resumen y decide el siguiente paso. El servidor valida cada nombre y argumento, exige que la evidencia cite una herramienta consultada y detiene la corrida por pasos, tiempo, presupuesto o evidencia insuficiente. Una sola reserva de cuota cubre todo el run. Phoenix recibe trazas OpenTelemetry sanitizadas únicamente en local; se verificó con dos corridas simuladas (missing→linaje y schema→validaciones) y no se expone públicamente.',
           resultados:
-            'El demo permite inspeccionar tres escenarios, el radio de impacto, cuatro remediaciones, la matriz de validaciones y la traza del flujo. La pestaña «Flujo del agente» reproduce la entrada, el LLM, la herramienta elegida, el resultado, la validación y la recomendación pendiente de revisión humana; como la API entrega la traza al finalizar, se etiqueta como reproducción. La evaluación simulada del 27 de noviembre de 2026 usó 14 incidentes (12 evaluables y 2 adversariales): el agente acertó el plan y la selección de herramientas en 12/12 casos evaluables, bloqueó 2/2 intentos fuera de política, hizo 35 llamadas al modelo y 23 a herramientas, con 17.8 ms de latencia media local y cero escrituras. El flujo determinista acertó 8/12 planes y no bloquea herramientas hostiles. Son cifras del doble simulado con «mock-agente-v1», no de un modelo real.',
+            'El demo permite inspeccionar tres escenarios, el radio de impacto, cuatro remediaciones, la matriz de validaciones y la traza del flujo. La pestaña «Flujo del agente» reproduce la entrada, el LLM, la herramienta elegida, el resultado, la validación y la recomendación pendiente de revisión humana; como la API entrega la traza al finalizar, se etiqueta como reproducción. La evaluación simulada del 27 de noviembre de 2026 usó 14 incidentes (12 evaluables y 2 adversariales): el agente acertó el plan y la selección de herramientas en 12/12 casos evaluables, bloqueó 2/2 intentos fuera de política, hizo 35 llamadas al modelo y 23 a herramientas, con 17.8 ms de latencia media local y cero escrituras. El flujo determinista acertó 8/12 planes y no bloquea herramientas hostiles. Son cifras del doble simulado con «mock-agente-v1», no de un modelo real. El agente y esta interfaz están desplegados; la evaluación real con modelo sigue pendiente.',
           resumenMetricas:
             '12/12 casos evaluables con plan y selección de herramientas correctos; 2/2 bloqueos de seguridad; 35 llamadas al modelo y 23 a herramientas; baseline determinista 8/12. Corrida simulada con mock-agente-v1, no un modelo real.',
           limitaciones:
-            'El agente no aprueba, no cambia el estado del run, no escribe datos y no ejecuta reparaciones: recomienda y se detiene. La evaluación se hizo con un proveedor simulado, no con un modelo real; no se ejecutó una corrida real con modelo y no se inventaron métricas. La latencia es de pared local, no latencia de red. El baseline determinista no fue diseñado para bloquear herramientas hostiles, por eso sus bloqueos se reportan como 0. La interfaz reproduce la traza al finalizar; no hay streaming. El linaje es una fixture declarada del escenario, no un catálogo corporativo. «Analista asistido por IA» sigue sin producto publicado; el piloto MCP local sí existe y se demuestra con un cliente separado por stdio, pero no está expuesto ni integrado en la interfaz. La orquestación está fusionada en main; la interfaz nueva aún no se sirve en producción.',
+            'El agente no aprueba, no cambia el estado del run, no escribe datos y no ejecuta reparaciones: recomienda y se detiene. La evaluación se hizo con un proveedor simulado, no con un modelo real; no se ejecutó una corrida real con modelo y no se inventaron métricas. La latencia es de pared local, no latencia de red. El baseline determinista no fue diseñado para bloquear herramientas hostiles, por eso sus bloqueos se reportan como 0. La interfaz reproduce la traza al finalizar; no hay streaming. El linaje es una fixture declarada del escenario, no un catálogo corporativo. «Analista asistido por IA» ya tiene una demo local en desarrollo, con evidencia simulada y sin corrida real; su flujo MCP sigue independiente y no se usa en la interfaz. La evaluación real con modelo de DIC sigue pendiente; su despliegue no se presenta como validación de calidad.',
           tecnologias: ['Python', 'FastAPI', 'LangGraph', 'LangChain', 'Phoenix local (OTel)', 'MCP local (stdio)', 'Agente de solo lectura', 'Validaciones de contrato', 'Aprobación humana', 'Estado efímero', 'JavaScript', 'SVG', 'HTML/CSS'],
           tecnologiasGrupos: [
             { funcion: 'Orquestación y controles', items: ['Python', 'FastAPI', 'LangGraph', 'LangChain', 'Phoenix local (OTel)', 'MCP local (stdio)', 'agente de solo lectura', 'validaciones de contrato', 'aprobación humana', 'estado efímero'] },
@@ -1094,30 +1094,25 @@ window.PORTAFOLIO = {
           ]
         },
         {
-          problema: 'Al delegar un análisis en un asistente es difícil distinguir una respuesta basada en los datos de una basada en suposiciones; sin trazabilidad el analista no puede auditar la decisión.',
-          contribucion: 'Alcance previsto, no implementado: definir el contrato de herramientas permitidas, el registro de cada decisión y la aprobación humana previa a cualquier acción. No hay asistente construido.',
-          fuentes: 'Fuentes candidatas, ninguna integrada: los conjuntos de los demás proyectos del portafolio, usados como entorno de prueba. No hay datos propios ni fuente integrada.',
-          metodo: 'Criterio previsto: cada propuesta cita la consulta y el resultado que la sustenta; las herramientas son de solo lectura y cualquier escritura requiere aprobación explícita. La calidad se evaluará con tareas reproducibles y respuesta conocida.',
-          resultados: 'Caso definido; sin implementación ni evaluación publicadas. No se declaran capacidades evaluadas.',
           id: 'analista-asistido',
-          resultados: 'No hay resultados: el caso está definido y pendiente de desarrollo. No se declaran capacidades ni evaluaciones ejecutadas.',
           titulo: 'Analista asistido por IA',
-          estado: 'previsto',
-          resumen: 'Caso previsto: un analista asistido que proponga el siguiente paso de un análisis y muestre la evidencia y los límites de su propuesta antes de ejecutar nada.',
+          estado: 'desarrollo',
+          resumen: 'Demo local de un analista que elige entre Banxico y las series WDI, muestra citas y cifras con fuente y se abstiene cuando no alcanza.',
           categoria: 'Agentes',
-          descripcion: 'Consultar datos, ejecutar cálculos, generar una visualización y preparar un informe que una persona revisa antes de usarlo.',
-          destinatario: 'Pensado para equipos de análisis que quieren automatizar el trabajo repetitivo sin perder el control del resultado.',
+          descripcion: 'Consultar documentos y series económicas, decidir qué herramienta usar, validar la procedencia de cada afirmación y preparar una respuesta que una persona revisa antes de usarla.',
+          destinatario: 'Equipos de análisis que necesitan distinguir una respuesta basada en datos de una basada en suposiciones y auditar de dónde sale cada cifra.',
           problema: 'Al delegar un análisis en un asistente es difícil distinguir una respuesta basada en los datos de una basada en suposiciones; sin trazabilidad el analista no puede auditar la decisión.',
-          contribucion: 'Alcance previsto, no implementado: definir el contrato de herramientas permitidas, el registro de cada decisión y la aprobación humana previa a cualquier acción. No hay asistente construido.',
-          fuentes: 'Fuentes candidatas, ninguna integrada: los conjuntos de los demás proyectos del portafolio como entorno de prueba. No hay datos propios ni fuente integrada.',
-          metodo: 'Criterio previsto: cada propuesta cita la consulta y el resultado que la sustenta; las herramientas son de solo lectura y cualquier escritura requiere aprobación explícita. La calidad se evaluará con tareas reproducibles y respuesta conocida.',
-          resultados: 'Caso definido; sin implementación ni evaluación publicadas. No se declaran capacidades evaluadas.',
-          limitaciones: 'Caso previsto: no existe implementación ni evaluación. Un asistente que propone no demuestra que acierte; la evaluación futura deberá medir acierto, abstención y coste, y declarar qué herramientas puede usar.',
-          tecnologias: ['Python', 'APIs', 'Herramientas', 'Validación'],
+          contribucion: 'Construí el piloto de API y la demo local: un grafo LangGraph con dos herramientas de solo lectura (recuperación léxica de Banxico y una plantilla SQL WDI), una salida obligatoria con claims verificables o abstención, y una interfaz que reproduce la corrida, separa la evidencia documental de las cifras y muestra la fuente de cada afirmación.',
+          fuentes: 'Corpus versionado de dos publicaciones de Banco de México (7 fragmentos, corte 15 nov 2026) y snapshot WDI de México 2019–2025 (21 observaciones). La demo local usa cuatro corridas simuladas derivadas de ese material; no se integran datos nuevos ni se consulta un proveedor al cargar.',
+          metodo: 'El punto de entrada es POST /api/v1/analista/query con {"question":"..."}, validación de 5–500 caracteres antes de reservar cuota y Cache-Control: no-store. El grafo elige buscar_evidencia_banxico, consultar_indicador o ambas; el servidor valida la cita literal contra el fragmento recuperado y la cifra contra la fila SQL. La UI separa «Evidencia documental» de «Cifras WDI» y rotula la traza como reproducción de la corrida porque la API la entrega al finalizar. La simulación local no hace llamadas pagadas; la consulta real es un botón explícito.',
+          resultados: 'Demo local integrada y verificada en navegador a 390 y 1440 px con cuatro casos: Banxico solo (1 cita), indicador WDI solo (1 cifra), ambas fuentes (1 cita + 1 cifra) y abstención (0 afirmaciones). 3 corridas completadas, 1 abstención, 0 escrituras externas. La interfaz distingue simulación local, respuesta real, abstención, cuota agotada y error. No se ejecutó una corrida real con modelo: faltan credenciales aisladas.',
+          limitaciones: 'La demo local reproduce evidencia simulada; no demuestra la calidad de un modelo real. La API real requiere configuración, cuota compartida y MongoDB para el contador; si no está disponible, la UI lo declara y no inventa una respuesta. La evidencia documental y las cifras WDI se muestran separadas: una coincidencia de tema no implica relación causal. La recuperación de Banxico es léxica, no vectorial. El piloto MCP sigue siendo independiente y no se usa en esta demo. No hay despliegue de producción: la ficha permanece en desarrollo hasta publicar API y UI con evidencia real.',
+          tecnologias: ['Python', 'FastAPI', 'LangGraph', 'OpenAI API', 'SQLite', 'JavaScript', 'CSS'],
           capturas: [],
-          demoUrl: null,
-          codigoUrl: null,
-          enlaces: []
+          demoUrl: 'dashboards/analista-asistido/index.html',
+          codigoUrl: 'https://github.com/HugoAguilarReyna/portfolio-api',
+          enlaces: [],
+          notaEstado: 'Demo local en desarrollo: la interfaz y el contrato de evidencia están publicados en el PR del sitio; la API #5 está en revisión. No se declara una corrida real ni un despliegue de producción.'
         }
       ]
     }
