@@ -26,12 +26,23 @@ jobs:
       - name: Flujo del agente y reproducción de eventos
         run: npm run verificar:agente-flujo
 
+      - name: Comparador DockMind · tablero y ficha
+        run: npm run verificar:dockmind
+
       - name: Conservar capturas del flujo del agente
         if: always()
         uses: actions/upload-artifact@v4
         with:
           name: flujo-agente
           path: artifacts/agent-flow-*.png
+          if-no-files-found: warn
+
+      - name: Conservar capturas del comparador DockMind
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: dockmind-comparador
+          path: artifacts/dockmind/*.png
           if-no-files-found: warn
 
       - name: Build de producción (URL de API relativa y artefacto publicado)

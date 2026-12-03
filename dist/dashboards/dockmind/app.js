@@ -70,12 +70,134 @@ function policyChart(){const svg=base('#frontier'),policies=[{name:'Servicio',bu
 function waterfall(){const r=result.rows.find(r=>r.sku===sku),calc=r.calculations.find(c=>c.qty>0)||r.calculations[0],svg=base('#waterfall');if(!calc)return;const steps=[{label:'Demanda desde llegada',a:0,b:calc.cover},{label:'Colchón',a:calc.cover,b:calc.target},{label:'Disponible al recibir',a:calc.target,b:calc.target-calc.position},{label:'Necesidad neta',a:0,b:calc.raw},{label:'Empaque',a:0,b:calc.rounded},{label:'Compra financiada',a:0,b:calc.qty}];const x=d3.scaleBand().domain(d3.range(6)).range([55,1070]).padding(.3),y=d3.scaleLinear().domain([Math.min(0,calc.target-calc.position),Math.max(calc.target,calc.position,calc.rounded)*1.16]).nice().range([175,20]);svg.append('g').attr('transform','translate(45,0)').call(d3.axisLeft(y).ticks(4));svg.append('line').attr('x1',50).attr('x2',1080).attr('y1',y(0)).attr('y2',y(0)).attr('stroke','#d4dced');steps.forEach((s,i)=>{svg.append('rect').attr('x',x(i)).attr('y',y(Math.max(s.a,s.b))).attr('width',x.bandwidth()).attr('height',Math.max(1,Math.abs(y(s.a)-y(s.b)))).attr('fill',i===2?'#e98239':i===5?'#408e7a':'#777fff').attr('rx',3);svg.append('text').attr('x',x(i)+x.bandwidth()/2).attr('y',y(Math.max(s.a,s.b))-7).attr('text-anchor','middle').attr('font-size',11).attr('fill','#64738e').text(num(i===2?-calc.position:s.b-s.a));svg.append('text').attr('x',x(i)+x.bandwidth()/2).attr('y',205).attr('text-anchor','middle').attr('font-size',10).attr('fill','#64738e').text(s.label)})}
 function stressChart(){let seed=37;const rand=()=>{seed=(1664525*seed+1013904223)>>>0;return seed/4294967296};const results=[];for(let n=0;n<120;n++){let demand=0,lost=0;for(const r of result.rows){let stock=r.stock;const draws=r.calibration_errors||[0],arrivals=[{week:r.inbound.week+params().delay,qty:r.inbound.qty},...r.orders.map(o=>({week:o.week,qty:o.qty}))].map(o=>{const u=rand();return{...o,week:o.week+(u<.7?0:u<.9?1:2)}});for(let h=0;h<12;h++){stock+=d3.sum(arrivals.filter(a=>a.week===h),a=>a.qty);const units=Math.max(0,Math.round(r.dem[h]*(1+draws[Math.floor(rand()*draws.length)])));demand+=units;lost+=Math.max(0,units-stock);stock=Math.max(0,stock-units)}}results.push({lost,service:(1-lost/demand)*100})}const vals=results.map(d=>d.lost).sort(d3.ascending),services=results.map(d=>d.service).sort(d3.ascending);$('#stressSummary').textContent=`Ventas sin cubrir: mediana ${num(d3.quantile(vals,.5))} u. · P90 ${num(d3.quantile(vals,.9))} u. | Servicio P10–P90 : ${d3.quantile(services,.1).toFixed(1)}%–${d3.quantile(services,.9).toFixed(1)}%`.replace('Ventes sans couvrir','Ventas sin cubrir').replace('médiane','mediana').replace('Service','Servicio');const svg=base('#stress'),x=d3.scaleLinear().domain([d3.min(vals)*.95,d3.max(vals)*1.05+1]).range([60,1060]),bins=d3.bin().domain(x.domain()).thresholds(16)(vals),y=d3.scaleLinear().domain([0,d3.max(bins,b=>b.length)*1.15]).nice().range([210,20]);svg.append('g').attr('transform','translate(0,210)').call(d3.axisBottom(x).ticks(8));svg.append('g').attr('transform','translate(60,0)').call(d3.axisLeft(y).ticks(4));svg.selectAll('.hist').data(bins).join('rect').attr('x',d=>x(d.x0)+1).attr('y',d=>y(d.length)).attr('width',d=>Math.max(0,x(d.x1)-x(d.x0)-2)).attr('height',d=>210-y(d.length)).attr('rx',3).attr('fill','#a5adff').on('pointermove',(e,d)=>tip(e,`<b>${num(d.x0)}–${num(d.x1)} unidades sin cubrir</b>${d.length} de 120 simulaciones`)).on('pointerleave',hide);svg.append('text').attr('x',65).attr('y',12).attr('font-size',10).attr('fill','#75829b').text('Número de escenarios');svg.append('text').attr('x',560).attr('y',250).attr('text-anchor','middle').attr('font-size',10).attr('fill','#75829b').text('Unidades de ventas no cubiertas · plan fijo')}
 function advanced(){evaluateModels();abcChart();policyChart();waterfall();stressChart();executiveReview();exceptions();smallMultiples();updateContext()}
-const screenText={summary:['Qué atender primero.','Resumen global de los 48 SKU. El catálogo filtra la exploración; la asignación de presupuesto conserva su alcance global.'],demand:['Qué vender y cuánto confiar.','Pronóstico del producto seleccionado, referencia estacional e incertidumbre. Selecciona otro SKU sin perder escenario.'],inventory:['Dónde y cuándo falta inventario.','Balance del SKU seleccionado y cobertura del catálogo explorado. Las recepciones se contabilizan al inicio de cada semana.'],purchases:['Cuánto comprar y cuándo recibirlo.','Necesidad neta, empaque y presupuesto. Solo se emiten nuevas compras que llegan dentro de las 12 semanas.'],models:['Evidencia antes de decidir.','Comparación temporal de cuatro modelos. La prueba pública en USD queda separada del catálogo sintético en unidades.']};
+const screenText={summary:['Qué atender primero.','Resumen global de los 48 SKU. El catálogo filtra la exploración; la asignación de presupuesto conserva su alcance global.'],demand:['Qué vender y cuánto confiar.','Pronóstico del producto seleccionado, referencia estacional e incertidumbre. Selecciona otro SKU sin perder escenario.'],inventory:['Dónde y cuándo falta inventario.','Balance del SKU seleccionado y cobertura del catálogo explorado. Las recepciones se contabilizan al inicio de cada semana.'],purchases:['Cuánto comprar y cuándo recibirlo.','Necesidad neta, empaque y presupuesto. Solo se emiten nuevas compras que llegan dentro de las 12 semanas.'],models:['Evidencia antes de decidir.','Comparación temporal de cuatro modelos. La prueba pública en USD queda separada del catálogo sintético en unidades.'],compare:['Dos planes, una decisión.','El motor calcula un plan base y una alternativa de colchón; la comparación y la recomendación son consultivas.']};
 function updateContext(){if(!result)return;const p=D.products.find(p=>p.sku===sku),t=screenText[currentView];$('#screenTitle').textContent=t[0];$('#screenContext').textContent=t[1];$('#screenScope').textContent=currentView==='models'?($('#evalDataset').value==='public'?'BENCHMARK PÚBLICO HISTÓRICO · USD · SIN INVENTARIO':'EVALUACIÓN DEL CATÁLOGO SINTÉTICO · UNIDADES'):'OPERACIÓN SIMULADA · 48 SKU · HORIZONTE 12 SEMANAS';$('#selectionContext').textContent=currentView==='models'?'Selección por validación · test posterior':p.sku+' · '+p.name;if(currentView==='inventory'||currentView==='purchases'){const rows=catalogRows(),inside=rows.some(r=>r.sku===sku);$('#screenContext').textContent+=` Alcance de cobertura: ${rows.length} SKU filtrados. ${inside?'':'El SKU seleccionado está fuera de ese filtro; su detalle sigue visible.'}`;}}
 function switchView(view,writeHash=true){if(!Object.prototype.hasOwnProperty.call(screenText,view))view='summary';currentView=view;document.querySelectorAll('.screen').forEach(el=>el.hidden=el.id!=='screen-'+view);document.querySelectorAll('[data-view]').forEach(b=>{const active=b.dataset.view===view;b.classList.toggle('active',active);b.setAttribute('aria-selected',String(active));b.tabIndex=active?0:-1});$('.controlbar').hidden=view==='models';$('.kpis').hidden=view==='models';$('#approve').hidden=view!=='purchases';$('#receipt').hidden=!approved||view!=='purchases';hide();updateContext();if(writeHash&&window.history?.replaceState){window.history.replaceState(null,'','#/'+view);$('.screencontext').scrollIntoView?.({block:'start',behavior:'instant'})}}
 document.querySelectorAll('[data-view]').forEach(b=>{b.onclick=()=>switchView(b.dataset.view);b.onkeydown=e=>{const buttons=[...document.querySelectorAll('[data-view]')],i=buttons.indexOf(b);let next;if(e.key==='ArrowRight')next=(i+1)%buttons.length;if(e.key==='ArrowLeft')next=(i-1+buttons.length)%buttons.length;if(e.key==='Home')next=0;if(e.key==='End')next=buttons.length-1;if(next!==undefined){e.preventDefault();buttons[next].focus();switchView(buttons[next].dataset.view)}}});window.addEventListener('hashchange',()=>switchView(window.location.hash.replace('#/',''),false));
 function executiveReview(){const risky=result.rows.filter(r=>d3.sum(r.lost)>0),exposed=d3.sum(result.rows,r=>d3.sum(r.lost)*r.price),closingValue=d3.sum(result.rows,r=>r.stockSeries.at(-1)*r.cost),overstock=result.rows.filter(r=>r.stockSeries.at(-1)>2*r.dem.at(-1)),urgent=result.orders.filter(o=>o.placed===0);$('#healthMetrics').innerHTML=`<div><small>PRODUCTOS CON FALTANTES</small><b>${risky.length} / 48</b><span>Demanda esperada sin atender en alguna semana</span></div><div><small>INGRESO POTENCIAL EXPUESTO</small><b>${money(exposed)}</b><span>Faltantes × precio simulado; antes de gastos</span></div><div><small>INVENTARIO AL CIERRE · COSTO</small><b>${money(closingValue)}</b><span>${overstock.length} SKU superan 2× demanda de S12</span></div><div><small>ÓRDENES A EMITIR EN S1</small><b>${urgent.length}</b><span>${money(d3.sum(urgent,o=>o.cost))} · al cierre de S1</span></div>`;const rows=[...result.rows].sort((a,b)=>d3.sum(b.lost)*b.price-d3.sum(a.lost)*a.price).slice(0,8),svg=base('#riskRanking'),x=d3.scaleLinear().domain([0,Math.max(1,d3.max(rows,r=>d3.sum(r.lost)*r.price))]).range([170,510]),y=d3.scaleBand().domain(rows.map(r=>r.sku)).range([20,325]).padding(.46);rows.forEach(r=>{const value=d3.sum(r.lost)*r.price,yy=y(r.sku)+y.bandwidth()/2,g=svg.append('g').attr('role','button').attr('tabindex',0).attr('aria-label',r.name+' exposición '+money(value)).style('cursor','pointer').on('click',()=>{choose(r.sku);switchView('inventory')}).on('keydown',e=>{if(e.key==='Enter'){choose(r.sku);switchView('inventory')}});g.append('text').attr('x',0).attr('y',yy+3).attr('font-size',10).attr('fill','#596984').text(r.name);g.append('line').attr('x1',170).attr('x2',x(value)).attr('y1',yy).attr('y2',yy).attr('stroke','#f1d5be').attr('stroke-width',3);g.append('circle').attr('cx',x(value)).attr('cy',yy).attr('r',4).attr('fill','#e98239');g.append('text').attr('x',x(value)+9).attr('y',yy+3).attr('font-size',9).attr('fill','#7a6b60').text(money(value))});$('#priorityNote').textContent='Orden por ingreso potencial expuesto, no por retorno causal. La primera recepción no recupera ventas perdidas antes de su llegada.'}
 document.querySelectorAll('[data-scene]').forEach(b=>b.onclick=()=>{scene=b.dataset.scene;document.querySelectorAll('[data-scene]').forEach(x=>x.classList.toggle('active',x===b));render()});$('#sceneSelect').onchange=()=>{scene=$('#sceneSelect').value;render()};$('#baselineToggle').onchange=forecast;$('#sku').onchange=()=>choose($('#sku').value);$('#policy').onchange=render;$('#budget').oninput=render;$('#before').onclick=()=>{planned=false;$('#before').classList.add('active');$('#after').classList.remove('active');heat()};$('#after').onclick=()=>{planned=true;$('#after').classList.add('active');$('#before').classList.remove('active');heat()};$('#evidence').onclick=()=>{switchView('models');$('#method').open=true};$('#approve').onclick=()=>{approved=true;$('#receipt').hidden=false;$('#receipt').textContent=`Plan aprobado en esta sesión: ${result.orders.length} órdenes · ${money(result.spend)}. Recibo local; no se envían órdenes a proveedores.`};$('#download').onclick=()=>{const csv='SKU,Producto,Semana_emision,Semana_recepcion,Unidades,Importe_MXN\n'+result.orders.map(o=>[o.sku,o.name,o.placed+1,o.week+1,o.qty,o.cost].join(',')).join('\n');const url=URL.createObjectURL(new Blob(['\ufeff'+csv],{type:'text/csv;charset=utf-8'}));const a=document.createElement('a');a.href=url;a.download='dockmind_compras_'+scene+'.csv';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)};$('#evalDataset').onchange=()=>{evaluateModels();updateContext()};['#searchProduct','#categoryFilter','#channelFilter','#abcFilter','#sortCatalog'].forEach(id=>$(id).addEventListener(id==='#searchProduct'?'input':'change',refreshCatalog));render();switchView(window.location.hash.replace("#/",""),false);
+
+const BUFFER_ALTERNATIVA = { equilibrio: 1, efectivo: 0.5 };
+const NOMBRE_ALTERNATIVA = {
+  equilibrio: 'Equilibrar capital · colchón medio',
+  efectivo: 'Conservar efectivo · colchón bajo'
+};
+
+function compararPoliticas(alternativaId) {
+  const altId = Object.prototype.hasOwnProperty.call(BUFFER_ALTERNATIVA, alternativaId)
+    ? alternativaId
+    : 'efectivo';
+  const presupuesto = params().budget;
+  const producto = D.products.find((x) => x.sku === sku);
+  const base = simulate(true);
+  const alternativa = simulate(true, { buffer: BUFFER_ALTERNATIVA[altId] });
+  const filaBase = base.rows.find((x) => x.sku === sku);
+  const filaAlt = alternativa.rows.find((x) => x.sku === sku);
+
+  function metricas(resultado, fila) {
+    const rechazadas = d3.sum(fila.calculations, (c) => Math.max(0, c.rejected));
+    return {
+      servicio_pct: Number((100 * (1 - resultado.lost / resultado.demand)).toFixed(2)),
+      perdidas_u: Math.round(resultado.lost),
+      compra_mxn: Math.round(resultado.spend),
+      ordenes: resultado.orders.length,
+      sku_compra_u: Math.round(d3.sum(fila.orders, (o) => o.qty)),
+      sku_perdidas_u: Math.round(d3.sum(fila.lost)),
+      sku_rechazadas_u: Math.round(rechazadas),
+      presupuesto_mxn: Math.round(presupuesto),
+      utilizacion_pct: Number((100 * resultado.spend / Math.max(1, presupuesto)).toFixed(2))
+    };
+  }
+
+  const metricasBase = metricas(base, filaBase);
+  const metricasAlt = metricas(alternativa, filaAlt);
+  const baseBloqueada = filaBase.orders.length === 0 && metricasBase.sku_rechazadas_u > 0;
+  const altBloqueada = filaAlt.orders.length === 0 && metricasAlt.sku_rechazadas_u > 0;
+  const diferenciaServicio = Math.abs(metricasAlt.servicio_pct - metricasBase.servicio_pct);
+  const diferenciaGasto = Math.abs(metricasAlt.compra_mxn - metricasBase.compra_mxn);
+  const diferenciaPerdidas = Math.abs(metricasAlt.perdidas_u - metricasBase.perdidas_u);
+  const hayDiferencia = diferenciaServicio >= 0.1 || diferenciaPerdidas >= 1 || diferenciaGasto >= 1;
+  const suficiente = !baseBloqueada && !altBloqueada && hayDiferencia;
+  let motivo = '';
+  if (baseBloqueada) {
+    motivo = `El presupuesto de ${money(presupuesto)} no financia la reposición de ${producto.sku}; ${num(metricasBase.sku_rechazadas_u)} unidades quedan sin financiar.`;
+  } else if (altBloqueada) {
+    motivo = `La alternativa no financia la reposición de ${producto.sku}; ${num(metricasAlt.sku_rechazadas_u)} unidades quedan sin financiar.`;
+  } else if (!hayDiferencia) {
+    motivo = 'Las dos políticas producen el mismo servicio y gasto con los datos actuales; no hay una diferencia observable que explicar.';
+  }
+
+  let recomendacionLocal = null;
+  if (suficiente) {
+    let elegida = 'base';
+    if (metricasAlt.servicio_pct > metricasBase.servicio_pct + 0.05) elegida = altId;
+    else if (metricasBase.servicio_pct > metricasAlt.servicio_pct + 0.05) elegida = 'base';
+    else if (metricasAlt.compra_mxn < metricasBase.compra_mxn) elegida = altId;
+    const elegidaMetricas = elegida === 'base' ? metricasBase : metricasAlt;
+    const otra = elegida === 'base' ? metricasAlt : metricasBase;
+    recomendacionLocal = {
+      alternativa_id: elegida,
+      justificacion: elegida === 'base'
+        ? `Mantiene ${elegidaMetricas.servicio_pct}% de servicio con ${money(elegidaMetricas.compra_mxn)} de compra.`
+        : `Mantiene ${elegidaMetricas.servicio_pct}% de servicio y reduce el gasto a ${money(elegidaMetricas.compra_mxn)}; la base compra ${money(otra.compra_mxn)}.`
+    };
+  }
+
+  const alternativas = [
+    {
+      id: 'base',
+      nombre: $('#policy').selectedOptions[0] ? $('#policy').selectedOptions[0].textContent : 'Política actual',
+      politica: $('#policy').value,
+      buffer: Number(params().buffer),
+      plan_compra: filaBase.orders.slice(0, 26).map((o) => ({ semana: Number(o.week) || 0, cantidad: Number(o.qty) || 0, costo: Math.max(0, Number(o.cost) || 0) })),
+      metricas: { valores: metricasBase },
+      bloqueada: baseBloqueada,
+      motivo_bloqueo: baseBloqueada ? motivo : ''
+    },
+    {
+      id: altId,
+      nombre: NOMBRE_ALTERNATIVA[altId],
+      politica: altId === 'efectivo' ? 'cash' : 'balance',
+      buffer: BUFFER_ALTERNATIVA[altId],
+      plan_compra: filaAlt.orders.slice(0, 26).map((o) => ({ semana: Number(o.week) || 0, cantidad: Number(o.qty) || 0, costo: Math.max(0, Number(o.cost) || 0) })),
+      metricas: { valores: metricasAlt },
+      bloqueada: altBloqueada,
+      motivo_bloqueo: altBloqueada ? motivo : ''
+    }
+  ];
+
+  return {
+    escenario: {
+      id: String(scene),
+      nombre: String($('#sceneSelect') && $('#sceneSelect').selectedOptions[0] ? $('#sceneSelect').selectedOptions[0].textContent : scene),
+      parametros: { promo: params().promo ? 1 : 0, delay_dias: params().delay, buffer: params().buffer, presupuesto: Number(presupuesto) }
+    },
+    sku: {
+      sku: String(producto.sku), nombre: String(producto.name || ''), categoria: String(producto.category || ''),
+      lead: Number(producto.lead) || 0, pack: Math.max(1, Number(producto.pack) || 1),
+      stock: Math.max(0, Number(producto.stock) || 0), precio: Math.max(0, Number(producto.price) || 0),
+      costo: Math.max(0, Number(producto.cost) || 0)
+    },
+    pronostico: { metodo: 'ensamble local', wape: Math.min(5, Math.max(0, Number(producto.wape) || 0)), mae: Math.max(0, Number(producto.mae) || 0), horizonte: (producto.forecast || []).length },
+    restricciones: { presupuesto: Math.max(0, Number(presupuesto) || 0), buffer_dias: Math.max(0, Math.round(Number(params().buffer) || 0)) },
+    alternativas,
+    suficiente,
+    motivo_insuficiente: motivo,
+    recomendacion_local: recomendacionLocal,
+    eventos: [
+      { id: 'entrada', titulo: 'Caso preparado', detalle: `${producto.name} · ${money(presupuesto)} de presupuesto` },
+      { id: 'base', titulo: 'Plan base calculado', detalle: `${$('#policy').selectedOptions[0] ? $('#policy').selectedOptions[0].textContent : 'Política actual'} · ${money(metricasBase.compra_mxn)}` },
+      { id: 'retorno_base', titulo: 'Base recibida', detalle: `${metricasBase.servicio_pct}% servicio · ${num(metricasBase.perdidas_u)} u. perdidas` },
+      { id: 'alternativa', titulo: 'Alternativa calculada', detalle: `${NOMBRE_ALTERNATIVA[altId]} · ${money(metricasAlt.compra_mxn)}` },
+      { id: 'retorno_alternativa', titulo: 'Alternativa recibida', detalle: `${metricasAlt.servicio_pct}% servicio · ${num(metricasAlt.perdidas_u)} u. perdidas` },
+      { id: 'validacion', titulo: 'Comparación validada', detalle: suficiente ? 'Diferencia observable entre los dos planes' : 'Sin evidencia suficiente para recomendar' },
+      { id: 'desenlace', titulo: suficiente ? 'Recomendación consultiva' : 'Abstención', detalle: suficiente ? (recomendacionLocal ? recomendacionLocal.justificacion : 'Sin recomendación') : motivo }
+    ]
+  };
+}
+
+window.__dockmindComparar = compararPoliticas;
+window.__dockmindAlternativa = () => (document.querySelector('#dm-alt') ? document.querySelector('#dm-alt').value : 'efectivo');
 
 window.__llmEstado = () => {
   const p = D.products.find((x) => x.sku === sku);

@@ -13,6 +13,7 @@
     "verificar:produccion": "node tools/verificar-produccion.mjs",
     "verificar:agente-flujo": "node tools/verificar-agent-flow.mjs",
     "verificar:analista": "node tools/verificar-analista-demo.mjs",
+    "verificar:dockmind": "node tools/verificar-dockmind-demo.mjs",
     "verificar:real": "node tools/ejecutar-verificacion.mjs --api-real"
   },
   "devDependencies": {
