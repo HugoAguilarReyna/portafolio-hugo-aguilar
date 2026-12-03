@@ -99,6 +99,9 @@ function cuerpoApi() {
     recomendacion: { alternativa_id: 'efectivo', justificacion: 'Igual servicio con menor gasto.' },
     abstencion: null,
     sin_consulta_proveedor: false,
+    origen_metricas: 'simulacion_navegador',
+    metricas_recalculadas: false,
+    metricas_verificadas_servidor: false,
     advisory_only: true
   };
 }
@@ -195,11 +198,14 @@ for (const width of [1440, 676, 390]) {
   const ia = await page.evaluate(() => ({
     panel: document.querySelector('#dm-ia-result').innerText,
     answer: document.querySelector('#dm-answer-title').textContent,
+    outcome: document.querySelector('#dm-outcome').innerText,
     trace: document.querySelector('#dm-flow-svg').dataset.trace
   }));
   comprobar(enviado && Array.isArray(enviado.alternativas) && enviado.alternativas.length === 2, 'la consulta IA no envió las dos alternativas');
   comprobar(enviado && enviado.alternativas.every((fila) => fila.metricas && fila.plan_compra), 'la consulta IA no envió métricas y planes calculados');
   comprobar(ia.panel.includes('EXPLICACIÓN IA') && ia.panel.includes('13.33 M'), 'la respuesta IA no se muestra');
+  comprobar(ia.panel.includes('Explicación basada en la simulación del navegador'), 'falta la procedencia de la explicación IA');
+  comprobar(!/verificad[oa] por el servidor|EXPLICACIÓN VALIDADA/i.test(ia.panel + ' ' + ia.outcome), 'la UI atribuye verificación al servidor');
   comprobar(ia.answer === 'Recomendación consultiva' && ia.trace === 'alt', 'la recomendación IA no se puede rastrear');
   await page.screenshot({ path: path.join(SALIDA, 'dockmind-ia-676.png'), fullPage: true });
 

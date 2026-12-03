@@ -29,7 +29,7 @@
     { title: 'Base recibida', route: 'return-base' },
     { title: 'Alternativa calculada', route: 'request-alt' },
     { title: 'Alternativa recibida', route: 'return-alt' },
-    { title: 'Comparación validada', route: 'validation' },
+    { title: 'Comparación local', route: 'validation' },
     { title: 'Desenlace', route: 'outcome' }
   ];
 
@@ -249,7 +249,7 @@
     setText('dm-evidence-base-sub', '—');
     setText('dm-evidence-alt-text', '—');
     setText('dm-evidence-alt-sub', '—');
-    setText('dm-validation-text', 'Validación');
+    setText('dm-validation-text', 'Comparación local');
     setText('dm-answer-title', 'Pendiente');
     setText('dm-answer-text', 'Ejecuta la comparación.');
     setText('dm-answer-text-2', '');
@@ -593,14 +593,15 @@
     var rec = payload.recomendacion;
     var recId = rec.alternativa_id === 'base' ? 'base' : 'alt';
     host.innerHTML = '<span class="dm-ia-ok">EXPLICACIÓN IA</span>' +
+      '<p class="dm-ia-origin">Explicación basada en la simulación del navegador</p>' +
       '<h3>' + esc(payload.modelo || 'Modelo consultivo') + '</h3>' +
       '<p>' + esc(payload.explicacion) + '</p>' +
       '<h3>Evidencia citada</h3><ul>' + (payload.evidencia || []).map(function (item) { return '<li>' + esc(item) + '</li>'; }).join('') + '</ul>' +
       '<h3>Riesgos</h3><ul>' + (payload.riesgos || []).map(function (item) { return '<li>' + esc(item) + '</li>'; }).join('') + '</ul>' +
       '<p><b>Recomendación consultiva:</b> ' + esc(rec.justificacion) + '</p>' +
-      '<p class="dm-ia-note">No recalcula el pronóstico, no ordena compras ni modifica inventario. La comparación local sigue visible.</p>';
+      '<p class="dm-ia-note">El servidor valida la forma de la respuesta, pero no recalcula ni verifica las métricas. No ordena compras ni modifica inventario; la comparación local sigue visible.</p>';
     setOutcome('Recomendación consultiva', rec.justificacion,
-      'IA CONSULTIVA · EXPLICACIÓN VALIDADA · ADVISORY ONLY', rec.alternativa_id, false);
+      'IA CONSULTIVA · SIMULACIÓN DEL NAVEGADOR · ADVISORY ONLY', rec.alternativa_id, false);
     setStatus('Explicación IA recibida. Revisa la evidencia antes de decidir.');
     trace(recId);
   }
