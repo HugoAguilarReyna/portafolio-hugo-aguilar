@@ -630,6 +630,13 @@ async function comprobarFicha(width) {
     await frame.waitForTimeout(300);
     comprobar(await frame.locator('#flow-source-panel').isVisible(), 'Ficha 676: el rastreo no muestra la procedencia');
     await pagina.screenshot({ path: path.join(SALIDA, 'ficha-676-rastreo.png'), fullPage: true });
+    const antes = await frame.evaluate(() => document.querySelector('.flow-wire-group[data-wire="request-banxico"] .flow-wire')?.getAttribute('d'));
+    await pagina.setViewportSize({ width: 900, height: 1000 });
+    await pagina.waitForTimeout(700);
+    const despues = await frame.evaluate(() => document.querySelector('.flow-wire-group[data-wire="request-banxico"] .flow-wire')?.getAttribute('d'));
+    comprobar(antes !== despues && Boolean(despues), 'Ficha 676: los conectores no se recalculan al redimensionar el iframe');
+    const desbordeResize = await frame.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+    comprobar(desbordeResize <= 1, `Ficha tras redimensionar: desborde ${desbordeResize} px`);
   }
   comprobar(entorno.consultas.length === 0, `Ficha ${width}: hubo consultas reales`);
   comprobar(entorno.errores.length === 0, `Ficha ${width}: errores de consola: ${entorno.errores.join(' | ')}`);
