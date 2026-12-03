@@ -170,6 +170,10 @@ for (const width of [1440, 390]) {
   comprobar((await page.locator('#flow-progress').innerText()).includes('Evidencia devuelta al modelo'), `no se alcanzó el primer retorno a ${width} px`);
   comprobar((await page.locator('#flow-evidence-detail').innerText()).includes('fragmento'), `el primer retorno no muestra evidencia a ${width} px`);
   comprobar((await page.locator('#flow-llm').getAttribute('data-state')) === 'active', `el LLM no recibe la evidencia a ${width} px`);
+  const rutas = await page.evaluate(() => window.__analistaDemo.state.reproduction.steps.map((paso) => paso.route));
+  comprobar(rutas.indexOf('return-banxico') < rutas.indexOf('request-wdi'), `la evidencia de Banxico no regresa antes de WDI a ${width} px`);
+  comprobar((await page.locator('#flow-return-wdi-label').innerText()).trim() === 'No consultada', `WDI no debería estar consultada en el primer retorno a ${width} px`);
+  comprobar(!(await page.locator('#flow-evidence-detail').innerText()).includes('2022'), `el primer retorno ya muestra evidencia WDI a ${width} px`);
   await capturar(page, `mixto-evidencia-${width}.png`);
 
   for (let i = 0; i < 10; i += 1) {
@@ -178,6 +182,8 @@ for (const width of [1440, 390]) {
     await page.waitForTimeout(60);
   }
   comprobar((await page.locator('#flow-progress').innerText()).includes('Desenlace'), `no se alcanzó el desenlace a ${width} px`);
+  comprobar((await page.locator('#flow-answer-text').innerText()).includes('Banxico'), `el desenlace no muestra la respuesta observada a ${width} px`);
+  comprobar((await page.locator('#flow-evidence-detail').innerText()).includes('BM-2026-11-05-TASA'), `el desenlace no muestra la cita de Banxico a ${width} px`);
   await capturar(page, `mixto-desenlace-${width}.png`);
 
   await ejecutarEjemplo(page, 'abstencion');
@@ -190,6 +196,9 @@ for (const width of [1440, 390]) {
   comprobar(!(await page.locator('#numeric-wrap').isVisible()), 'Abstención: la tabla WDI no debería mostrarse');
   comprobar(!(await page.locator('#separation-note').isVisible()), 'Abstención: no debería mostrar la nota de dos fuentes');
   comprobar((await page.locator('#flow-answer').getAttribute('data-state')) === 'abstain', 'Abstención: el desenlace no está en ámbar');
+  comprobar((await page.locator('#flow-answer-title').innerText()).trim() === 'Abstención', 'Abstención: el desenlace no se titula Abstención');
+  comprobar((await page.locator('#flow-answer-text').innerText()).includes('Francia'), 'Abstención: falta el motivo observado en el desenlace');
+  comprobar((await page.locator('#flow-validation-text').innerText()).includes('No hay claims'), 'Abstención: falta la validación sin claims');
   await sinDesborde(page, width);
   await capturar(page, `abstencion-${width}.png`);
 
