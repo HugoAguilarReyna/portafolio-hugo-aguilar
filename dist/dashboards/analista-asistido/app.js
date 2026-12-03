@@ -33,7 +33,13 @@
       index: -1,
       timer: null,
       playing: false,
-      mode: 'idle'
+      mode: 'idle',
+      local: false,
+      arrived: true,
+      progress: 1,
+      raf: null,
+      holdTimer: null,
+      lastTime: 0
     }
   };
 
@@ -46,6 +52,14 @@
     wdi: 'Consultar indicador WDI'
   };
   const BRANCH_NAME = { banxico: 'Banxico', wdi: 'WDI' };
+  const WIRE_IDS = ['input', 'request-banxico', 'return-banxico', 'request-wdi', 'return-wdi', 'validation', 'outcome'];
+  const TOOL_STATE_LABEL = {
+    idle: 'En espera',
+    available: 'Disponible',
+    selected: 'Solicitada',
+    done: 'Con evidencia',
+    error: 'Error'
+  };
   const STEP_LABEL = {
     entrada: 'Pregunta recibida',
     modelo: 'Decisión del modelo',
@@ -247,6 +261,34 @@
     };
   }
 
+  function branchReceived(result, branch) {
+    const explicit = result && result.flow && result.flow.branches && result.flow.branches[branch];
+    if (explicit && explicit.received) return explicit.received;
+    if (branch === 'banxico') {
+      const claim = claimsOf(result, 'documental')[0];
+      if (!claim) return 'Sin coincidencias';
+      const date = claim.source && claim.source.date ? ` · ${String(claim.source.date).slice(0, 7)}` : '';
+      return `Fragmento de Banxico${date}`;
+    }
+    const claim = claimsOf(result, 'numerico')[0];
+    if (!claim) return 'Sin filas';
+    return `${claim.indicator || 'Indicador'} ${claim.year}: ${formatValue(claim.value)} ${claim.unit || ''}`.trim();
+  }
+
+  function shortDetail(kind, branch) {
+    if (kind === 'herramienta') return branch === 'wdi'
+      ? 'Pide la serie anual de WDI.'
+      : 'Pide el fragmento de Banxico.';
+    if (kind === 'resultado') return branch === 'wdi'
+      ? 'La cifra entra al modelo.'
+      : 'El fragmento entra al modelo.';
+    if (kind === 'validacion') return 'Contrasta cita y cifra con su fuente.';
+    if (kind === 'respuesta') return 'Cierra la corrida.';
+    if (kind === 'parada') return 'Se abstiene sin afirmaciones.';
+    if (kind === 'modelo') return 'Elige la siguiente fuente.';
+    return 'Evento registrado en la corrida.';
+  }
+
   function eventText(event) {
     return String(event && (event.resumen || event.texto || event.detail) || '');
   }
@@ -264,15 +306,20 @@
       else if (kind === 'validacion') route = 'validation';
       else if (kind === 'respuesta' || kind === 'parada' || kind === 'error') route = 'outcome';
       const copy = branch ? branchCopy(result, branch) : null;
-      let detail = eventText(event);
-      if (kind === 'herramienta' && copy) detail = copy.request;
-      if (kind === 'resultado' && copy) detail = copy.return;
+      const detail = kind === 'entrada'
+        ? 'La pregunta entra al modelo.'
+        : kind === 'herramienta' && copy
+          ? copy.request
+          : kind === 'resultado' && copy
+            ? branchReceived(result, branch)
+            : shortDetail(kind, branch);
       return {
         kind,
         route,
         branch,
         label: STEP_LABEL[kind] || kind,
-        detail
+        detail,
+        eventText: eventText(event)
       };
     });
     if (!steps.length && (mode === 'error' || mode === 'cuota')) {
@@ -286,20 +333,64 @@
     if (node) node.dataset.state = stateName;
   }
 
-  function setArrowStates(route, stateName) {
-    document.querySelectorAll(`#flow-canvas [data-route="${route}"]`).forEach((node) => {
-      node.dataset.state = stateName;
-    });
+    function setNodeState(id, stateName) {
+    const node = $(id);
+    if (node) node.dataset.state = stateName;
+  }
+
+  function setWireState(wire, stateName) {
+    const canvas = $('flow-canvas');
+    if (canvas) {
+      const group = canvas.querySelector(`.flow-wire-group[data-wire="${wire}"]`);
+      if (group) group.dataset.state = stateName;
+    }
+    const label = $(`flow-wire-${wire}`);
+    if (label) label.dataset.state = stateName;
+  }
+
+  function wireLabel(title, detail) {
+    return `<b>${escapeHtml(title)}</b><small>${escapeHtml(detail)}</small>`;
+  }
+
+  function setWireLabel(wire, title, detail) {
+    const label = $(`flow-wire-${wire}`);
+    if (!label) return;
+    label.innerHTML = wireLabel(title, detail);
+    label.hidden = false;
+  }
+
+  function defaultWireLabels() {
+    setWireLabel('input', 'Entrada', 'Pregunta');
+    setWireLabel('request-banxico', 'Solicitud', 'Banxico');
+    setWireLabel('return-banxico', 'Sin retorno', 'Banxico');
+    setWireLabel('request-wdi', 'Solicitud', 'WDI');
+    setWireLabel('return-wdi', 'Sin retorno', 'WDI');
+    setWireLabel('validation', 'Validación', 'Cierre');
+    setWireLabel('outcome', 'Desenlace', 'Resultado');
   }
 
   function resetFlowVisuals() {
-    ['flow-input', 'flow-llm', 'flow-evidence', 'flow-validation', 'flow-answer'].forEach((id) => setNodeState(id, 'idle'));
-    ['flow-tool-banxico', 'flow-tool-wdi'].forEach((id) => setNodeState(id, 'idle'));
-    document.querySelectorAll('#flow-canvas .flow-arrow').forEach((node) => {
-      node.dataset.state = 'idle';
+    clearTrace();
+    ['flow-input', 'flow-llm', 'flow-validation', 'flow-answer'].forEach((id) => setNodeState(id, 'idle'));
+    ['flow-tool-banxico', 'flow-tool-wdi'].forEach((id) => {
+      setNodeState(id, 'idle');
+      setText(`${id}-state`, TOOL_STATE_LABEL.idle);
     });
+    WIRE_IDS.forEach((wire) => setWireState(wire, 'idle'));
+    defaultWireLabels();
+    const inbound = $('flow-inbound');
+    if (inbound) {
+      inbound.dataset.state = 'idle';
+      inbound.dataset.branch = '';
+    }
+    setText('flow-inbound-title', 'Sin evidencia todavía');
     const detail = $('flow-evidence-detail');
-    if (detail) detail.innerHTML = '';
+    if (detail) detail.innerHTML = '<p class="flow-evidence-empty">La evidencia aparece aquí al regresar de una herramienta.</p>';
+    const provenance = $('flow-provenance');
+    if (provenance) {
+      provenance.innerHTML = '';
+      provenance.hidden = true;
+    }
     updateEventStates(-1);
   }
 
@@ -324,184 +415,807 @@
       play.disabled = !has;
       play.textContent = rep.index >= last && has ? '↻ Reproducir' : rep.index >= 0 ? '▶ Reanudar' : '▶ Reproducir';
     }
-    if (pause) pause.disabled = !rep.playing;
-    if (step) step.disabled = !has || rep.index >= last;
+    if (pause) pause.disabled = !(rep.playing || (!rep.arrived && rep.raf));
+    if (step) step.disabled = !has || (rep.index >= last && rep.arrived);
     if (reset) reset.disabled = !has;
     const progress = $('flow-progress');
     if (progress) {
       if (!has) progress.textContent = 'Sin corrida';
       else if (rep.index < 0) progress.textContent = `Paso 0 de ${rep.steps.length} · Sin iniciar`;
-      else progress.textContent = `Paso ${rep.index + 1} de ${rep.steps.length} · ${rep.steps[rep.index].label}`;
+      else progress.textContent = `Paso ${rep.index + 1} de ${rep.steps.length} · ${rep.steps[rep.index].label}${rep.arrived ? '' : ' · en tránsito'}`;
     }
   }
 
-  function renderEvidence(usedBranches, current) {
+  function renderEvidence(branches, activeBranch) {
     const host = $('flow-evidence-detail');
+    const inbound = $('flow-inbound');
     if (!host) return;
     host.innerHTML = '';
-    usedBranches.forEach((branch) => {
-      const copy = branchCopy(state.current.result, branch);
-      const line = document.createElement('div');
-      line.className = 'flow-evidence-line';
-      line.dataset.branch = branch;
-      line.innerHTML = `<b>${escapeHtml(TOOL_LABEL[branch])}</b> · ${escapeHtml(copy.return)}`;
-      host.appendChild(line);
-    });
-    if (!usedBranches.size) {
-      host.innerHTML = '<div class="flow-evidence-line">Aún no hay evidencia devuelta.</div>';
+    if (!branches.size) {
+      host.innerHTML = '<p class="flow-evidence-empty">La evidencia aparece aquí al regresar de una herramienta.</p>';
+    } else {
+      branches.forEach((branch) => {
+        const line = document.createElement('div');
+        line.className = 'flow-evidence-line';
+        line.dataset.branch = branch;
+        line.innerHTML = `<b>${escapeHtml(BRANCH_NAME[branch])}</b><span>${escapeHtml(branchReceived(state.current.result, branch))}</span>`;
+        host.appendChild(line);
+      });
     }
-    if (current) {
-      const evidence = $('flow-evidence');
-      if (evidence) evidence.dataset.state = 'active';
+    if (inbound) {
+      inbound.dataset.branch = activeBranch || '';
+      inbound.dataset.state = activeBranch ? 'active' : branches.size ? 'done' : 'idle';
+    }
+    setText('flow-inbound-title', activeBranch
+      ? `Entrada de ${BRANCH_NAME[activeBranch]}`
+      : branches.size ? 'Evidencia recibida' : 'Sin evidencia todavía');
+  }
+
+  /* --------------------------------------------------------- conector SVG */
+  const SVG_NS = 'http://www.w3.org/2000/svg';
+  const wireNodes = new Map();
+  const wirePoints = new Map();
+  let wireFrame = 0;
+
+  function boxOf(id) {
+    const canvas = $('flow-canvas');
+    const node = $(id);
+    if (!canvas || !node) return null;
+    const host = canvas.getBoundingClientRect();
+    const rect = node.getBoundingClientRect();
+    return {
+      left: rect.left - host.left,
+      top: rect.top - host.top,
+      right: rect.right - host.left,
+      bottom: rect.bottom - host.top,
+      width: rect.width,
+      height: rect.height,
+      cx: rect.left - host.left + rect.width / 2
+    };
+  }
+
+  function wireNode(id) {
+    if (wireNodes.has(id)) return wireNodes.get(id);
+    const svg = $('flow-wires');
+    if (!svg) return null;
+    const group = document.createElementNS(SVG_NS, 'g');
+    group.setAttribute('class', 'flow-wire-group');
+    group.dataset.wire = id;
+    group.dataset.state = 'idle';
+    const path = document.createElementNS(SVG_NS, 'path');
+    path.setAttribute('class', 'flow-wire');
+    const arrow = document.createElementNS(SVG_NS, 'path');
+    arrow.setAttribute('class', 'flow-wire-arrow');
+    group.append(path, arrow);
+    svg.appendChild(group);
+    const entry = { group, path, arrow };
+    wireNodes.set(id, entry);
+    return entry;
+  }
+
+  function pathData(points) {
+    return points.map((point, index) => `${index ? 'L' : 'M'}${point[0].toFixed(1)},${point[1].toFixed(1)}`).join(' ');
+  }
+
+  function arrowData(from, to) {
+    const dx = to[0] - from[0];
+    const dy = to[1] - from[1];
+    const length = Math.hypot(dx, dy) || 1;
+    const ux = dx / length;
+    const uy = dy / length;
+    const size = 9;
+    const half = 5;
+    const baseX = to[0] - ux * size;
+    const baseY = to[1] - uy * size;
+    const px = -uy;
+    const py = ux;
+    return `M${to[0].toFixed(1)},${to[1].toFixed(1)} L${(baseX + px * half).toFixed(1)},${(baseY + py * half).toFixed(1)} L${(baseX - px * half).toFixed(1)},${(baseY - py * half).toFixed(1)} Z`;
+  }
+
+  function setWireGeometry(id, points) {
+    const entry = wireNode(id);
+    if (!entry || points.length < 2) return;
+    wirePoints.set(id, points.map((point) => [point[0], point[1]]));
+    entry.path.setAttribute('d', pathData(points));
+    const last = points[points.length - 1];
+    const previous = points[points.length - 2];
+    entry.arrow.setAttribute('d', arrowData(previous, last));
+  }
+
+  function placeLabel(wire, x, y) {
+    const canvas = $('flow-canvas');
+    const label = $(`flow-wire-${wire}`);
+    if (!canvas || !label) return;
+    label.hidden = false;
+    const width = label.offsetWidth || 96;
+    const height = label.offsetHeight || 28;
+    const maxX = canvas.clientWidth - width / 2 - 6;
+    const minX = width / 2 + 6;
+    const clampedX = Math.min(Math.max(x, minX), Math.max(minX, maxX));
+    const clampedY = Math.max(height / 2 + 6, Math.min(y, canvas.clientHeight - height / 2 - 6));
+    label.style.left = `${clampedX}px`;
+    label.style.top = `${clampedY}px`;
+    label.style.visibility = 'visible';
+    label.hidden = false;
+  }
+
+  function drawSideBranch(branch, core, tool, isLeft) {
+    const edge = isLeft ? [tool.right, core.left] : [core.right, tool.left];
+    const span = edge[1] - edge[0];
+    const requestLane = edge[0] + span * 0.40;
+    const returnLane = edge[0] + span * 0.70;
+    const requestStart = core.top + core.height * 0.30;
+    const requestEnd = tool.top + Math.min(tool.height * 0.38, 46);
+    const returnStart = tool.top + Math.min(tool.height * 0.72, 78);
+    const returnEnd = core.top + core.height * 0.64;
+    const request = isLeft
+      ? [[core.left, requestStart], [requestLane, requestStart], [requestLane, requestEnd], [tool.right, requestEnd]]
+      : [[core.right, requestStart], [requestLane, requestStart], [requestLane, requestEnd], [tool.left, requestEnd]];
+    const back = isLeft
+      ? [[tool.right, returnStart], [returnLane, returnStart], [returnLane, returnEnd], [core.left, returnEnd]]
+      : [[tool.left, returnStart], [returnLane, returnStart], [returnLane, returnEnd], [core.right, returnEnd]];
+    setWireGeometry(`request-${branch}`, request);
+    setWireGeometry(`return-${branch}`, back);
+    placeLabel(`request-${branch}`, requestLane, (requestStart + requestEnd) / 2);
+    placeLabel(`return-${branch}`, returnLane, (returnStart + returnEnd) / 2);
+  }
+
+  function drawWires() {
+    const canvas = $('flow-canvas');
+    const svg = $('flow-wires');
+    if (!canvas || !svg) return;
+    const core = boxOf('flow-llm');
+    const banxico = boxOf('flow-tool-banxico');
+    const wdi = boxOf('flow-tool-wdi');
+    const input = boxOf('flow-input');
+    const validation = boxOf('flow-validation');
+    const answer = boxOf('flow-answer');
+    if (!core || !banxico || !wdi || !input || !validation || !answer) return;
+    if (canvas.clientWidth < 10 || canvas.clientHeight < 10) return;
+    svg.setAttribute('viewBox', `0 0 ${canvas.clientWidth} ${canvas.clientHeight}`);
+    svg.setAttribute('width', String(canvas.clientWidth));
+    svg.setAttribute('height', String(canvas.clientHeight));
+
+    const sameRow = Math.abs(banxico.top - wdi.top) <= 6;
+    const sideBySide = sameRow && banxico.right < core.left && core.right < wdi.left;
+    const stacked = wdi.top > banxico.bottom + 8;
+    const inputStart = input.bottom;
+    const inputEnd = core.top;
+    const inputPath = Math.abs(input.cx - core.cx) < 2
+      ? [[core.cx, inputStart], [core.cx, inputEnd]]
+      : [[input.cx, inputStart], [input.cx, inputEnd - 26], [core.cx, inputEnd - 26], [core.cx, inputEnd]];
+    setWireGeometry('input', inputPath);
+    placeLabel('input', core.cx, (inputStart + inputEnd) / 2);
+
+    if (sideBySide) {
+      drawSideBranch('banxico', core, banxico, true);
+      drawSideBranch('wdi', core, wdi, false);
+      const closeY = validation.top - 22;
+      setWireGeometry('validation', [
+        [core.cx, core.bottom], [core.cx, closeY], [validation.cx, closeY], [validation.cx, validation.top]
+      ]);
+      placeLabel('validation', validation.cx, closeY - 16);
+    } else if (stacked) {
+      const requestY = banxico.top - 26;
+      const returnY = banxico.top - 64;
+      const requestStart = core.left + core.width * 0.30;
+      const requestEnd = banxico.left + banxico.width * 0.34;
+      setWireGeometry('request-banxico', [
+        [requestStart, core.bottom], [requestStart, requestY], [requestEnd, requestY], [requestEnd, banxico.top]
+      ]);
+      const returnStart = banxico.left + banxico.width * 0.66;
+      const returnEnd = core.left + core.width * 0.44;
+      setWireGeometry('return-banxico', [
+        [returnStart, banxico.top], [returnStart, returnY], [returnEnd, returnY], [returnEnd, core.bottom]
+      ]);
+      placeLabel('request-banxico', requestStart - 55, core.bottom + 18);
+      placeLabel('return-banxico', returnStart, banxico.top - 18);
+
+      const laneRequest = canvas.clientWidth - 22;
+      const laneValidation = canvas.clientWidth - 36;
+      const laneReturn = 22;
+      const wdiRequestY = wdi.top - 20;
+      const wdiRequestStart = core.right - 8;
+      const wdiRequestEnd = wdi.left + wdi.width * 0.66;
+      setWireGeometry('request-wdi', [
+        [wdiRequestStart, core.bottom], [wdiRequestStart, wdiRequestY], [wdiRequestEnd, wdiRequestY], [wdiRequestEnd, wdi.top]
+      ]);
+      const wdiReturnY = wdi.top - 58;
+      const wdiReturnStart = wdi.left + wdi.width * 0.34;
+      const wdiReturnEnd = core.left + core.width * 0.40;
+      setWireGeometry('return-wdi', [
+        [wdiReturnStart, wdi.top], [wdiReturnStart, wdiReturnY], [laneReturn, wdiReturnY],
+        [laneReturn, core.bottom + 24], [wdiReturnEnd, core.bottom + 24], [wdiReturnEnd, core.bottom]
+      ]);
+      placeLabel('request-wdi', (laneRequest + wdiRequestEnd) / 2, wdi.top - 34);
+      placeLabel('return-wdi', (laneReturn + wdiReturnStart) / 2, wdiReturnY - 16);
+
+      const validationStart = core.right - 14;
+      const validationY = validation.top - 22;
+      setWireGeometry('validation', [
+        [validationStart, core.bottom], [laneValidation, core.bottom + 18],
+        [laneValidation, validationY], [validation.cx, validationY], [validation.cx, validation.top]
+      ]);
+      placeLabel('validation', validation.cx, validationY - 16);
+    } else {
+      const requestY = banxico.top - 30;
+      const returnY = banxico.top - 78;
+      const requestStart = core.left + core.width * 0.30;
+      const requestEnd = banxico.left + banxico.width * 0.34;
+      setWireGeometry('request-banxico', [
+        [requestStart, core.bottom], [requestStart, requestY], [requestEnd, requestY], [requestEnd, banxico.top]
+      ]);
+      const returnStart = banxico.left + banxico.width * 0.66;
+      const returnEnd = core.left + core.width * 0.44;
+      setWireGeometry('return-banxico', [
+        [returnStart, banxico.top], [returnStart, returnY], [returnEnd, returnY], [returnEnd, core.bottom]
+      ]);
+      placeLabel('request-banxico', requestStart - 55, core.bottom + 18);
+      placeLabel('return-banxico', returnStart, banxico.top - 18);
+
+      const wdiRequestStart = core.left + core.width * 0.70;
+      const wdiRequestEnd = wdi.left + wdi.width * 0.66;
+      setWireGeometry('request-wdi', [
+        [wdiRequestStart, core.bottom], [wdiRequestStart, requestY], [wdiRequestEnd, requestY], [wdiRequestEnd, wdi.top]
+      ]);
+      const wdiReturnStart = wdi.left + wdi.width * 0.34;
+      const wdiReturnEnd = core.left + core.width * 0.56;
+      setWireGeometry('return-wdi', [
+        [wdiReturnStart, wdi.top], [wdiReturnStart, returnY], [wdiReturnEnd, returnY], [wdiReturnEnd, core.bottom]
+      ]);
+      placeLabel('request-wdi', wdiRequestStart - 55, core.bottom + 18);
+      placeLabel('return-wdi', wdiReturnStart, wdi.top - 18);
+
+      const closeY = validation.top - 20;
+      setWireGeometry('validation', [[core.cx, core.bottom], [core.cx, closeY]]);
+      placeLabel('validation', core.cx, closeY - 16);
+    }
+
+    if (Math.abs(validation.top - answer.top) <= 8 && validation.right < answer.left) {
+      const midY = validation.top + Math.min(validation.height, answer.height) / 2;
+      setWireGeometry('outcome', [[validation.right, midY], [answer.left, midY]]);
+      placeLabel('outcome', (validation.right + answer.left) / 2, midY - 18);
+    } else {
+      setWireGeometry('outcome', [[validation.cx, validation.bottom], [answer.cx, answer.top]]);
+      placeLabel('outcome', validation.cx, (validation.bottom + answer.top) / 2);
     }
   }
 
-  function applyReproduction(index) {
+  function scheduleWires() {
+    if (wireFrame) window.cancelAnimationFrame(wireFrame);
+    wireFrame = window.requestAnimationFrame(() => {
+      wireFrame = 0;
+      drawWires();
+    });
+  }
+
+  function traceLayer() {
+    const svg = $('flow-wires');
+    if (!svg) return null;
+    let layer = $('flow-trace-layer');
+    if (!layer) {
+      layer = document.createElementNS(SVG_NS, 'g');
+      layer.id = 'flow-trace-layer';
+      layer.setAttribute('aria-hidden', 'true');
+      svg.appendChild(layer);
+    }
+    return layer;
+  }
+
+  function clearTrace() {
+    const canvas = $('flow-canvas');
+    if (canvas) canvas.removeAttribute('data-trace');
+    const layer = $('flow-trace-layer');
+    if (layer) layer.replaceChildren();
+    document.querySelectorAll('[data-trace-claim]').forEach((node) => node.setAttribute('aria-pressed', 'false'));
+    const provenance = $('flow-provenance');
+    if (provenance) provenance.removeAttribute('data-trace');
+    ['documental-panel', 'numeric-panel'].forEach((id) => {
+      const panel = $(id);
+      if (panel) panel.removeAttribute('data-dim');
+    });
+    const panel = $('flow-source-panel');
+    if (panel) panel.hidden = true;
+  }
+
+  function sourceDetailHtml(branch) {
+    const result = state.current && state.current.result;
+    if (!result) return '<p>No hay una corrida para rastrear.</p>';
+    if (branch === 'banxico') {
+      const claim = claimsOf(result, 'documental')[0];
+      if (!claim) return '<p>Esta corrida no tiene una cita documental de Banxico.</p>';
+      const source = claim.source || {};
+      const link = safeUrl(source.url)
+        ? `<a href="${escapeHtml(source.url)}" target="_blank" rel="noopener noreferrer">Abrir documento ↗</a>`
+        : 'Sin enlace del documento.';
+      return `<p><b>Banxico · ${escapeHtml(claim.heading || 'Evidencia documental')}</b></p>
+        <blockquote>“${escapeHtml(claim.quote)}”</blockquote>
+        <p><code>${escapeHtml(claim.chunk_id)}</code> · ${escapeHtml(source.title || 'Fuente')}${source.date ? ` · ${escapeHtml(source.date)}` : ''}</p>
+        <p>${link}</p>`;
+    }
+    const claim = claimsOf(result, 'numerico')[0];
+    if (!claim) return '<p>Esta corrida no tiene una cifra WDI.</p>';
+    const source = claim.source || {};
+    const link = safeUrl(source.url)
+      ? `<a href="${escapeHtml(source.url)}" target="_blank" rel="noopener noreferrer">Abrir fuente ↗</a>`
+      : 'Sin enlace de la fuente.';
+    return `<p><b>Banco Mundial · WDI</b></p>
+      <dl>
+        <dt>Indicador</dt><dd>${escapeHtml(claim.indicator || claim.indicator_code || 'Indicador')} <code>${escapeHtml(claim.indicator_code || '')}</code></dd>
+        <dt>País</dt><dd>México</dd>
+        <dt>Año</dt><dd>${escapeHtml(claim.year)}</dd>
+        <dt>Valor</dt><dd>${escapeHtml(formatValue(claim.value))} ${escapeHtml(claim.unit || '')}</dd>
+        <dt>Fuente</dt><dd>${escapeHtml(source.title || 'Base WDI del Banco Mundial')}</dd>
+      </dl>
+      <p>${link}</p>`;
+  }
+
+  function drawTrace(branch) {
+    const layer = traceLayer();
+    if (!layer) return;
+    layer.replaceChildren();
+    const core = boxOf('flow-llm');
+    const validation = boxOf('flow-validation');
+    const answer = boxOf('flow-answer');
+    if (!core || !validation || !answer) return;
+    const back = wirePoints.get(`return-${branch}`);
+    if (!back || back.length < 2) return;
+    const points = [
+      [answer.cx, answer.top],
+      [validation.cx, validation.top],
+      [validation.cx, core.bottom],
+      ...back.slice().reverse()
+    ];
+    const path = document.createElementNS(SVG_NS, 'path');
+    path.setAttribute('d', pathData(points));
+    path.setAttribute('class', 'flow-trace-path');
+    const arrow = document.createElementNS(SVG_NS, 'path');
+    arrow.setAttribute('d', arrowData(points[points.length - 2], points[points.length - 1]));
+    arrow.setAttribute('class', 'flow-trace-arrow');
+    layer.append(path, arrow);
+  }
+
+  function traceBranch(branch) {
+    const canvas = $('flow-canvas');
+    if (!canvas) return;
+    if (canvas.dataset.trace === branch) {
+      clearTrace();
+      return;
+    }
+    const has = branch === 'banxico' ? claimsOf(state.current && state.current.result, 'documental').length : claimsOf(state.current && state.current.result, 'numerico').length;
+    if (!has) return;
+    canvas.dataset.trace = branch;
+    drawTrace(branch);
+    document.querySelectorAll('[data-trace-claim]').forEach((node) => {
+      node.setAttribute('aria-pressed', String(node.getAttribute('data-trace-claim') === branch));
+    });
+    const provenance = $('flow-provenance');
+    if (provenance) provenance.dataset.trace = branch;
+    ['documental-panel', 'numeric-panel'].forEach((id) => {
+      const panel = $(id);
+      if (panel) panel.dataset.dim = String((id === 'documental-panel') !== (branch === 'banxico'));
+    });
+    const panel = $('flow-source-panel');
+    const detail = $('flow-source-detail');
+    if (panel && detail) {
+      setText('flow-source-title', `Procedencia · ${BRANCH_NAME[branch]}`);
+      detail.innerHTML = sourceDetailHtml(branch);
+      panel.hidden = false;
+      if (typeof panel.scrollIntoView === 'function') {
+        panel.scrollIntoView({ block: 'nearest', behavior: prefersReducedMotion() ? 'auto' : 'smooth' });
+      }
+    }
+  }
+
+  function applyReproduction(index, options) {
     const rep = state.reproduction;
     if (!rep.steps.length) return;
+    const arrived = !options || options.arrived !== false;
     const last = rep.steps.length - 1;
     const position = Math.max(-1, Math.min(index, last));
     rep.index = position;
     resetFlowVisuals();
     const used = new Set();
-    for (let i = 0; i <= position; i += 1) {
+    const requested = new Set();
+
+    for (let i = 0; i < position; i += 1) {
       const step = rep.steps[i];
-      if (step.branch) used.add(step.branch);
-      if (step.route === 'input') setNodeState('flow-input', 'done');
+      if (step.route === 'input') {
+        setNodeState('flow-input', 'done');
+        setWireState('input', 'done');
+      }
       if (step.route === 'llm') setNodeState('flow-llm', 'done');
       if (step.route.startsWith('request-')) {
-        setArrowStates(step.route, 'done');
-        if (step.branch) setNodeState(`flow-tool-${step.branch}`, 'done');
+        setWireState(step.route, 'done');
+        if (step.branch) requested.add(step.branch);
       }
       if (step.route.startsWith('return-')) {
-        setArrowStates(step.route, 'done');
-        setNodeState('flow-evidence', 'done');
+        setWireState(step.route, 'done');
+        if (step.branch) used.add(step.branch);
         setNodeState('flow-llm', 'done');
-        if (step.branch) setNodeState(`flow-tool-${step.branch}`, 'done');
       }
-      if (step.route === 'validation') setNodeState('flow-validation', 'done');
+      if (step.route === 'validation') {
+        setNodeState('flow-validation', 'done');
+        setWireState('validation', 'done');
+      }
       if (step.route === 'outcome') {
         setNodeState('flow-answer', rep.mode === 'abstencion' ? 'abstain' : 'done');
+        setWireState('outcome', 'done');
       }
     }
 
     const currentStep = position >= 0 ? rep.steps[position] : null;
     const currentBranch = currentStep && currentStep.branch ? currentStep.branch : null;
-    ['banxico', 'wdi'].forEach((branch) => {
-      let stateName = 'idle';
-      if (used.has(branch)) stateName = 'done';
-      if (currentBranch === branch && currentStep && currentStep.route.startsWith('request-')) stateName = 'selected';
-      if (!used.has(branch) && currentBranch) stateName = 'dim';
-      setNodeState(`flow-tool-${branch}`, stateName);
-    });
+    if (arrived && currentStep && currentStep.route.startsWith('return-') && currentBranch) used.add(currentBranch);
+    if (currentStep && currentStep.route.startsWith('request-') && currentBranch) requested.add(currentBranch);
 
-    if (currentStep) {
-      if (currentStep.route === 'input') setNodeState('flow-input', 'active');
+    if (currentStep && arrived) {
+      if (currentStep.route === 'input') {
+        setNodeState('flow-input', 'active');
+        setNodeState('flow-llm', 'active');
+        setWireState('input', 'active');
+      }
       if (currentStep.route === 'llm') setNodeState('flow-llm', 'active');
       if (currentStep.route.startsWith('request-')) {
-        setArrowStates(currentStep.route, 'active');
-        if (currentStep.branch) setNodeState(`flow-tool-${currentStep.branch}`, 'selected');
+        setWireState(currentStep.route, 'active');
+        if (currentBranch) setNodeState(`flow-tool-${currentBranch}`, 'selected');
       }
       if (currentStep.route.startsWith('return-')) {
-        setArrowStates(currentStep.route, 'active');
-        setNodeState('flow-evidence', 'active');
+        setWireState(currentStep.route, 'active');
         setNodeState('flow-llm', 'active');
+        if (currentBranch) setNodeState(`flow-tool-${currentBranch}`, 'done');
       }
-      if (currentStep.route === 'validation') setNodeState('flow-validation', 'active');
+      if (currentStep.route === 'validation') {
+        setNodeState('flow-validation', 'active');
+        setWireState('validation', 'active');
+      }
       if (currentStep.route === 'outcome') {
         setNodeState('flow-answer', rep.mode === 'abstencion' ? 'abstain' : 'done');
+        setWireState('outcome', 'active');
       }
       setText('flow-next-title', currentStep.label);
       setText('flow-next-text', currentStep.detail || 'Evento registrado en la corrida.');
+    } else if (currentStep) {
+      if (currentStep.route === 'input' || currentStep.route.startsWith('request-')) {
+        setNodeState('flow-llm', 'active');
+        setWireState(currentStep.route, 'active');
+        if (currentStep.route === 'input') setNodeState('flow-input', 'active');
+      }
+      if (currentStep.route.startsWith('return-')) {
+        setWireState(currentStep.route, 'active');
+        if (currentBranch) setNodeState(`flow-tool-${currentBranch}`, 'done');
+      }
+      if (currentStep.route === 'validation') {
+        setNodeState('flow-llm', 'active');
+        setWireState('validation', 'active');
+      }
+      if (currentStep.route === 'outcome') {
+        setNodeState('flow-validation', 'active');
+        setWireState('outcome', 'active');
+      }
+      setText('flow-next-title', 'En tránsito');
+      setText('flow-next-text', `${currentStep.label}…`);
     } else {
       setText('flow-next-title', 'Pendiente de decisión');
-      setText('flow-next-text', 'El resultado cambia el paso siguiente o cierra la corrida.');
+      setText('flow-next-text', 'La siguiente fuente aparece al recibir evidencia.');
     }
 
-    if (position === last) {
-      setText('flow-next-title', rep.mode === 'abstencion' ? 'Se abstiene' : 'Cierra la respuesta');
-      setText('flow-next-text', rep.finalNext || 'La evidencia alcanza para cerrar la corrida.');
+    if (arrived && position === last) {
       setNodeState('flow-answer', rep.mode === 'abstencion' ? 'abstain' : 'done');
       setNodeState('flow-validation', 'done');
-      setArrowStates('outcome', 'done');
+      setWireState('validation', 'done');
+      setWireState('outcome', 'done');
+    }
+
+    ['banxico', 'wdi'].forEach((branch) => {
+      const tool = $(`flow-tool-${branch}`);
+      let stateName = 'idle';
+      if (used.has(branch)) stateName = 'done';
+      else if (arrived && currentBranch === branch && currentStep && currentStep.route.startsWith('request-')) stateName = 'selected';
+      else if (!arrived && currentBranch === branch && currentStep && currentStep.route.startsWith('return-')) stateName = 'done';
+      else if (used.size > 0) stateName = 'available';
+      if (tool) tool.dataset.state = stateName;
+      setText(`flow-tool-${branch}-state`, TOOL_STATE_LABEL[stateName] || TOOL_STATE_LABEL.idle);
+    });
+
+    const inUse = [...new Set([...used, ...requested])];
+    setText('flow-tool-title', inUse.length ? inUse.map((branch) => BRANCH_NAME[branch]).join(' + ') : 'Ninguna todavía');
+    setText('flow-inbound-title', arrived && currentBranch && currentStep && currentStep.route.startsWith('return-')
+      ? `Entrada de ${BRANCH_NAME[currentBranch]}`
+      : used.size ? 'Evidencia recibida' : 'Sin evidencia todavía');
+    renderEvidence(used, arrived && currentStep && currentStep.route.startsWith('return-') ? currentBranch : null);
+
+    WIRE_IDS.forEach((wire) => {
+      if (wire === 'request-banxico' || wire === 'request-wdi' || wire === 'return-banxico' || wire === 'return-wdi') {
+        const branch = wire.split('-')[1];
+        const enTransito = !arrived && currentBranch === branch && currentStep && currentStep.route === wire;
+        if (wire.startsWith('request-')) {
+          setWireLabel(wire, 'Solicitud', BRANCH_NAME[branch]);
+        } else if (enTransito) {
+          setWireLabel(wire, 'En tránsito', BRANCH_NAME[branch]);
+        } else {
+          setWireLabel(wire, used.has(branch) ? 'Recibido' : 'Sin retorno',
+            used.has(branch) ? branchReceived(state.current.result, branch) : BRANCH_NAME[branch]);
+        }
+      }
+    });
+
+    if (arrived && position === last) {
       const result = state.current && state.current.result;
       if (rep.mode === 'abstencion') {
         setText('flow-answer-title', 'Abstención');
         setText('flow-answer-text', result && result.answer
           ? result.answer
           : 'No se publican afirmaciones: la evidencia no alcanzó.');
-      } else if (result && result.answer) {
-        setText('flow-answer-title', 'Respuesta publicada');
-        setText('flow-answer-text', result.answer);
+      } else {
+        setText('flow-answer-title', rep.local ? 'Respuesta de la simulación' : 'Respuesta publicada');
+        setText('flow-answer-text', result && result.answer
+          ? result.answer
+          : 'La corrida cerró con la evidencia recibida.');
       }
+      const provenance = $('flow-provenance');
+      if (provenance) {
+        if (rep.mode === 'abstencion') {
+          provenance.innerHTML = '';
+          provenance.hidden = true;
+        } else {
+          provenance.innerHTML = [...used].map((branch) => `<button class="flow-prov flow-prov-trace" type="button" data-trace-claim="${branch}" aria-pressed="false"><b>${escapeHtml(BRANCH_NAME[branch])}</b><span>${escapeHtml(branchReceived(result, branch))}</span></button>`).join('');
+          provenance.hidden = used.size === 0;
+        }
+      }
+      setText('flow-next-title', rep.mode === 'abstencion' ? 'Se abstiene' : 'Cierra la respuesta');
+      setText('flow-next-text', rep.mode === 'abstencion' ? 'No publica afirmaciones.' : 'Publica la respuesta con sus fuentes.');
     } else {
       setText('flow-answer-title', 'Pendiente');
       setText('flow-answer-text', rep.mode === 'abstencion'
-        ? 'La corrida aún no se ha cerrado; no se publican afirmaciones.'
-        : 'La respuesta solo se publica si la evidencia alcanza.');
+        ? 'La corrida aún no se ha cerrado.'
+        : 'La respuesta aparece al cerrar la corrida.');
+      const provenance = $('flow-provenance');
+      if (provenance) {
+        provenance.innerHTML = '';
+        provenance.hidden = true;
+      }
     }
 
-    const labels = [...used].map((branch) => TOOL_LABEL[branch]);
-    ['banxico', 'wdi'].forEach((branch) => {
-      setText(`flow-return-${branch}-label`, used.has(branch)
-        ? branchCopy(state.current.result, branch).return
-        : 'No consultada');
-    });
-    setText('flow-tool-title', labels.length ? labels.join(' + ') : 'Ninguna todavía');
-    setText('flow-tool-text', currentBranch
-      ? branchCopy(state.current.result, currentBranch).request
-      : (labels.length ? 'Lecturas de solo lectura registradas.' : 'El modelo aún no ha solicitado una lectura.'));
-    setText('flow-result-title', used.size > 1 ? 'Evidencia de dos fuentes' : used.size === 1 ? `Evidencia de ${BRANCH_NAME[[...used][0]]}` : 'Pendiente de retorno');
-    setText('flow-result-text', used.size
-      ? [...used].map((branch) => branchCopy(state.current.result, branch).return).join(' · ')
-      : 'El resumen vuelve al modelo; no se muestran prompts ni filas crudas.');
-    renderEvidence(used, currentStep && currentStep.route.startsWith('return-'));
     setControls();
     updateEventStates(position);
+    scheduleWires();
+  }
+
+  function prefersReducedMotion() {
+    return Boolean(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+  }
+
+  function routeColor(route) {
+    if (route === 'input' || String(route).startsWith('request-')) return 'blue';
+    if (String(route).startsWith('return-')) return 'green';
+    if (route === 'validation') return 'amber';
+    return 'accent';
+  }
+
+  function durationFor(step) {
+    if (!step) return 500;
+    if (step.route.startsWith('return-')) return 1500;
+    if (step.route.startsWith('request-')) return 1200;
+    if (step.route === 'validation') return 1000;
+    if (step.route === 'outcome') return 900;
+    if (step.route === 'input') return 700;
+    return 500;
+  }
+
+  function holdFor(step) {
+    if (!step) return 700;
+    if (step.route.startsWith('return-')) return 2200;
+    if (step.route === 'validation' || step.route === 'outcome') return 1300;
+    return 750;
+  }
+
+  function pulseLayer() {
+    const svg = $('flow-wires');
+    if (!svg) return null;
+    let layer = $('flow-pulse-layer');
+    if (!layer) {
+      layer = document.createElementNS(SVG_NS, 'g');
+      layer.id = 'flow-pulse-layer';
+      layer.setAttribute('aria-hidden', 'true');
+      svg.appendChild(layer);
+    }
+    return layer;
+  }
+
+  function clearPulse() {
+    const layer = $('flow-pulse-layer');
+    if (layer) layer.replaceChildren();
+  }
+
+  function paintPulse(route, progress) {
+    clearPulse();
+    if (!route || progress >= 1) return;
+    const entry = wireNodes.get(route);
+    const layer = pulseLayer();
+    if (!entry || !layer) return;
+    const path = entry.path;
+    const length = path.getTotalLength();
+    if (!length) return;
+    const color = routeColor(route);
+    const trail = document.createElementNS(SVG_NS, 'path');
+    trail.setAttribute('d', path.getAttribute('d'));
+    trail.setAttribute('class', `flow-trail ${color}`);
+    trail.setAttribute('stroke-dasharray', `${(length * progress).toFixed(1)} ${length.toFixed(1)}`);
+    const point = path.getPointAtLength(length * progress);
+    const dot = document.createElementNS(SVG_NS, 'circle');
+    dot.setAttribute('cx', point.x.toFixed(1));
+    dot.setAttribute('cy', point.y.toFixed(1));
+    dot.setAttribute('r', '6.5');
+    dot.setAttribute('class', `flow-pulse-dot ${color}`);
+    layer.append(trail, dot);
+  }
+
+  function cancelAnimation() {
+    const rep = state.reproduction;
+    if (rep.raf) window.cancelAnimationFrame(rep.raf);
+    if (rep.holdTimer) window.clearTimeout(rep.holdTimer);
+    rep.raf = null;
+    rep.holdTimer = null;
   }
 
   function stopPlayback() {
     const rep = state.reproduction;
-    if (rep.timer) window.clearInterval(rep.timer);
-    rep.timer = null;
+    cancelAnimation();
+    rep.playing = false;
+    clearPulse();
+    setControls();
+  }
+
+  function pauseReproduction() {
+    const rep = state.reproduction;
+    cancelAnimation();
     rep.playing = false;
     setControls();
   }
 
-  function advanceReproduction() {
+  function finishStep() {
     const rep = state.reproduction;
-    if (!rep.steps.length) return;
-    if (rep.index >= rep.steps.length - 1) {
-      stopPlayback();
+    const step = rep.steps[rep.index];
+    if (!step || rep.arrived) return;
+    cancelAnimation();
+    rep.arrived = true;
+    rep.progress = 1;
+    clearPulse();
+    applyReproduction(rep.index, { arrived: true });
+    setControls();
+    if (rep.playing) {
+      if (rep.index >= rep.steps.length - 1) {
+        rep.playing = false;
+        setControls();
+        return;
+      }
+      rep.holdTimer = window.setTimeout(() => {
+        if (!rep.playing) return;
+        startStep(rep.index + 1, true);
+      }, holdFor(step));
+    }
+  }
+
+  function tickStep(now) {
+    const rep = state.reproduction;
+    if (rep.arrived) return;
+    const step = rep.steps[rep.index];
+    if (!step) return;
+    const delta = rep.lastTime ? Math.min(now - rep.lastTime, 60) : 0;
+    rep.lastTime = now;
+    rep.progress = Math.min(1, rep.progress + delta / durationFor(step));
+    const route = step.route === 'llm' ? null : step.route;
+    paintPulse(route, rep.progress);
+    if (rep.progress >= 1) {
+      finishStep();
       return;
     }
-    applyReproduction(rep.index + 1);
+    rep.raf = window.requestAnimationFrame(tickStep);
+  }
+
+  function startStep(index, auto) {
+    const rep = state.reproduction;
+    if (!rep.steps.length) return;
+    const position = Math.max(0, Math.min(index, rep.steps.length - 1));
+    cancelAnimation();
+    rep.index = position;
+    rep.arrived = false;
+    rep.progress = 0;
+    rep.lastTime = 0;
+    applyReproduction(position, { arrived: false });
+    drawWires();
+    const step = rep.steps[position];
+    if (prefersReducedMotion() || step.route === 'llm') {
+      rep.progress = 1;
+      rep.holdTimer = window.setTimeout(() => finishStep(), prefersReducedMotion() ? 80 : 420);
+      setControls();
+      return;
+    }
+    rep.lastTime = performance.now();
+    paintPulse(step.route, 0);
+    rep.raf = window.requestAnimationFrame(tickStep);
+    setControls();
   }
 
   function playReproduction() {
     const rep = state.reproduction;
     if (!rep.steps.length) return;
     if (rep.playing) return;
-    if (rep.index >= rep.steps.length - 1) applyReproduction(-1);
     rep.playing = true;
-    setControls();
-    rep.timer = window.setInterval(() => {
+    if (rep.index < 0) {
+      startStep(0, true);
+      return;
+    }
+    if (rep.arrived) {
       if (rep.index >= rep.steps.length - 1) {
-        stopPlayback();
+        applyReproduction(-1);
+        rep.arrived = true;
+        rep.progress = 1;
+        startStep(0, true);
         return;
       }
-      advanceReproduction();
-    }, 900);
+      startStep(rep.index + 1, true);
+      return;
+    }
+    rep.lastTime = performance.now();
+    rep.raf = window.requestAnimationFrame(tickStep);
+    setControls();
   }
 
   function stepReproduction() {
-    stopPlayback();
-    advanceReproduction();
+    const rep = state.reproduction;
+    if (!rep.steps.length) return;
+    pauseReproduction();
+    if (rep.index < 0) {
+      startStep(0, false);
+      return;
+    }
+    if (!rep.arrived) {
+      finishStep();
+      return;
+    }
+    if (rep.index < rep.steps.length - 1) startStep(rep.index + 1, false);
   }
 
   function resetReproduction() {
+    const rep = state.reproduction;
     stopPlayback();
-    applyReproduction(-1);
+    rep.index = -1;
+    rep.arrived = true;
+    rep.progress = 1;
+    applyReproduction(-1, { arrived: true });
+    clearPulse();
+    setControls();
+  }
+
+  function renderTech(result, mode) {
+    const host = $('flow-tech');
+    if (!host) return;
+    if (!result) {
+      host.innerHTML = '<p class="flow-tech-empty">Sin corrida todavía.</p>';
+      return;
+    }
+    const items = [];
+    const tools = Array.isArray(result.herramientas_usadas) ? result.herramientas_usadas : [];
+    if (tools.length) {
+      items.push(`<p><b>Herramientas</b> ${tools.map((tool) => `<code>${escapeHtml(tool)}</code>`).join(' · ')}</p>`);
+    }
+    claimsOf(result, 'documental').forEach((claim) => {
+      const source = claim.source || {};
+      items.push(`<p><b>Banxico</b> fragmento <code>${escapeHtml(claim.chunk_id)}</code> · fuente <code>${escapeHtml(source.source_id || 's/f')}</code>${source.date ? ` · ${escapeHtml(source.date)}` : ''}</p>`);
+    });
+    claimsOf(result, 'numerico').forEach((claim) => {
+      const source = claim.source || {};
+      items.push(`<p><b>WDI</b> <code>${escapeHtml(claim.indicator_code || 's/c')}</code> · ${escapeHtml(claim.year)} · ${escapeHtml(formatValue(claim.value))} ${escapeHtml(claim.unit || '')} · fuente <code>${escapeHtml(source.indicator_code || claim.indicator_code || 's/f')}</code></p>`);
+    });
+    if (!items.length) {
+      items.push('<p class="flow-tech-empty">La corrida no devolvió identificadores técnicos.</p>');
+    }
+    if (mode === 'abstencion') {
+      items.push('<p><b>Afirmaciones</b> 0 citas · 0 cifras</p>');
+    }
+    host.innerHTML = items.join('');
   }
 
   function renderFlow(result, mode, local) {
@@ -510,31 +1224,19 @@
     const calls = Number(result && result.llamadas_herramientas || tools.length || 0);
     const steps = Number(result && result.pasos || 0);
     const question = String(result && result.pregunta || state.current && state.current.pregunta || '');
-    const branches = {
-      banxico: branchCopy(result, 'banxico'),
-      wdi: branchCopy(result, 'wdi')
-    };
-    setText('flow-request-banxico-label', branches.banxico.request);
-    setText('flow-return-banxico-label', 'No consultada');
-    setText('flow-request-wdi-label', branches.wdi.request);
-    setText('flow-return-wdi-label', 'No consultada');
     setText('flow-input-title', 'Pregunta validada');
     setText('flow-input-text', question || 'La pregunta se normaliza antes de reservar cuota.');
     setText('flow-llm-title', local ? 'Modelo analista · simulación' : 'Modelo analista');
-    setText('flow-llm-text', flow.llm || (tools.length ? `Elige ${tools.map((tool) => TOOL_LABEL[branchForTool(tool)] || tool).join(' + ')}.` : 'Decide si la evidencia alcanza.'));
+    setText('flow-llm-text', 'Recibe evidencia y decide la siguiente fuente.');
     setText('flow-tool-title', 'Ninguna todavía');
-    setText('flow-tool-text', flow.tool || 'El modelo aún no ha solicitado una lectura.');
-    setText('flow-result-title', 'Pendiente de retorno');
-    setText('flow-result-text', flow.result || 'El resultado vuelve al modelo para decidir el siguiente paso.');
-    setText('flow-validation-text', flow.validation || 'Nombre, argumentos, límites, citas y filas.');
-    setText('flow-answer-title', mode === 'abstencion' ? 'Abstención' : 'Respuesta publicada');
-    setText('flow-answer-text', flow.answer || (mode === 'abstencion' ? 'No hay afirmaciones que mostrar.' : `${claimsOf(result, 'documental').length} citas · ${claimsOf(result, 'numerico').length} cifras`));
-    setText('flow-next-title', flow.llm || 'Pendiente de decisión');
-    setText('flow-next-text', flow.next || 'El resultado cambia el paso siguiente o cierra la corrida.');
+    setText('flow-validation-text', flow.validation || 'Cita y cifra contrastadas con su fuente.');
+    setText('flow-answer-title', 'Pendiente');
+    setText('flow-answer-text', 'La respuesta aparece al cerrar la corrida.');
     setText('flow-meta', `${steps || '—'} pasos · ${calls} herramienta(s) · ${Number(result && result.llamadas_modelo || 0)} llamada(s) al modelo · 0 escrituras`);
     setText('flow-sub', local
-      ? 'Reproducción local de una corrida simulada. No se llamó a ningún proveedor.'
-      : 'Reproducción de la corrida entregada por la API al finalizar; no es streaming.');
+      ? 'Reproducción local de una corrida simulada; sin proveedor.'
+      : 'Reproducción de la traza entregada por la API; no streaming.');
+    renderTech(result, mode);
     setHidden('reproduction-label', false);
     setHidden('flow-sim-label', !local);
     state.reproduction = {
@@ -543,6 +1245,12 @@
       timer: null,
       playing: false,
       mode,
+      local: Boolean(local),
+      arrived: true,
+      progress: 1,
+      raf: null,
+      holdTimer: null,
+      lastTime: 0,
       finalNext: flow.next || ''
     };
     applyReproduction(state.reproduction.steps.length - 1);
@@ -572,14 +1280,13 @@
     state.reproduction.steps = [];
     state.reproduction.index = -1;
     state.reproduction.mode = mode;
+    state.reproduction.local = false;
     resetFlowVisuals();
-    ['flow-llm', 'flow-evidence', 'flow-validation', 'flow-answer'].forEach((id) => setNodeState(id, 'error'));
+    ['flow-llm', 'flow-validation', 'flow-answer'].forEach((id) => setNodeState(id, 'error'));
+    WIRE_IDS.forEach((wire) => setWireState(wire, 'error'));
     setText('flow-llm-title', 'Modelo analista');
     setText('flow-llm-text', 'La corrida no llegó a una decisión publicable.');
     setText('flow-tool-title', 'Sin herramienta confirmada');
-    setText('flow-tool-text', 'No se muestra una herramienta que no terminó.');
-    setText('flow-result-title', 'Sin resultado publicable');
-    setText('flow-result-text', 'La API devolvió un estado de error; no se inventan claims.');
     setText('flow-next-title', 'Sin siguiente paso');
     setText('flow-next-text', 'Corrige la consulta o espera antes de reintentar.');
     setText('flow-validation-text', 'No aplica: no hubo una salida que validar.');
@@ -588,13 +1295,25 @@
     setHidden('reproduction-label', true);
     setHidden('flow-sim-label', true);
     setText('flow-progress', 'Sin corrida');
+    setText('flow-inbound-title', 'Sin evidencia publicable');
+    const detail = $('flow-evidence-detail');
+    if (detail) detail.innerHTML = '<p class="flow-evidence-empty">La corrida no devolvió evidencia.</p>';
+    const inbound = $('flow-inbound');
+    if (inbound) inbound.dataset.state = 'error';
+    const provenance = $('flow-provenance');
+    if (provenance) {
+      provenance.innerHTML = '';
+      provenance.hidden = true;
+    }
     const host = $('flow-events');
     if (host) {
       host.innerHTML = `<li class="flow-event" data-kind="error"><b>${mode === 'cuota' ? 'Cuota' : 'Error'}</b>${escapeHtml(message)}</li>`;
     }
     setText('flow-meta', 'sin corrida · 0 escrituras');
     setText('flow-sub', 'La API no entregó una traza: no hay una corrida que reproducir.');
+    renderTech(null, mode);
     setControls();
+    scheduleWires();
   }
 
   function renderDocumental(result) {
@@ -621,6 +1340,7 @@
           <span>${date}${escapeHtml(source.kind || 'Documento')}</span>
           ${sourceLink(source, heading)}
         </div>
+        <button class="flow-claim-trace" type="button" data-trace-claim="banxico">Rastrear en el flujo</button>
       </article>`;
     }).join('');
   }
@@ -646,7 +1366,7 @@
       const source = claim.source || {};
       const indicator = claim.indicator || source.title || claim.indicator_code;
       return `<tr>
-        <td data-label="Indicador"><b>${escapeHtml(indicator)}</b><br><code>${escapeHtml(claim.indicator_code)}</code></td>
+        <td data-label="Indicador"><b>${escapeHtml(indicator)}</b><br><code>${escapeHtml(claim.indicator_code)}</code><br><button class="flow-claim-trace" type="button" data-trace-claim="wdi">Rastrear en el flujo</button></td>
         <td class="year" data-label="Año">${escapeHtml(claim.year)}</td>
         <td class="value" data-label="Valor">${escapeHtml(formatValue(claim.value))}</td>
         <td data-label="Unidad">${escapeHtml(claim.unit)}</td>
@@ -904,9 +1624,28 @@
     const step = $('flow-step');
     const reset = $('flow-reset');
     if (play) play.addEventListener('click', playReproduction);
-    if (pause) pause.addEventListener('click', stopPlayback);
+    if (pause) pause.addEventListener('click', pauseReproduction);
     if (step) step.addEventListener('click', stepReproduction);
     if (reset) reset.addEventListener('click', resetReproduction);
+    const sourceClose = $('flow-source-close');
+    if (sourceClose) sourceClose.addEventListener('click', clearTrace);
+    document.addEventListener('click', (event) => {
+      const trigger = event.target.closest('[data-trace-claim]');
+      if (!trigger) return;
+      event.preventDefault();
+      traceBranch(trigger.getAttribute('data-trace-claim'));
+    });
+    document.addEventListener('keydown', (event) => {
+      if (event.key === 'Escape') clearTrace();
+    });
+    defaultWireLabels();
+    scheduleWires();
+    window.addEventListener('resize', scheduleWires);
+    if (window.ResizeObserver) {
+      const canvas = $('flow-canvas');
+      if (canvas) new ResizeObserver(scheduleWires).observe(canvas);
+    }
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(scheduleWires);
     updateCount();
     setMode('idle');
   }
