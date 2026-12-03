@@ -95,6 +95,11 @@ for (const width of [1440, 390]) {
   const { page } = entorno;
   comprobar(entorno.api.length === 0, `la demo hizo una petición a la API al cargar a ${width} px`);
   comprobar(await page.locator('#api-button').isDisabled(), `la consulta real debería estar desactivada a ${width} px`);
+  comprobar(await page.locator('#flow-play').isDisabled(), `sin corrida, reproducir debe estar desactivado a ${width} px`);
+  comprobar(await page.locator('#flow-reset').isDisabled(), `sin corrida, reiniciar debe estar desactivado a ${width} px`);
+  comprobar((await page.locator('#flow-canvas [data-route]').count()) >= 7, 'faltan conectores etiquetados');
+  await sinDesborde(page, width);
+  await capturar(page, `mixto-inicial-${width}.png`);
 
   await ejecutarEjemplo(page, 'banxico');
   comprobar(norm(await page.locator('#mode-badge').innerText()) === 'SIMULACIÓN LOCAL', 'Banxico: modo distinto de simulación local');
@@ -102,6 +107,7 @@ for (const width of [1440, 390]) {
   comprobar((await page.locator('#numeric-count').innerText()).trim() === '0', 'Banxico: no debería haber cifras WDI');
   comprobar(!(await page.locator('#separation-note').isVisible()), 'Banxico: no debería mostrar la nota de dos fuentes');
   comprobar(await page.locator('#reproduction-label').isVisible(), 'Banxico: falta la etiqueta de reproducción');
+  comprobar(await page.locator('#flow-sim-label').isVisible(), 'Banxico: falta la etiqueta de simulación local');
   await sinDesborde(page, width);
   await capturar(page, `banxico-${width}.png`);
 
@@ -120,8 +126,59 @@ for (const width of [1440, 390]) {
   comprobar(await page.locator('#separation-note').isVisible(), 'Ambas: falta la separación explícita de fuentes');
   comprobar((await page.locator('#documental-claims').innerText()).includes('BM-2026-11-05-TASA'), 'Ambas: falta el chunk documental');
   comprobar((await page.locator('#numeric-rows').innerText()).includes('FP.CPI.TOTL.ZG'), 'Ambas: falta el indicador WDI');
+  comprobar((await page.locator('#flow-tool-title').innerText()).includes('Banxico'), 'Ambas: el flujo no muestra Banxico');
+  comprobar((await page.locator('#flow-tool-title').innerText()).includes('WDI'), 'Ambas: el flujo no muestra WDI');
+  comprobar((await page.locator('#flow-evidence-detail').innerText()).includes('fragmento'), 'Ambas: falta el retorno documental');
+  comprobar((await page.locator('#flow-evidence-detail').innerText()).includes('2022'), 'Ambas: falta el retorno WDI');
   await sinDesborde(page, width);
-  await capturar(page, `ambas-${width}.png`);
+  await capturar(page, `mixto-final-${width}.png`);
+
+  const cajas = await page.evaluate(() => {
+    const llm = document.querySelector('#flow-llm').getBoundingClientRect();
+    const banxico = document.querySelector('#flow-tool-banxico').getBoundingClientRect();
+    const wdi = document.querySelector('#flow-tool-wdi').getBoundingClientRect();
+    return {
+      llm: { top: llm.top, left: llm.left },
+      banxico: { top: banxico.top, left: banxico.left },
+      wdi: { top: wdi.top, left: wdi.left }
+    };
+  });
+  comprobar(
+    width === 390
+      ? cajas.llm.top < cajas.banxico.top
+      : cajas.llm.top <= cajas.banxico.top + 2 && cajas.banxico.left < cajas.llm.left && cajas.llm.left < cajas.wdi.left,
+    `composición de ramas incorrecta a ${width} px`
+  );
+  comprobar(Math.abs(cajas.banxico.top - cajas.wdi.top) <= 2, `las ramas no están alineadas a ${width} px`);
+  comprobar(cajas.banxico.left < cajas.wdi.left, `las ramas no conservan el orden Banxico/WDI a ${width} px`);
+
+  await page.click('#flow-reset');
+  await page.waitForFunction(() => document.querySelector('#flow-progress')?.textContent.includes('Sin iniciar'));
+  await page.click('#flow-play');
+  await page.waitForTimeout(220);
+  await page.click('#flow-pause');
+  const pausado = await page.locator('#flow-progress').innerText();
+  await page.waitForTimeout(350);
+  comprobar(norm(await page.locator('#flow-progress').innerText()) === norm(pausado), `pausar no detuvo la reproducción a ${width} px`);
+
+  await page.click('#flow-reset');
+  for (let i = 0; i < 6; i += 1) {
+    if ((await page.locator('#flow-progress').innerText()).includes('Evidencia devuelta al modelo')) break;
+    await page.click('#flow-step');
+    await page.waitForTimeout(80);
+  }
+  comprobar((await page.locator('#flow-progress').innerText()).includes('Evidencia devuelta al modelo'), `no se alcanzó el primer retorno a ${width} px`);
+  comprobar((await page.locator('#flow-evidence-detail').innerText()).includes('fragmento'), `el primer retorno no muestra evidencia a ${width} px`);
+  comprobar((await page.locator('#flow-llm').getAttribute('data-state')) === 'active', `el LLM no recibe la evidencia a ${width} px`);
+  await capturar(page, `mixto-evidencia-${width}.png`);
+
+  for (let i = 0; i < 10; i += 1) {
+    if ((await page.locator('#flow-progress').innerText()).includes('Desenlace')) break;
+    await page.click('#flow-step');
+    await page.waitForTimeout(60);
+  }
+  comprobar((await page.locator('#flow-progress').innerText()).includes('Desenlace'), `no se alcanzó el desenlace a ${width} px`);
+  await capturar(page, `mixto-desenlace-${width}.png`);
 
   await ejecutarEjemplo(page, 'abstencion');
   comprobar(norm(await page.locator('#mode-badge').innerText()) === 'ABSTENCIÓN', 'Abstención: modo distinto');
@@ -132,6 +189,7 @@ for (const width of [1440, 390]) {
   comprobar((await page.locator('#numeric-empty').innerText()).includes('Sin cifras'), 'Abstención: falta el estado vacío WDI');
   comprobar(!(await page.locator('#numeric-wrap').isVisible()), 'Abstención: la tabla WDI no debería mostrarse');
   comprobar(!(await page.locator('#separation-note').isVisible()), 'Abstención: no debería mostrar la nota de dos fuentes');
+  comprobar((await page.locator('#flow-answer').getAttribute('data-state')) === 'abstain', 'Abstención: el desenlace no está en ámbar');
   await sinDesborde(page, width);
   await capturar(page, `abstencion-${width}.png`);
 
@@ -205,25 +263,67 @@ for (const width of [1440, 390]) {
   const navegador = await chromium.launch();
   const pagina = await navegador.newPage({ viewport: vp(width) });
   const errores = [];
+  const consultas = [];
   pagina.on('pageerror', (error) => errores.push(error.message));
   pagina.on('console', (message) => {
     if (message.type() === 'error' && !/Failed to load resource/.test(message.text())) {
       errores.push(message.text());
     }
   });
+  pagina.on('request', (request) => {
+    if (/\/api\/v1\/analista\/query/.test(request.url())) consultas.push(request.url());
+  });
   await pagina.goto(`${BASE}/#/area/agentes/analista-asistido`, { waitUntil: 'networkidle' });
   await pagina.waitForFunction(() => !!document.querySelector('#demo-host iframe'));
   const marco = pagina.locator('#demo-host iframe');
   await marco.waitFor();
   const contenido = pagina.frameLocator('#demo-host iframe');
+  await contenido.locator('#flow-play').waitFor();
+  comprobar(await contenido.locator('#flow-play').isDisabled(), `Ficha ${width}: controles activos sin corrida`);
+  await pagina.waitForTimeout(500);
+  await pagina.screenshot({ path: path.join(SALIDA, `ficha-inicial-${width}.png`), fullPage: true });
+
+  const casos = [
+    ['banxico', 1, 0],
+    ['indicador', 0, 1],
+    ['ambas', 1, 1],
+    ['abstencion', 0, 0]
+  ];
+  for (const [caso, documental, numerico] of casos) {
+    await contenido.locator(`[data-example="${caso}"]`).click();
+    await contenido.locator('#mode-badge').waitFor();
+    await pagina.waitForTimeout(180);
+    comprobar((await contenido.locator('#documental-count').innerText()).trim() === String(documental), `Ficha ${width}/${caso}: citas ${documental}`);
+    comprobar((await contenido.locator('#numeric-count').innerText()).trim() === String(numerico), `Ficha ${width}/${caso}: cifras ${numerico}`);
+    if (caso === 'abstencion') {
+      comprobar((await contenido.locator('#mode-badge').innerText()).includes('ABSTENCIÓN'), `Ficha ${width}: abstención no visible`);
+      comprobar((await contenido.locator('#numeric-wrap').isHidden()), `Ficha ${width}: tabla WDI visible en abstención`);
+    }
+  }
+
   await contenido.locator('[data-example="ambas"]').click();
-  await contenido.locator('#mode-badge').filter({ hasText: 'SIMULACIÓN LOCAL' }).waitFor();
-  comprobar((await contenido.locator('#documental-count').innerText()).trim() === '1', `Ficha ${width}: falta la cita`);
-  comprobar((await contenido.locator('#numeric-count').innerText()).trim() === '1', `Ficha ${width}: falta la cifra`);
+  await pagina.waitForTimeout(180);
+  comprobar((await contenido.locator('#flow-tool-title').innerText()).includes('Banxico'), `Ficha ${width}: flujo sin Banxico`);
+  comprobar((await contenido.locator('#flow-tool-title').innerText()).includes('WDI'), `Ficha ${width}: flujo sin WDI`);
+  await contenido.locator('#flow-reset').click();
+  for (let i = 0; i < 6; i += 1) {
+    if ((await contenido.locator('#flow-progress').innerText()).includes('Evidencia devuelta al modelo')) break;
+    await contenido.locator('#flow-step').click();
+    await pagina.waitForTimeout(80);
+  }
+  comprobar((await contenido.locator('#flow-evidence-detail').innerText()).includes('fragmento'), `Ficha ${width}: primer retorno sin evidencia`);
+  await pagina.waitForTimeout(500);
+  await pagina.screenshot({ path: path.join(SALIDA, `ficha-evidencia-${width}.png`), fullPage: true });
+  for (let i = 0; i < 10; i += 1) {
+    if ((await contenido.locator('#flow-progress').innerText()).includes('Desenlace')) break;
+    await contenido.locator('#flow-step').click();
+    await pagina.waitForTimeout(60);
+  }
   const desborde = await pagina.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
   comprobar(desborde <= 1, `Ficha a ${width} px con desborde ${desborde} px`);
-  await pagina.waitForTimeout(700);
+  await pagina.waitForTimeout(500);
   await pagina.screenshot({ path: path.join(SALIDA, `ficha-${width}.png`), fullPage: true });
+  comprobar(consultas.length === 0, `Ficha ${width}: los ejemplos hicieron ${consultas.length} consultas reales`);
   comprobar(errores.length === 0, `Ficha ${width}: errores de consola: ${errores.join(' | ')}`);
   await navegador.close();
 }

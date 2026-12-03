@@ -75,48 +75,107 @@
     <span class="flow-mode" id="flow-mode">SIN CORRIDA</span>
   </div>
   <p class="reproduction-label" id="reproduction-label" hidden>Reproducción de la corrida · no streaming</p>
-  <div class="flow-canvas" id="flow-canvas" aria-live="polite">
-    <div class="flow-stage flow-input" data-state="idle">
-      <span class="flow-kicker">01 · ENTRADA</span>
-      <b id="flow-input-title">Pregunta</b>
-      <small id="flow-input-text">Selecciona un ejemplo o escribe una pregunta.</small>
+  <div class="flow-toolbar" id="flow-toolbar" aria-label="Controles de reproducción">
+    <button class="flow-control" id="flow-play" type="button" disabled>▶ Reproducir</button>
+    <button class="flow-control" id="flow-pause" type="button" disabled>Ⅱ Pausar</button>
+    <button class="flow-control" id="flow-step" type="button" disabled>Paso</button>
+    <button class="flow-control" id="flow-reset" type="button" disabled>Reiniciar</button>
+    <span class="flow-progress" id="flow-progress" aria-live="polite">Sin corrida</span>
+    <span class="flow-sim-label" id="flow-sim-label" hidden>Simulación local</span>
+  </div>
+  <div class="flow-diagram" id="flow-canvas" aria-live="polite">
+    <div class="flow-question-lane">
+      <article class="flow-block flow-question" id="flow-input" data-state="idle">
+        <span class="flow-kicker">01 · ENTRADA</span>
+        <b id="flow-input-title">Pregunta de la corrida</b>
+        <small id="flow-input-text">Selecciona un ejemplo o escribe una pregunta.</small>
+      </article>
+      <div class="flow-arrow flow-arrow-down flow-input-arrow" data-route="input" data-state="idle" aria-label="La pregunta entra al modelo">
+        <span class="flow-arrow-glyph" aria-hidden="true">↓</span>
+        <small>Enviar al modelo</small>
+      </div>
     </div>
-    <div class="flow-center">
-      <div class="flow-node flow-llm" data-state="idle">
-        <span class="flow-node-mark">LLM</span>
+
+    <div class="flow-branch-grid">
+      <article class="flow-tool-card flow-tool-left" id="flow-tool-banxico" data-tool="buscar_evidencia_banxico" data-state="idle">
+        <span class="flow-tool-mark">BANXICO</span>
+        <b>Buscar evidencia de Banxico</b>
+        <small>Fragmentos literales con fuente.</small>
+        <code>buscar_evidencia_banxico</code>
+      </article>
+
+      <div class="flow-arrow flow-request flow-request-left" data-route="request-banxico" data-state="idle" aria-label="Solicitud del modelo a Banxico">
+        <span class="flow-arrow-glyph" aria-hidden="true">←</span>
+        <small id="flow-request-banxico-label">Solicitud del modelo</small>
+      </div>
+
+      <article class="flow-llm" id="flow-llm" data-state="idle">
+        <div class="flow-llm-head">
+          <span class="flow-node-mark">LLM</span>
+          <span class="flow-llm-role">NÚCLEO DE DECISIÓN</span>
+        </div>
         <b id="flow-llm-title">Modelo analista</b>
-        <small id="flow-llm-text">Elige la herramienta con la evidencia disponible.</small>
+        <small id="flow-llm-text">Elige una herramienta con la evidencia disponible.</small>
+        <div class="flow-decision">
+          <span class="flow-kicker">SIGUIENTE DECISIÓN</span>
+          <b id="flow-next-title">Pendiente de decisión</b>
+          <small id="flow-next-text">El resultado cambia el paso siguiente o cierra la corrida.</small>
+        </div>
+        <div class="flow-selected">
+          <span class="flow-kicker">HERRAMIENTA ELEGIDA</span>
+          <b id="flow-tool-title">Ninguna todavía</b>
+          <small id="flow-tool-text">El modelo aún no ha solicitado una lectura.</small>
+        </div>
+      </article>
+
+      <div class="flow-arrow flow-request flow-request-right" data-route="request-wdi" data-state="idle" aria-label="Solicitud del modelo al indicador WDI">
+        <span class="flow-arrow-glyph" aria-hidden="true">→</span>
+        <small id="flow-request-wdi-label">Solicitud del modelo</small>
       </div>
-      <span class="flow-connector" aria-hidden="true">↕</span>
-      <div class="flow-node flow-tool" data-state="idle">
-        <span class="flow-node-mark">TOOL</span>
-        <b id="flow-tool-title">Herramienta elegida</b>
-        <small id="flow-tool-text">Pendiente de ejecución.</small>
+
+      <article class="flow-tool-card flow-tool-right" id="flow-tool-wdi" data-tool="consultar_indicador" data-state="idle">
+        <span class="flow-tool-mark">WDI</span>
+        <b>Consultar indicador WDI</b>
+        <small>Fila anual con indicador, valor y unidad.</small>
+        <code>consultar_indicador</code>
+      </article>
+
+      <div class="flow-arrow flow-return-left" data-route="return-banxico" data-state="idle" aria-label="La evidencia de Banxico regresa al modelo">
+        <span class="flow-arrow-glyph" aria-hidden="true">→</span>
+        <small id="flow-return-banxico-label">Regreso al modelo</small>
       </div>
-      <span class="flow-connector" aria-hidden="true">↕</span>
-      <div class="flow-node flow-result" data-state="idle">
-        <span class="flow-node-mark">RESULT</span>
-        <b id="flow-result-title">Resultado al modelo</b>
+      <div class="flow-evidence" id="flow-evidence" data-state="idle">
+        <span class="flow-kicker">EVIDENCIA DEVUELTA AL MODELO</span>
+        <b id="flow-result-title">Pendiente de retorno</b>
         <small id="flow-result-text">El resumen vuelve al modelo; no se muestran prompts ni filas crudas.</small>
+        <div class="flow-evidence-detail" id="flow-evidence-detail"></div>
       </div>
-      <span class="flow-connector" aria-hidden="true">↕</span>
-      <div class="flow-node flow-next" data-state="idle">
-        <span class="flow-node-mark">NEXT</span>
-        <b id="flow-next-title">Siguiente decisión</b>
-        <small id="flow-next-text">El resultado cambia el paso siguiente o cierra la corrida.</small>
+      <div class="flow-arrow flow-return-right" data-route="return-wdi" data-state="idle" aria-label="La evidencia WDI regresa al modelo">
+        <span class="flow-arrow-glyph" aria-hidden="true">←</span>
+        <small id="flow-return-wdi-label">Regreso al modelo</small>
       </div>
     </div>
-    <div class="flow-side">
-      <div class="flow-stage" data-state="idle" id="flow-validation">
-        <span class="flow-kicker">04 · VALIDACIÓN</span>
+
+    <div class="flow-arrow flow-arrow-down flow-exit" data-route="validation" data-state="idle" aria-label="El modelo pasa a validación">
+      <span class="flow-arrow-glyph" aria-hidden="true">↓</span>
+      <small>Validar</small>
+    </div>
+
+    <div class="flow-level flow-level-bottom">
+      <article class="flow-block flow-validation" id="flow-validation" data-state="idle">
+        <span class="flow-kicker">04 · VALIDACIÓN DEL SERVIDOR</span>
         <b>Servidor</b>
         <small id="flow-validation-text">Nombre, argumentos, límites, citas y filas.</small>
+      </article>
+      <div class="flow-arrow flow-arrow-right flow-outcome-arrow" data-route="outcome" data-state="idle" aria-label="La validación pasa al desenlace">
+        <span class="flow-arrow-glyph" aria-hidden="true">→</span>
+        <small>Desenlace</small>
       </div>
-      <div class="flow-stage flow-answer" data-state="idle" id="flow-answer">
-        <span class="flow-kicker">05 · RESPUESTA</span>
+      <article class="flow-block flow-answer" id="flow-answer" data-state="idle">
+        <span class="flow-kicker">05 · RESPUESTA O ABSTENCIÓN</span>
         <b id="flow-answer-title">Pendiente</b>
         <small id="flow-answer-text">La respuesta solo se publica si la evidencia alcanza.</small>
-      </div>
+      </article>
     </div>
   </div>
   <div class="flow-events-wrap">

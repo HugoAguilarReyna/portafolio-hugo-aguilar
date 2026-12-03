@@ -31,18 +31,28 @@
       "llamadas_herramientas": 1,
       "pasos": 2,
       "flow": {
-        "llm": "Paso 1 · elige Banxico",
+        "llm": "Paso 1 · elige Banxico para la tasa",
         "tool": "buscar_evidencia_banxico · decisión sobre la tasa y vigencia",
         "result": "1 fragmento recuperado · BM-2026-11-05-TASA",
         "next": "Paso 2 · cierra con 1 cita",
         "validation": "Cita literal contra el fragmento recuperado y fuente oficial.",
-        "answer": "1 cita documental · 1 fuente"
+        "answer": "1 cita documental · 1 fuente",
+        "branches": {
+          "banxico": {
+            "request": "Buscar evidencia sobre la tasa",
+            "return": "1 fragmento · BM-2026-11-05-TASA"
+          },
+          "wdi": {
+            "request": "Consultar indicador WDI",
+            "return": "Sin filas en esta corrida"
+          }
+        }
       },
       "eventos": [
         {"tipo": "entrada", "texto": "Pregunta recibida; herramientas de solo lectura disponibles."},
         {"tipo": "modelo", "texto": "El modelo elige buscar evidencia documental."},
-        {"tipo": "herramienta", "texto": "Banxico devuelve BM-2026-11-05-TASA."},
-        {"tipo": "resultado", "texto": "El fragmento vuelve al modelo; decide si alcanza."},
+        {"tipo": "herramienta", "herramienta": "buscar_evidencia_banxico", "texto": "Banxico devuelve BM-2026-11-05-TASA."},
+        {"tipo": "resultado", "herramienta": "buscar_evidencia_banxico", "texto": "El fragmento vuelve al modelo; decide si alcanza."},
         {"tipo": "validacion", "texto": "Cita literal y fuente verificadas por el servidor."},
         {"tipo": "respuesta", "texto": "Respuesta con 1 afirmación documental."}
       ]
@@ -80,13 +90,23 @@
         "result": "7 filas · el máximo es 2022 = 7.8962761917 % anual",
         "next": "Paso 2 · cierra con 1 cifra",
         "validation": "Indicador, año, valor y unidad contra la fila SQL consultada.",
-        "answer": "1 cifra WDI · 1 fuente"
+        "answer": "1 cifra WDI · 1 fuente",
+        "branches": {
+          "banxico": {
+            "request": "Buscar evidencia en Banxico",
+            "return": "Sin fragmentos en esta corrida"
+          },
+          "wdi": {
+            "request": "Consultar inflación 2019–2025",
+            "return": "2022 · 7.896276 · % anual"
+          }
+        }
       },
       "eventos": [
         {"tipo": "entrada", "texto": "Pregunta recibida; el resultado debe citar una fila."},
         {"tipo": "modelo", "texto": "El modelo elige consultar el indicador WDI."},
-        {"tipo": "herramienta", "texto": "La plantilla SQL devuelve 7 observaciones de inflación."},
-        {"tipo": "resultado", "texto": "El máximo identificado es 2022; el modelo recibe la fila."},
+        {"tipo": "herramienta", "herramienta": "consultar_indicador", "texto": "La plantilla SQL devuelve 7 observaciones de inflación."},
+        {"tipo": "resultado", "herramienta": "consultar_indicador", "texto": "El máximo identificado es 2022; el modelo recibe la fila."},
         {"tipo": "validacion", "texto": "La cifra coincide con la fila y su unidad."},
         {"tipo": "respuesta", "texto": "Respuesta con 1 cifra y su fuente."}
       ]
@@ -132,19 +152,31 @@
       "llamadas_herramientas": 2,
       "pasos": 2,
       "flow": {
-        "llm": "Paso 1 · elige Banxico y WDI",
+        "llm": "Paso 1 · elige Banxico para la tasa",
         "tool": "buscar_evidencia_banxico + consultar_indicador · inflación 2022",
         "result": "1 fragmento de Banxico + 1 fila WDI de 2022",
         "next": "Paso 2 · cierra con dos claims separados",
         "validation": "Cita literal y cifra contra fila, cada una con su fuente.",
-        "answer": "1 cita documental + 1 cifra WDI"
+        "answer": "1 cita documental + 1 cifra WDI",
+        "branches": {
+          "banxico": {
+            "request": "Buscar evidencia sobre la tasa",
+            "return": "1 fragmento · BM-2026-11-05-TASA"
+          },
+          "wdi": {
+            "request": "Consultar inflación de 2022",
+            "return": "2022 · 7.896276 · % anual"
+          }
+        }
       },
       "eventos": [
         {"tipo": "entrada", "texto": "La pregunta menciona dos fuentes; se mantienen separadas."},
-        {"tipo": "modelo", "texto": "El modelo elige Banxico y la serie WDI."},
-        {"tipo": "herramienta", "texto": "Banxico devuelve el fragmento de tasa."},
-        {"tipo": "herramienta", "texto": "WDI devuelve la inflación de 2022."},
-        {"tipo": "resultado", "texto": "Los dos resultados vuelven al modelo."},
+        {"tipo": "modelo", "texto": "El modelo elige Banxico para la tasa."},
+        {"tipo": "herramienta", "herramienta": "buscar_evidencia_banxico", "texto": "Solicita el fragmento de la decisión de tasa."},
+        {"tipo": "resultado", "herramienta": "buscar_evidencia_banxico", "texto": "Regresa 1 fragmento de Banxico al modelo."},
+        {"tipo": "modelo", "texto": "Con la cita recibida, el modelo elige WDI para 2022."},
+        {"tipo": "herramienta", "herramienta": "consultar_indicador", "texto": "Solicita la inflación de 2022 a la serie WDI."},
+        {"tipo": "resultado", "herramienta": "consultar_indicador", "texto": "Regresa la fila WDI de 2022 al modelo."},
         {"tipo": "validacion", "texto": "El servidor valida una cita y una cifra por separado."},
         {"tipo": "respuesta", "texto": "Respuesta con dos fuentes; no se afirma causalidad."}
       ]
@@ -168,13 +200,23 @@
         "result": "Sin coincidencias léxicas en el corpus cargado.",
         "next": "Paso 2 · se abstiene",
         "validation": "No hay claims que publicar; no se inventa una respuesta.",
-        "answer": "Abstención"
+        "answer": "Abstención",
+        "branches": {
+          "banxico": {
+            "request": "Buscar evidencia sobre la capital de Francia",
+            "return": "Sin coincidencias documentales"
+          },
+          "wdi": {
+            "request": "Consultar indicador WDI",
+            "return": "Sin filas en esta corrida"
+          }
+        }
       },
       "eventos": [
         {"tipo": "entrada", "texto": "Pregunta recibida; no se promete una respuesta."},
         {"tipo": "modelo", "texto": "El modelo decide buscar en Banxico."},
-        {"tipo": "herramienta", "texto": "La recuperación léxica no devuelve fragmentos."},
-        {"tipo": "resultado", "texto": "El resultado vacío cambia el paso siguiente."},
+        {"tipo": "herramienta", "herramienta": "buscar_evidencia_banxico", "texto": "La recuperación léxica no devuelve fragmentos."},
+        {"tipo": "resultado", "herramienta": "buscar_evidencia_banxico", "texto": "El resultado vacío cambia el paso siguiente."},
         {"tipo": "parada", "texto": "El modelo se abstiene y no publica afirmaciones."}
       ]
     }
