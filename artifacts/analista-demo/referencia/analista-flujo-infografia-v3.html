@@ -1,0 +1,187 @@
+<!doctype html>
+<html lang="es"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Analista asistido · Infografía interactiva</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f8fbfc;color:#153046;font:15px/1.45 system-ui,sans-serif}main{max-width:640px;margin:auto;padding:18px 12px}h1{margin:0;border-left:4px solid #2784ac;padding-left:10px;font-size:clamp(25px,5vw,38px);letter-spacing:-.04em}p{margin:8px 0 14px}.controls{display:flex;gap:6px;flex-wrap:wrap}button,select{font:inherit;color:inherit;background:white;border:1px solid #9bb3c4;border-radius:6px;padding:6px 8px}button:focus-visible,select:focus-visible{outline:3px solid #6852a4}button:disabled{opacity:.5}svg{width:100%;height:auto;display:block}svg text{fill:#153046;font-weight:650;font-size:18px}.small{font-size:16px}.label{font-size:21px;font-weight:800}.node{stroke-width:1.8}.blue{fill:#e4f3fa;stroke:#3688ad}.green{fill:#e2f5ce;stroke:#528d48}.orange{fill:#fff0d9;stroke:#ad7132}.purple{fill:#eee5fc;stroke:#7854a0}.line{fill:none;stroke:#587487;stroke-width:2;marker-end:url(#arrow)}.back{stroke:#368056;stroke-dasharray:6 3}.stage[data-state=pending]{opacity:.36}.stage[data-state=active] .node{stroke-width:3}.stage[data-state=active] .line{stroke-width:3}.stage[data-state=active] .back{animation:flow 1s linear infinite}@keyframes flow{to{stroke-dashoffset:-18}}@media(prefers-reduced-motion:reduce){.stage[data-state=active] .back{animation:none}}
+
+.stage[data-state=pending]{opacity:.62}
+.stage[data-state=active] .line{stroke:#147db0;stroke-width:3.5}
+.stage[data-state=active] .back{stroke:#168051;animation:none}
+.stage[data-state=active] .node{filter:drop-shadow(0 0 6px #2784ac80)}
+.stage[data-state=transit] .node{opacity:.7}
+.flow-trail{fill:none;stroke:#147db0;stroke-width:4;stroke-linecap:round;pointer-events:none}
+.flow-pulse{fill:white;stroke:#147db0;stroke-width:4;pointer-events:none;filter:drop-shadow(0 0 4px #147db0)}
+.flow-trail.return,.flow-pulse.return{stroke:#168051}
+.source-panel{margin-top:12px;padding:12px;border:1px solid #a0c2ae;border-radius:8px;background:#edf8f1}.source-panel p{margin:8px 0 0}.source-panel button{margin:3px}.source-panel button[aria-pressed=true]{background:#166044;color:white}.source-active .line{stroke:#168051;stroke-width:4}.source-active .node{filter:drop-shadow(0 0 5px #16805180)}.trace-path{fill:none;stroke:#168051;stroke-width:3;stroke-dasharray:5 4;pointer-events:none}
+</style>
+<main><h1>Cómo investiga el Analista</h1><p>Reproducción · Simulación local</p>
+<div class="controls"><select id="scenario" aria-label="Escenario"><option value="mixed">Ambas fuentes</option><option value="banxico">Banxico</option><option value="wdi">Indicador WDI</option><option value="empty">Abstención</option></select><button id="play">Reproducir</button><button id="next">Avanzar</button><button id="reset">Reiniciar</button></div>
+<p id="status" aria-live="polite"></p>
+<svg viewBox="0 0 500 625" role="img" aria-labelledby="diagram"><title id="diagram">La consulta entra al LLM. Las herramientas devuelven evidencia al modelo. El servidor valida la respuesta.</title>
+<defs><marker id="arrow" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L8 4L0 8Z" fill="#587487"/></marker></defs>
+<g id="input" class="stage"><text x="12" y="28" class="small">Consulta</text>
+<rect class="node blue" x="100" y="5" width="120" height="38" rx="7"/><text id="chipA" x="160" y="30" text-anchor="middle">Tasa</text>
+<rect class="node blue" x="230" y="5" width="126" height="38" rx="7"/><text id="chipB" x="293" y="30" text-anchor="middle">Inflación</text>
+<rect class="node green" x="366" y="5" width="100" height="38" rx="7"/><text id="chipC" x="416" y="30" text-anchor="middle">2022</text>
+<path class="line" d="M466 50H105Q91 50 91 65V123"/></g>
+<g id="core" class="stage"><path d="M23 142H10M23 161H10M23 181H10M23 201H10M40 124V112M65 124V112M90 124V112M115 124V112M140 124V112M39 223V235M66 223V235M93 223V235M120 223V235M145 223V235" stroke="#3688ad" fill="none"/>
+<rect class="node blue" x="23" y="124" width="138" height="99" rx="16"/><text x="92" y="165" text-anchor="middle" class="label">LLM</text><text x="92" y="194" text-anchor="middle" class="small">Analista</text></g>
+<g class="stage" id="banRequest"><path class="line" d="M161 148H197Q207 148 207 138V115H267"/><rect class="node blue" x="270" y="92" width="210" height="46" rx="8"/><text x="286" y="121">Buscar en Banxico</text></g>
+<g class="stage" id="banReturn"><path class="line back" d="M375 138V159H164"/><text id="banResult" x="225" y="182" class="small">Evidencia documental</text></g>
+<g class="stage" id="wdiRequest"><path class="line" d="M161 200H267"/><rect class="node blue" x="270" y="192" width="210" height="46" rx="8"/><text x="286" y="221">Consultar WDI</text></g>
+<g class="stage" id="wdiReturn"><path class="line back" d="M375 238V250H176Q160 250 160 235V217"/><text id="wdiResult" x="224" y="275" class="small">Indicador económico</text></g>
+<g class="stage" id="proof"><path class="line" d="M91 235V291Q91 300 104 300H250V321"/><path class="line" d="M250 307H126V338"/><path class="line" d="M250 307H374V338"/>
+<rect class="node green" x="24" y="340" width="204" height="69" rx="8"/><text x="126" y="369" text-anchor="middle">Cita · Banxico</text><text id="proofA" x="126" y="393" text-anchor="middle" class="small">—</text>
+<rect class="node green" x="272" y="340" width="204" height="69" rx="8"/><text x="374" y="369" text-anchor="middle">Dato · WDI</text><text id="proofB" x="374" y="393" text-anchor="middle" class="small">—</text>
+<path class="line" d="M126 409V429Q126 443 142 443H233"/><path class="line" d="M374 409V429Q374 443 358 443H267"/>
+<circle class="node orange" cx="250" cy="443" r="15"/><text x="250" y="449" text-anchor="middle">✓</text>
+<path class="line" d="M250 458V474"/><rect class="node orange" x="150" y="476" width="200" height="48" rx="8"/><text x="250" y="506" text-anchor="middle">Validación</text></g>
+<g class="stage" id="out"><path class="line" d="M250 524V548"/><rect class="node purple" x="68" y="550" width="364" height="63" rx="10"/><text id="outTitle" x="250" y="578" text-anchor="middle" class="label">Desenlace</text><text id="outNote" x="250" y="601" text-anchor="middle" class="small">Pendiente</text></g>
+<g id="sourceRoute" aria-hidden="true"></g></svg>
+<section class="source-panel" id="sourcePanel" hidden>
+<strong>Rastrear evidencia</strong><div>
+<button id="traceBan" aria-pressed="false">Cita de Banxico</button>
+<button id="traceWdi" aria-pressed="false">Indicador WDI</button>
+</div><p id="sourceDetail" aria-live="polite">Elige una fuente para ver su recorrido.</p>
+</section></main>
+<script>
+const byId=id=>document.getElementById(id);
+const cases={mixed:['input','banRequest','banReturn','wdiRequest','wdiReturn','proof','out'],banxico:['input','banRequest','banReturn','proof','out'],wdi:['input','wdiRequest','wdiReturn','proof','out'],empty:['input','banRequest','banReturn','proof','out']};
+const steps={input:'La pregunta entra al modelo.',banRequest:'El LLM solicita evidencia documental.',banReturn:'Banxico devuelve su resultado al LLM.',wdiRequest:'El LLM solicita el indicador de inflación.',wdiReturn:'WDI devuelve su resultado al LLM.',proof:'El servidor revisa la evidencia de la corrida.',out:'La corrida termina.'};
+let selectedSource=null;
+let position=0, progress=1, running=false, frame=null, previous=null, elapsed=0;
+const reduced=matchMedia('(prefers-reduced-motion: reduce)');
+const svg=document.querySelector('svg');
+const ns='http://www.w3.org/2000/svg';
+const overlay=document.createElementNS(ns,'g');
+overlay.setAttribute('aria-hidden','true');
+svg.append(overlay);
+function paint(){
+ overlay.replaceChildren();
+ if(progress>=1||reduced.matches)return;
+ const active=cases[byId('scenario').value][position];
+ const paths=[...byId(active).querySelectorAll('path.line')];
+ const legs=active==='proof'?[0,1,1,2,2,3]:paths.map((_,i)=>i);
+ const groups=Math.max(...legs)+1;
+ paths.forEach((path,i)=>{
+   const part=Math.max(0,Math.min(1,progress*groups-legs[i]));
+   if(part===0)return;
+   const length=path.getTotalLength();
+   const distance=length*part;
+   const returning=path.classList.contains('back')?' return':'';
+   const trail=path.cloneNode();
+   trail.removeAttribute('class');
+   trail.setAttribute('class','flow-trail'+returning);
+   trail.style.markerEnd='none';
+   trail.setAttribute('stroke-dasharray',distance+' '+length);
+   overlay.append(trail);
+   if(part>=1)return;
+   const point=path.getPointAtLength(distance);
+   const dot=document.createElementNS(ns,'circle');
+   dot.setAttribute('class','flow-pulse'+returning);
+   dot.setAttribute('cx',point.x);
+   dot.setAttribute('cy',point.y);
+   dot.setAttribute('r',5);
+   overlay.append(dot);
+ });
+}
+function pause(){
+ running=false;cancelAnimationFrame(frame);previous=null;
+ byId('play').textContent='Reproducir';
+}
+function begin(){
+ position++;progress=0;elapsed=0;render();
+}
+function tick(now){
+ const delta=previous===null?0:Math.min(now-previous,50);
+ previous=now;
+ const duration=cases[byId('scenario').value][position]==='proof'?2000:1000;
+ if(progress<1){
+   progress=reduced.matches?1:Math.min(1,progress+delta/duration);
+   paint();
+   if(progress===1)render();
+ }else{
+   elapsed+=delta;
+   const hold=cases[byId('scenario').value][position].endsWith('Return')?2100:850;
+   if(running&&elapsed>=hold&&position<cases[byId('scenario').value].length-1)begin();
+   else if(!running||position===cases[byId('scenario').value].length-1){pause();return;}
+ }
+ frame=requestAnimationFrame(tick);
+}
+function watch(){cancelAnimationFrame(frame);previous=null;frame=requestAnimationFrame(tick);}
+function render(){
+ const choice=byId('scenario').value, route=cases[choice], active=route[position];
+ const reached=id=>route.indexOf(id)>=0&&(route.indexOf(id)<position||route.indexOf(id)===position&&progress===1);
+ for(const node of document.querySelectorAll('.stage'))node.dataset.state=node.id===active?(progress===1?'active':'transit'):reached(node.id)?'done':'pending';
+ byId('core').dataset.state=progress===1&&['input','banReturn','wdiReturn'].includes(active)?'active':'done';
+ byId('chipA').textContent=choice==='wdi'?'México':'Tasa';
+ byId('chipB').textContent=choice==='empty'?'Próximo año':choice==='banxico'?'Decisión':'Inflación';
+ byId('chipC').textContent=choice==='mixed'||choice==='wdi'?'2022':'Banxico';
+ byId('banResult').textContent=reached('banReturn')?(choice==='empty'?'Sin coincidencias':'1 fragmento recuperado'):'Evidencia documental';
+ byId('wdiResult').textContent=reached('wdiReturn')?'México · 7.8963 % anual':'Indicador económico';
+ byId('proofA').textContent=reached('proof')&&reached('banReturn')&&choice!=='empty'?'1 cita verificable':'—';
+ byId('proofB').textContent=reached('proof')&&reached('wdiReturn')?'2022 · 7.8963 %':'—';
+ byId('outTitle').textContent=reached('out')?(choice==='empty'?'Abstención':'Respuesta con fuentes'):'Desenlace';
+ byId('outNote').textContent=reached('out')?(choice==='empty'?'Evidencia insuficiente':choice==='mixed'?'1 cita documental + 1 indicador':choice==='banxico'?'1 cita documental':'1 indicador WDI'):'Pendiente';
+ byId('status').textContent=(position+1)+' / '+route.length+' · '+steps[active];
+ const hasBan=reached('out')&&reached('banReturn')&&choice!=='empty';
+ const hasWdi=reached('out')&&reached('wdiReturn');
+ byId('sourcePanel').hidden=!hasBan&&!hasWdi;
+ byId('traceBan').hidden=!hasBan;
+ byId('traceWdi').hidden=!hasWdi;
+ if(!hasBan&&!hasWdi)showSource(null);
+ byId('next').disabled=active==='out'&&progress===1;
+ paint();
+}
+function showSource(source){
+ selectedSource=source;
+ byId('traceBan').setAttribute('aria-pressed',String(source==='ban'));
+ byId('traceWdi').setAttribute('aria-pressed',String(source==='wdi'));
+ byId('banReturn').classList.toggle('source-active',source==='ban');
+ byId('wdiReturn').classList.toggle('source-active',source==='wdi');
+ byId('sourceRoute').replaceChildren();
+ byId('sourceDetail').textContent=source==='ban'
+   ?'Banxico · Fragmento BM-2026-11-05-TASA · evidencia documental de la simulación.'
+   :source==='wdi'
+     ?'Banco Mundial · WDI · Inflación de México, 2022 · 7.8963 % anual.'
+     :'Elige una fuente para ver su recorrido.';
+ if(!source)return;
+ const path=document.createElementNS(ns,'path');
+ const route=source==='ban'
+   ?'M250 550V443H126V340V300H91V224L164 159H375V138'
+   :'M250 550V443H374V340V300H91V224H160V250H375V238';
+ path.setAttribute('d',route);
+ path.setAttribute('class','trace-path');
+ byId('sourceRoute').append(path);
+ if(reduced.matches)return;
+ const dot=document.createElementNS(ns,'circle');
+ dot.setAttribute('r','5');
+ dot.setAttribute('class','flow-pulse return');
+ const motion=document.createElementNS(ns,'animateMotion');
+ motion.setAttribute('path',route);
+ motion.setAttribute('dur','1.6s');
+ motion.setAttribute('begin','indefinite');
+ motion.setAttribute('fill','freeze');
+ dot.append(motion);
+ byId('sourceRoute').append(dot);
+ motion.beginElement();
+}
+byId('traceBan').onclick=()=>showSource(selectedSource==='ban'?null:'ban');
+byId('traceWdi').onclick=()=>showSource(selectedSource==='wdi'?null:'wdi');
+function reset(){pause();showSource(null);position=0;progress=1;elapsed=0;render();}
+byId('play').onclick=()=>{
+ if(running){pause();return;}
+ if(byId('next').disabled)reset();
+ running=true;byId('play').textContent='Pausar';
+ if(position===0&&progress===1){progress=0;elapsed=0;}
+ render();watch();
+};
+byId('next').onclick=()=>{
+ pause();
+ if(progress<1){watch();return;}
+ if(!byId('next').disabled){begin();watch();}
+};
+byId('reset').onclick=reset;
+byId('scenario').onchange=reset;
+render();
+</script>

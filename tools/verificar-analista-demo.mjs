@@ -162,34 +162,58 @@ async function geometriaRamas(page) {
       banxico: b('#flow-tool-banxico'),
       wdi: b('#flow-tool-wdi'),
       validation: b('#flow-validation'),
-      answer: b('#flow-answer')
+      answer: b('#flow-answer'),
+      evBanxico: b('#flow-evidence-banxico'),
+      evWdi: b('#flow-evidence-wdi')
     };
   });
 }
 
-async function comprobarConectores(page, width, geometria) {
-  const banRequest = puntos(await dConector(page, 'request-banxico'));
-  const banReturn = puntos(await dConector(page, 'return-banxico'));
-  const wdiRequest = puntos(await dConector(page, 'request-wdi'));
-  const wdiReturn = puntos(await dConector(page, 'return-wdi'));
-  comprobar(banRequest.length >= 2 && wdiRequest.length >= 2, `faltan solicitudes de herramientas a ${width} px`);
-  comprobar(banReturn.length >= 2 && wdiReturn.length >= 2, `faltan retornos de herramientas a ${width} px`);
-  if (banRequest.length < 2 || banReturn.length < 2 || wdiRequest.length < 2 || wdiReturn.length < 2) return;
-  const banInicio = banRequest[0];
-  const banFin = banRequest[banRequest.length - 1];
-  const banRetInicio = banReturn[0];
-  const banRetFin = banReturn[banReturn.length - 1];
-  const wdiInicio = wdiRequest[0];
-  const wdiFin = wdiRequest[wdiRequest.length - 1];
-  comprobar(enBorde(banInicio, geometria.llm) && enBorde(banFin, geometria.banxico), `la solicitud de Banxico no une LLM y herramienta a ${width} px`);
-  comprobar(enBorde(banRetInicio, geometria.banxico) && enBorde(banRetFin, geometria.llm), `el retorno de Banxico no une herramienta y LLM a ${width} px`);
-  comprobar(enBorde(wdiInicio, geometria.llm) && enBorde(wdiFin, geometria.wdi), `la solicitud WDI no une LLM y herramienta a ${width} px`);
-  comprobar(enBorde(wdiReturn[0], geometria.wdi) && enBorde(wdiReturn[wdiReturn.length - 1], geometria.llm), `el retorno WDI no une herramienta y LLM a ${width} px`);
-  const flechas = await page.locator('#flow-canvas .flow-arrow').count();
-  comprobar(flechas === 0, `quedan flechas flotantes a ${width} px`);
-  const etiquetas = await page.locator('.flow-wire-label:not([hidden])').count();
-  comprobar(etiquetas >= 6, `faltan etiquetas junto a los conectores a ${width} px`);
-  comprobar(norm(await page.locator('#flow-wire-request-banxico').innerText()).toLowerCase().includes('solicitud'), `la solicitud de Banxico no está rotulada a ${width} px`);
+async function comprobarConectores(page, width) {
+  const resultado = await page.evaluate(() => {
+    const svg = document.getElementById('flow-svg');
+    const caja = (id) => {
+      const bb = document.getElementById(id).getBBox();
+      return { left: bb.x, right: bb.x + bb.width, top: bb.y, bottom: bb.y + bb.height };
+    };
+    const puntos = (id) => {
+      const path = document.querySelector(`[data-wire="${id}"]`);
+      if (!path) return [];
+      const total = path.getTotalLength();
+      const a = path.getPointAtLength(0);
+      const b = path.getPointAtLength(total);
+      return [[a.x, a.y], [b.x, b.y]];
+    };
+    const borde = (p, b) => {
+      const [x, y] = p;
+      const enX = x >= b.left - 2.5 && x <= b.right + 2.5;
+      const enY = y >= b.top - 2.5 && y <= b.bottom + 2.5;
+      return ((Math.abs(x - b.left) <= 2.5 || Math.abs(x - b.right) <= 2.5) && enY)
+        || ((Math.abs(y - b.top) <= 2.5 || Math.abs(y - b.bottom) <= 2.5) && enX);
+    };
+    const llm = caja('flow-llm');
+    const ban = caja('flow-tool-banxico');
+    const wdi = caja('flow-tool-wdi');
+    const banReq = puntos('request-banxico');
+    const banRet = puntos('return-banxico');
+    const wdiReq = puntos('request-wdi');
+    const wdiRet = puntos('return-wdi');
+    return {
+      paths: banReq.length > 1 && banRet.length > 1 && wdiReq.length > 1 && wdiRet.length > 1,
+      ban: borde(banReq[0], llm) && borde(banReq[banReq.length - 1], ban),
+      banBack: borde(banRet[0], ban) && borde(banRet[banRet.length - 1], llm),
+      wdi: borde(wdiReq[0], llm) && borde(wdiReq[wdiReq.length - 1], wdi),
+      wdiBack: borde(wdiRet[0], wdi) && borde(wdiRet[wdiRet.length - 1], llm),
+      svg: Boolean(svg)
+    };
+  });
+  comprobar(resultado.svg && resultado.paths, `faltan conectores en el SVG a ${width} px`);
+  comprobar(resultado.ban, `la solicitud de Banxico no une LLM y herramienta a ${width} px`);
+  comprobar(resultado.banBack, `el retorno de Banxico no une herramienta y LLM a ${width} px`);
+  comprobar(resultado.wdi, `la solicitud WDI no une LLM y herramienta a ${width} px`);
+  comprobar(resultado.wdiBack, `el retorno WDI no une herramienta y LLM a ${width} px`);
+  comprobar((await page.locator('#flow-canvas .flow-arrow').count()) === 0, `quedan flechas flotantes a ${width} px`);
+  comprobar((await page.locator('#flow-svg').count()) === 1, `el lienzo SVG no está presente a ${width} px`);
 }
 
 /* ------------------------------------------------------------ tablero directo */
@@ -228,11 +252,11 @@ for (const width of [1440, 676, 390]) {
   comprobar(await page.locator('#separation-note').isVisible(), 'Ambas: falta la separación explícita de fuentes');
   comprobar((await page.locator('#documental-claims').innerText()).includes('BM-2026-11-05-TASA'), 'Ambas: falta el chunk documental');
   comprobar((await page.locator('#numeric-rows').innerText()).includes('FP.CPI.TOTL.ZG'), 'Ambas: falta el indicador WDI');
-  comprobar((await page.locator('#flow-tool-title').innerText()).includes('Banxico'), 'Ambas: el flujo no muestra Banxico');
-  comprobar((await page.locator('#flow-tool-title').innerText()).includes('WDI'), 'Ambas: el flujo no muestra WDI');
-  const evidencia = await page.locator('#flow-evidence-detail').innerText();
+  comprobar((await page.locator('#flow-tool-banxico-state').textContent()).includes('evidencia'), 'Ambas: Banxico no queda como evidencia');
+  comprobar((await page.locator('#flow-tool-wdi-state').textContent()).includes('evidencia'), 'Ambas: WDI no queda como evidencia');
+  const evidencia = `${await page.locator('#flow-evidence-banxico-text').textContent()} ${await page.locator('#flow-evidence-wdi-text').textContent()}`;
   comprobar(evidencia.includes('Tasa 6.25%') && evidencia.includes('Inflación 2022'), 'Ambas: el LLM no muestra ambas evidencias');
-  comprobar((await page.locator('#flow-answer-title').innerText()).includes('Respuesta de la simulación'), 'Ambas: el desenlace no se identifica como simulación');
+  comprobar((await page.locator('#flow-answer-title').textContent()).includes('Respuesta de la simulación'), 'Ambas: el desenlace no se identifica como simulación');
   comprobar((await page.locator('#flow-provenance .flow-prov-trace').count()) === 2, 'Ambas: faltan las dos procedencias en el desenlace');
   const rutas = await page.evaluate(() => window.__analistaDemo.state.reproduction.steps.map((paso) => paso.route));
   comprobar(rutas.indexOf('return-banxico') < rutas.indexOf('request-wdi'), `Ambas: Banxico no regresa antes de WDI a ${width} px`);
@@ -240,21 +264,12 @@ for (const width of [1440, 676, 390]) {
   await capturar(page, `mixto-final-${width}.png`);
 
   const cajas = await geometriaRamas(page);
-  if (width === 1440) {
-    comprobar(Math.abs(cajas.banxico.top - cajas.llm.top) <= 3 && cajas.banxico.left < cajas.llm.left && cajas.llm.left < cajas.wdi.left, '1440: las herramientas no flanquean al LLM');
-  } else if (width === 676) {
-    comprobar(cajas.llm.top < cajas.banxico.top && Math.abs(cajas.banxico.top - cajas.wdi.top) <= 2 && cajas.banxico.left < cajas.wdi.left, '676: no hay dos niveles con las ramas debajo del LLM');
-  } else {
-    comprobar(cajas.llm.top < cajas.banxico.top && cajas.banxico.top < cajas.wdi.top, '390: las herramientas no están apiladas');
-    comprobar(cajas.banxico.width < cajas.llm.width && cajas.wdi.width < cajas.llm.width, '390: las herramientas no dejan carriles de conexión');
-  }
-  comprobar(
-    width === 1440
-      ? Math.abs(cajas.validation.top - cajas.answer.top) <= 3 && cajas.validation.left < cajas.answer.left
-      : cajas.validation.top >= cajas.banxico.bottom && cajas.answer.top >= cajas.validation.bottom,
-    `${width}: validación y desenlace no quedan colocados correctamente`
-  );
-  await comprobarConectores(page, width, cajas);
+  comprobar(cajas.llm.right <= cajas.banxico.left + 1 && cajas.llm.right <= cajas.wdi.left + 1, `${width}: el chip LLM no queda a la izquierda de las herramientas`);
+  comprobar(cajas.banxico.left <= cajas.wdi.left + 1 && cajas.banxico.top < cajas.wdi.top, `${width}: Banxico y WDI no conservan el orden vertical a la derecha`);
+  comprobar(Math.abs(cajas.evBanxico.top - cajas.evWdi.top) <= 2 && cajas.evBanxico.left < cajas.evWdi.left, `${width}: las dos evidencias no están en el mismo nivel`);
+  comprobar(cajas.validation.top >= Math.max(cajas.evBanxico.bottom, cajas.evWdi.bottom), `${width}: la validación no converge debajo de las evidencias`);
+  comprobar(cajas.answer.top >= cajas.validation.bottom, `${width}: el desenlace no queda debajo de la validación`);
+  await comprobarConectores(page, width);
 
   await page.click('#flow-reset');
   await avanzarHasta(page, 3);
@@ -264,18 +279,19 @@ for (const width of [1440, 676, 390]) {
   const transito = await page.evaluate(() => ({
     texto: document.querySelector('#flow-progress').textContent,
     arrived: window.__analistaDemo.state.reproduction.arrived,
-    inbound: document.querySelector('#flow-inbound').dataset.state,
-    evidencia: document.querySelector('#flow-evidence-detail').innerText,
+    inbound: document.querySelector('#flow-llm-state').textContent,
+    evidencia: document.querySelector('#flow-evidence-banxico-text').textContent,
     wdi: document.querySelector('#flow-tool-wdi').dataset.state,
     answer: document.querySelector('#flow-answer-title').textContent
   }));
   comprobar(transito.texto.includes('en tránsito') && !transito.arrived, `la pausa no congela el pulso a ${width} px`);
-  comprobar(transito.inbound !== 'active', `la entrada al LLM se ilumina antes de llegar a ${width} px`);
+  comprobar(transito.inbound.includes('Espera Banxico'), `el chip no indica el retorno en tránsito a ${width} px`);
   comprobar(!transito.evidencia.includes('Tasa 6.25%'), `la evidencia aparece antes de llegar a ${width} px`);
   comprobar(transito.wdi !== 'available', `WDI se habilita antes del retorno de Banxico a ${width} px`);
   comprobar(transito.answer === 'Pendiente', `el desenlace aparece antes de tiempo a ${width} px`);
   comprobar((await page.locator('.flow-pulse-dot').count()) === 1, `no hay pulso visible durante el retorno a ${width} px`);
   comprobar((await page.locator('.flow-pulse-dot').getAttribute('class')).includes('green'), `el retorno no usa pulso verde a ${width} px`);
+  comprobar((await page.locator('#flow-wire-return-banxico').textContent()).includes('En tránsito'), `el retorno no rotula el tránsito a ${width} px`);
   const progresoPausa = await page.evaluate(() => window.__analistaDemo.state.reproduction.progress);
   await page.waitForTimeout(450);
   comprobar(Math.abs((await page.evaluate(() => window.__analistaDemo.state.reproduction.progress)) - progresoPausa) < 0.01, `la pausa no congela el pulso a ${width} px`);
@@ -283,17 +299,18 @@ for (const width of [1440, 676, 390]) {
 
   await page.click('#flow-play');
   const llegadaMs = Date.now();
-  await page.waitForFunction(() => document.querySelector('#flow-evidence-detail').innerText.includes('Tasa 6.25%'), null, { timeout: 6000 });
+  await page.waitForFunction(() => document.querySelector('#flow-evidence-banxico-text').textContent.includes('Tasa 6.25%'), null, { timeout: 6000 });
   const llegada = await page.evaluate(() => ({
-    inbound: document.querySelector('#flow-inbound').dataset.state,
+    inbound: document.querySelector('#flow-llm-state').textContent,
     wdi: document.querySelector('#flow-tool-wdi').dataset.state,
     answer: document.querySelector('#flow-answer-title').textContent,
-    evidence: document.querySelector('#flow-evidence-detail').innerText
+    evidence: document.querySelector('#flow-evidence-banxico-text').textContent
   }));
-  comprobar(llegada.inbound === 'active', `la llegada no ilumina la entrada del LLM a ${width} px`);
+  comprobar(llegada.inbound.includes('Recibe Banxico'), `la llegada no ilumina la entrada del LLM a ${width} px`);
   comprobar(llegada.wdi === 'available', `WDI no queda disponible tras Banxico a ${width} px`);
   comprobar(llegada.answer === 'Pendiente', `el desenlace no espera a WDI a ${width} px`);
   comprobar(!llegada.evidence.includes('Inflación 2022'), `la cifra WDI aparece antes de su retorno a ${width} px`);
+  comprobar((await page.locator('#flow-wire-return-banxico').textContent()).includes('6.25'), `el dato recibido no aparece junto al retorno a ${width} px`);
   await capturar(page, `mixto-evidencia-${width}.png`);
   await page.waitForFunction(() => window.__analistaDemo.state.reproduction.index >= 4, null, { timeout: 5000 });
   const espera = Date.now() - llegadaMs;
@@ -304,20 +321,21 @@ for (const width of [1440, 676, 390]) {
     titulo: document.querySelector('#flow-answer-title').textContent,
     texto: document.querySelector('#flow-answer-text').textContent,
     prov: document.querySelector('#flow-provenance').innerText,
-    evidencia: document.querySelector('#flow-evidence-detail').innerText
+    evidencia: document.querySelector('#flow-evidence-banxico-text').textContent
   }));
   comprobar(final.titulo === 'Respuesta de la simulación', `el desenlace final no se identifica como simulación a ${width} px`);
   comprobar(final.texto.includes('Banxico'), `el desenlace no muestra la respuesta a ${width} px`);
   const provFinal = norm(final.prov).toLowerCase();
   comprobar(provFinal.includes('banxico') && provFinal.includes('wdi') && provFinal.includes('tasa 6.25%') && provFinal.includes('inflación 2022'), `faltan procedencias separadas a ${width} px`);
   comprobar(final.evidencia.includes('BM-2026-11-05-TASA') === false, `el identificador técnico sigue en el diagrama a ${width} px`);
+  comprobar((await page.locator('#flow-wire-return-wdi').textContent()).includes('7.90'), `el dato WDI no aparece junto al retorno a ${width} px`);
 
   await page.click('#flow-provenance [data-trace-claim="banxico"]');
   await page.waitForTimeout(200);
   const rastreo = await page.evaluate(() => ({
     trace: document.querySelector('#flow-canvas').dataset.trace,
-    ban: getComputedStyle(document.querySelector('.flow-wire-group[data-wire="request-banxico"]')).opacity,
-    wdi: getComputedStyle(document.querySelector('.flow-wire-group[data-wire="request-wdi"]')).opacity,
+    ban: getComputedStyle(document.querySelector('[data-wire="request-banxico"]')).opacity,
+    wdi: getComputedStyle(document.querySelector('[data-wire="request-wdi"]')).opacity,
     banTool: getComputedStyle(document.querySelector('#flow-tool-banxico')).opacity,
     wdiTool: getComputedStyle(document.querySelector('#flow-tool-wdi')).opacity,
     panelVisible: !document.querySelector('#flow-source-panel').hidden,
@@ -338,8 +356,8 @@ for (const width of [1440, 676, 390]) {
   await page.waitForTimeout(200);
   const rastreoWdi = await page.evaluate(() => ({
     trace: document.querySelector('#flow-canvas').dataset.trace,
-    ban: getComputedStyle(document.querySelector('.flow-wire-group[data-wire="return-banxico"]')).opacity,
-    wdi: getComputedStyle(document.querySelector('.flow-wire-group[data-wire="return-wdi"]')).opacity,
+    ban: getComputedStyle(document.querySelector('[data-wire="return-banxico"]')).opacity,
+    wdi: getComputedStyle(document.querySelector('[data-wire="return-wdi"]')).opacity,
     detalle: document.querySelector('#flow-source-detail').innerText,
     banPanel: getComputedStyle(document.querySelector('#documental-panel')).opacity,
     wdiPanel: getComputedStyle(document.querySelector('#numeric-panel')).opacity
@@ -363,7 +381,7 @@ for (const width of [1440, 676, 390]) {
     index: window.__analistaDemo.state.reproduction.index,
     arrived: window.__analistaDemo.state.reproduction.arrived,
     progress: document.querySelector('#flow-progress').textContent,
-    evidence: document.querySelector('#flow-evidence-detail').innerText
+    evidence: document.querySelector('#flow-evidence-banxico-text').textContent
   }));
   comprobar(reinicio.index === -1 && reinicio.arrived && reinicio.progress.includes('Sin iniciar'), `el reinicio no vuelve al inicio a ${width} px`);
   comprobar(!reinicio.evidence.includes('Tasa 6.25%'), `el reinicio no limpia la evidencia a ${width} px`);
@@ -378,9 +396,11 @@ for (const width of [1440, 676, 390]) {
   comprobar(!(await page.locator('#numeric-wrap').isVisible()), 'Abstención: la tabla WDI no debería mostrarse');
   comprobar(!(await page.locator('#separation-note').isVisible()), 'Abstención: no debería mostrar la nota de dos fuentes');
   comprobar((await page.locator('#flow-answer').getAttribute('data-state')) === 'abstain', 'Abstención: el desenlace no está en ámbar');
-  comprobar((await page.locator('#flow-answer-title').innerText()).trim() === 'Abstención', 'Abstención: el desenlace no se titula Abstención');
-  comprobar((await page.locator('#flow-answer-text').innerText()).includes('Francia'), 'Abstención: falta el motivo observado en el desenlace');
-  comprobar((await page.locator('#flow-validation-text').innerText()).includes('No hay claims'), 'Abstención: falta la validación sin claims');
+  comprobar((await page.locator('#flow-answer-title').textContent()).trim() === 'Abstención', 'Abstención: el desenlace no se titula Abstención');
+  const motivoAbstencion = `${await page.locator('#flow-answer-text').textContent()} ${await page.locator('#flow-answer-text-2').textContent()}`;
+  comprobar(motivoAbstencion.includes('Francia'), 'Abstención: falta el motivo observado en el desenlace');
+  const evidenciaAbstencion = (await page.locator('#flow-evidence-banxico-text').textContent()).trim();
+  comprobar(evidenciaAbstencion === '—' || evidenciaAbstencion.includes('Sin coincidencias'), 'Abstención: no debería mostrar una cita documental');
   comprobar((await page.locator('#flow-provenance').isHidden()), 'Abstención: no debería mostrar procedencias');
   await sinDesborde(page, width);
   await capturar(page, `abstencion-${width}.png`);
@@ -396,13 +416,14 @@ for (const width of [1440, 676, 390]) {
   const { page } = entorno;
   await ejecutarEjemplo(page, 'ambas');
   await page.click('#flow-reset');
-  const antes = await dConector(page, 'request-banxico');
+  const antes = await page.evaluate(() => document.querySelector('#flow-svg').getBoundingClientRect().width);
   await page.setViewportSize({ width: 1200, height: 1000 });
   await page.waitForTimeout(500);
-  const despues = await dConector(page, 'request-banxico');
-  comprobar(antes !== despues && despues.length > 0, 'los conectores no se recalculan al cambiar el ancho');
+  const despues = await page.evaluate(() => document.querySelector('#flow-svg').getBoundingClientRect().width);
+  comprobar(antes !== despues && despues > 0, 'el SVG no se adapta al cambiar el ancho');
   const cajas = await geometriaRamas(page);
-  await comprobarConectores(page, 1200, cajas);
+  comprobar(cajas.llm.right <= cajas.banxico.left + 1 && cajas.banxico.top < cajas.wdi.top, '1200: la composición del SVG cambió al redimensionar');
+  await comprobarConectores(page, 1200);
   await cerrar(entorno);
 }
 
@@ -445,7 +466,7 @@ for (const width of [1440, 676, 390]) {
   await page.click('#api-button');
   await page.waitForFunction(() => document.body.dataset.mode === 'real');
   comprobar(norm(await page.locator('#mode-badge').innerText()) === 'RESPUESTA REAL', 'API: no distingue respuesta real');
-  comprobar((await page.locator('#flow-answer-title').innerText()) === 'Respuesta publicada', 'API: el desenlace real no se identifica como respuesta publicada');
+  comprobar((await page.locator('#flow-answer-title').textContent()) === 'Respuesta publicada', 'API: el desenlace real no se identifica como respuesta publicada');
   comprobar(await page.locator('#flow-sim-label').isHidden(), 'API: no debería mostrar simulación local');
   comprobar(await page.locator('#reproduction-label').isVisible(), 'API: falta la etiqueta de reproducción');
   comprobar((await page.locator('#documental-count').innerText()).trim() === '1', 'API: falta la cita de la respuesta real');
@@ -524,7 +545,7 @@ async function comprobarFicha(width) {
 
   const recorte = await frame.evaluate(() => {
     const canvas = document.querySelector('#flow-canvas').getBoundingClientRect();
-    const nodos = [...document.querySelectorAll('#flow-canvas .flow-block, #flow-canvas .flow-llm, #flow-canvas .flow-tool-card, #flow-canvas .flow-wire-label:not([hidden])')];
+    const nodos = [...document.querySelectorAll('#flow-input, #flow-llm, #flow-tool-banxico, #flow-tool-wdi, #flow-evidence-banxico, #flow-evidence-wdi, #flow-validation, #flow-answer, #flow-canvas .wire-caption:not([hidden])')];
     const fuera = nodos.filter((nodo) => {
       const r = nodo.getBoundingClientRect();
       return r.left < canvas.left - 1 || r.right > canvas.right + 1 || r.top < canvas.top - 1 || r.bottom > canvas.bottom + 1;
@@ -548,24 +569,32 @@ async function comprobarFicha(width) {
       const r = document.querySelector(id).getBoundingClientRect();
       return { left: r.left, right: r.right, top: r.top, bottom: r.bottom, width: r.width };
     };
-    return { llm: b('#flow-llm'), banxico: b('#flow-tool-banxico'), wdi: b('#flow-tool-wdi'), validation: b('#flow-validation'), answer: b('#flow-answer') };
-  });
-  if (iframeWidth >= 560) {
-    comprobar(cajas.llm.top < cajas.banxico.top && Math.abs(cajas.banxico.top - cajas.wdi.top) <= 2, `Ficha ${width}: no usa dos niveles`);
-  } else {
-    comprobar(cajas.banxico.top < cajas.wdi.top, `Ficha ${width}: no apila las herramientas`);
-  }
-  const conectoresFicha = await frame.evaluate(() => {
-    const canvas = document.querySelector('#flow-canvas').getBoundingClientRect();
-    const caja = (id) => {
-      const r = document.querySelector(id).getBoundingClientRect();
-      return { left: r.left - canvas.left, right: r.right - canvas.left, top: r.top - canvas.top, bottom: r.bottom - canvas.top };
+    return {
+      llm: b('#flow-llm'),
+      banxico: b('#flow-tool-banxico'),
+      wdi: b('#flow-tool-wdi'),
+      evBanxico: b('#flow-evidence-banxico'),
+      evWdi: b('#flow-evidence-wdi'),
+      validation: b('#flow-validation'),
+      answer: b('#flow-answer')
     };
-    const puntos = (d) => {
-      const n = String(d || '').match(/-?\d+(?:\.\d+)?/g) || [];
-      const out = [];
-      for (let i = 0; i + 1 < n.length; i += 2) out.push([Number(n[i]), Number(n[i + 1])]);
-      return out;
+  });
+  comprobar(cajas.llm.right <= cajas.banxico.left + 1, `Ficha ${width}: el chip LLM no queda a la izquierda de las herramientas`);
+  comprobar(cajas.banxico.left <= cajas.wdi.left + 1 && cajas.banxico.top < cajas.wdi.top, `Ficha ${width}: las herramientas perdieron su orden`);
+  comprobar(Math.abs(cajas.evBanxico.top - cajas.evWdi.top) <= 2 && cajas.evBanxico.left < cajas.evWdi.left, `Ficha ${width}: las evidencias no están en el mismo nivel`);
+  comprobar(cajas.validation.top >= Math.max(cajas.evBanxico.bottom, cajas.evWdi.bottom) && cajas.answer.top >= cajas.validation.bottom, `Ficha ${width}: validación o desenlace no convergen debajo`);
+  const conectoresFicha = await frame.evaluate(() => {
+    const caja = (id) => {
+      const bb = document.getElementById(id).getBBox();
+      return { left: bb.x, right: bb.x + bb.width, top: bb.y, bottom: bb.y + bb.height };
+    };
+    const puntos = (id) => {
+      const path = document.querySelector(`[data-wire="${id}"]`);
+      if (!path) return [];
+      const total = path.getTotalLength();
+      const a = path.getPointAtLength(0);
+      const b = path.getPointAtLength(total);
+      return [[a.x, a.y], [b.x, b.y]];
     };
     const borde = (p, b) => {
       const [x, y] = p;
@@ -574,14 +603,13 @@ async function comprobarFicha(width) {
       return ((Math.abs(x - b.left) <= 2.5 || Math.abs(x - b.right) <= 2.5) && enY)
         || ((Math.abs(y - b.top) <= 2.5 || Math.abs(y - b.bottom) <= 2.5) && enX);
     };
-    const llm = caja('#flow-llm');
-    const ban = caja('#flow-tool-banxico');
-    const wdi = caja('#flow-tool-wdi');
-    const path = (id) => document.querySelector(`.flow-wire-group[data-wire="${id}"] .flow-wire`)?.getAttribute('d') || '';
-    const banReq = puntos(path('request-banxico'));
-    const banRet = puntos(path('return-banxico'));
-    const wdiReq = puntos(path('request-wdi'));
-    const wdiRet = puntos(path('return-wdi'));
+    const llm = caja('flow-llm');
+    const ban = caja('flow-tool-banxico');
+    const wdi = caja('flow-tool-wdi');
+    const banReq = puntos('request-banxico');
+    const banRet = puntos('return-banxico');
+    const wdiReq = puntos('request-wdi');
+    const wdiRet = puntos('return-wdi');
     return banReq.length > 1 && banRet.length > 1 && wdiReq.length > 1 && wdiRet.length > 1
       && borde(banReq[0], llm) && borde(banReq[banReq.length - 1], ban)
       && borde(banRet[0], ban) && borde(banRet[banRet.length - 1], llm)
@@ -599,13 +627,13 @@ async function comprobarFicha(width) {
   await frame.click('#flow-pause');
   const pausa = await frame.evaluate(() => ({
     texto: document.querySelector('#flow-progress').textContent,
-    evidencia: document.querySelector('#flow-evidence-detail').innerText
+    evidencia: document.querySelector('#flow-evidence-banxico-text').textContent
   }));
   comprobar(pausa.texto.includes('en tránsito') && !pausa.evidencia.includes('Tasa 6.25%'), `Ficha ${width}: la pausa no detiene el primer retorno`);
   if (width === 676) await pagina.screenshot({ path: path.join(SALIDA, 'ficha-676-retorno.png'), fullPage: true });
   await frame.click('#flow-play');
-  await frame.waitForFunction(() => document.querySelector('#flow-evidence-detail').innerText.includes('Tasa 6.25%'), null, { timeout: 7000 });
-  comprobar((await frame.locator('#flow-inbound').getAttribute('data-state')) === 'active', `Ficha ${width}: la entrada no se ilumina`);
+  await frame.waitForFunction(() => document.querySelector('#flow-evidence-banxico-text').textContent.includes('Tasa 6.25%'), null, { timeout: 7000 });
+  comprobar((await frame.locator('#flow-llm-state').textContent()).includes('Recibe Banxico'), `Ficha ${width}: la entrada no se ilumina`);
   for (let i = 0; i < 14; i += 1) {
     const estado = await frame.evaluate(() => ({
       index: window.__analistaDemo.state.reproduction.index,
@@ -630,11 +658,11 @@ async function comprobarFicha(width) {
     await frame.waitForTimeout(300);
     comprobar(await frame.locator('#flow-source-panel').isVisible(), 'Ficha 676: el rastreo no muestra la procedencia');
     await pagina.screenshot({ path: path.join(SALIDA, 'ficha-676-rastreo.png'), fullPage: true });
-    const antes = await frame.evaluate(() => document.querySelector('.flow-wire-group[data-wire="request-banxico"] .flow-wire')?.getAttribute('d'));
+    const antes = await frame.evaluate(() => document.querySelector('#flow-svg').getBoundingClientRect().width);
     await pagina.setViewportSize({ width: 900, height: 1000 });
     await pagina.waitForTimeout(700);
-    const despues = await frame.evaluate(() => document.querySelector('.flow-wire-group[data-wire="request-banxico"] .flow-wire')?.getAttribute('d'));
-    comprobar(antes !== despues && Boolean(despues), 'Ficha 676: los conectores no se recalculan al redimensionar el iframe');
+    const despues = await frame.evaluate(() => document.querySelector('#flow-svg').getBoundingClientRect().width);
+    comprobar(antes !== despues && despues > 0, 'Ficha 676: el SVG no se adapta al redimensionar el iframe');
     const desbordeResize = await frame.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
     comprobar(desbordeResize <= 1, `Ficha tras redimensionar: desborde ${desbordeResize} px`);
   }

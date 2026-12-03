@@ -83,82 +83,100 @@
     <span class="flow-progress" id="flow-progress" aria-live="polite">Sin corrida</span>
     <span class="flow-sim-label" id="flow-sim-label" hidden>Simulación local</span>
   </div>
-  <div class="flow-diagram" id="flow-canvas" aria-live="polite">
-    <svg class="flow-wires" id="flow-wires" aria-hidden="true" focusable="false"></svg>
+  <div class="flow-figure" id="flow-canvas" aria-live="polite">
+    <svg id="flow-svg" class="flow-svg" viewBox="0 0 480 640" role="img" aria-labelledby="flow-svg-title">
+      <title id="flow-svg-title">La consulta entra al LLM; Banxico y WDI devuelven evidencia; el servidor valida y publica el desenlace.</title>
+      <desc>Diagrama de flujo con solicitudes azules hacia las herramientas, retornos verdes hacia el LLM, dos evidencias que convergen en validación y un desenlace final.</desc>
+      <defs>
+        <marker id="arrow-blue" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L8 4L0 8Z" fill="#147db0"/></marker>
+        <marker id="arrow-green" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L8 4L0 8Z" fill="#168051"/></marker>
+        <marker id="arrow-amber" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L8 4L0 8Z" fill="#ad7132"/></marker>
+        <marker id="arrow-purple" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L8 4L0 8Z" fill="#7854a0"/></marker>
+      </defs>
 
-    <div class="flow-question-lane">
-      <article class="flow-block flow-question" id="flow-input" data-state="idle">
-        <span class="flow-kicker">01 · ENTRADA</span>
-        <b id="flow-input-title">Pregunta de la corrida</b>
-        <small id="flow-input-text">Selecciona un ejemplo o escribe una pregunta.</small>
-      </article>
-    </div>
+      <g class="flow-convergence" aria-hidden="true">
+        <path d="M93 222V250L125 300" />
+        <path d="M93 250L355 300" />
+        <path d="M125 378L240 430" marker-end="url(#arrow-amber)" />
+        <path d="M355 378L240 430" />
+        <path d="M240 476V510" marker-end="url(#arrow-purple)" />
+      </g>
 
-    <div class="flow-main">
-      <article class="flow-tool-card" id="flow-tool-banxico" data-tool="buscar_evidencia_banxico" data-state="idle">
-        <div class="flow-tool-head">
-          <span class="flow-tool-mark">BANXICO</span>
-          <span class="flow-tool-state" id="flow-tool-banxico-state">En espera</span>
-        </div>
-        <b>Evidencia de Banxico</b>
-        <small>Fragmento literal con fuente.</small>
-      </article>
+      <g class="flow-wire-paths">
+        <path id="wire-input" class="flow-wire request" data-wire="input" data-state="idle" d="M401 48V74H93V118" marker-end="url(#arrow-blue)" />
+        <path id="wire-request-banxico" class="flow-wire request" data-wire="request-banxico" data-state="idle" d="M168 138H205Q216 138 216 127V109H238" marker-end="url(#arrow-blue)" />
+        <path id="wire-return-banxico" class="flow-wire return" data-wire="return-banxico" data-state="idle" d="M238 130H196Q184 130 184 142V160H168" marker-end="url(#arrow-green)" />
+        <path id="wire-request-wdi" class="flow-wire request" data-wire="request-wdi" data-state="idle" d="M168 199H238" marker-end="url(#arrow-blue)" />
+        <path id="wire-return-wdi" class="flow-wire return" data-wire="return-wdi" data-state="idle" d="M238 214H188Q176 214 176 202V188H168" marker-end="url(#arrow-green)" />
+        <path id="wire-validation" class="flow-wire validation" data-wire="validation" data-state="idle" d="M240 300V430" marker-end="url(#arrow-amber)" />
+        <path id="wire-outcome" class="flow-wire outcome" data-wire="outcome" data-state="idle" d="M240 476V510" marker-end="url(#arrow-purple)" />
+      </g>
 
-      <article class="flow-llm" id="flow-llm" data-state="idle">
-        <div class="flow-llm-head">
-          <span class="flow-node-mark">LLM</span>
-          <span class="flow-llm-role">NÚCLEO DE DECISIÓN</span>
-        </div>
-        <b id="flow-llm-title">Modelo analista</b>
-        <small id="flow-llm-text">Recibe evidencia y decide la siguiente fuente.</small>
-        <div class="flow-inbound" id="flow-inbound" data-state="idle" data-branch="">
-          <span class="flow-kicker">EVIDENCIA RECIBIDA</span>
-          <b id="flow-inbound-title">Sin evidencia todavía</b>
-          <div class="flow-evidence-detail" id="flow-evidence-detail">
-            <p class="flow-evidence-empty">La evidencia aparece aquí al regresar de una herramienta.</p>
-          </div>
-        </div>
-        <div class="flow-decision">
-          <span class="flow-kicker">PASO ACTUAL</span>
-          <b id="flow-next-title">Pendiente de decisión</b>
-          <small id="flow-next-text">La siguiente fuente aparece al recibir evidencia.</small>
-        </div>
-        <p class="flow-inuse"><span>En uso</span> <b id="flow-tool-title">Ninguna todavía</b></p>
-      </article>
+      <text x="14" y="9" class="micro">Consulta</text>
+      <g id="flow-input" class="flow-node flow-input" data-state="idle">
+        <rect x="78" y="14" width="112" height="34" rx="8" class="chip blue" />
+        <text id="flow-chip-a" x="134" y="36" class="chip-label" text-anchor="middle">Consulta</text>
+        <rect x="198" y="14" width="130" height="34" rx="8" class="chip blue" />
+        <text id="flow-chip-b" x="263" y="36" class="chip-label" text-anchor="middle">Analista</text>
+        <rect x="336" y="14" width="130" height="34" rx="8" class="chip green" />
+        <text id="flow-chip-c" x="401" y="36" class="chip-label" text-anchor="middle">—</text>
+      </g>
 
-      <article class="flow-tool-card" id="flow-tool-wdi" data-tool="consultar_indicador" data-state="idle">
-        <div class="flow-tool-head">
-          <span class="flow-tool-mark">WDI</span>
-          <span class="flow-tool-state" id="flow-tool-wdi-state">En espera</span>
-        </div>
-        <b>Indicador WDI</b>
-        <small>Fila anual con valor y unidad.</small>
-      </article>
-    </div>
+      <g id="flow-llm" class="flow-node flow-llm" data-state="idle">
+        <rect x="14" y="118" width="154" height="104" rx="14" class="node blue" />
+        <text x="91" y="156" class="node-title" text-anchor="middle">LLM</text>
+        <text x="91" y="181" class="node-sub" text-anchor="middle">Analista</text>
+        <text id="flow-llm-state" x="91" y="202" class="node-state" text-anchor="middle">En espera</text>
+      </g>
 
-    <div class="flow-terminal">
-      <article class="flow-block flow-validation" id="flow-validation" data-state="idle">
-        <span class="flow-kicker">04 · VALIDACIÓN</span>
-        <b>Servidor</b>
-        <small id="flow-validation-text">Cita y cifra contrastadas con su fuente.</small>
-      </article>
+      <g id="flow-tool-banxico" class="flow-node flow-tool" data-tool="buscar_evidencia_banxico" data-trace-claim="banxico" data-state="idle" role="button" tabindex="0" aria-label="Rastrear la evidencia de Banxico">
+        <rect x="238" y="82" width="226" height="54" rx="9" class="node blue" />
+        <text x="252" y="107" class="tool-title">Banxico</text>
+        <text id="flow-tool-banxico-state" x="252" y="125" class="node-state">En espera</text>
+      </g>
 
-      <article class="flow-block flow-answer" id="flow-answer" data-state="idle">
-        <span class="flow-kicker">05 · DESENLACE</span>
-        <b id="flow-answer-title">Pendiente</b>
-        <small id="flow-answer-text">La respuesta aparece al cerrar la corrida.</small>
-        <div class="flow-provenance" id="flow-provenance" hidden></div>
-      </article>
-    </div>
+      <g id="flow-tool-wdi" class="flow-node flow-tool" data-tool="consultar_indicador" data-trace-claim="wdi" data-state="idle" role="button" tabindex="0" aria-label="Rastrear la cifra WDI">
+        <rect x="238" y="172" width="226" height="54" rx="9" class="node blue" />
+        <text x="252" y="197" class="tool-title">WDI</text>
+        <text id="flow-tool-wdi-state" x="252" y="215" class="node-state">En espera</text>
+      </g>
 
-    <div class="flow-wire-label" id="flow-wire-input" data-wire="input" data-state="idle" hidden></div>
-    <div class="flow-wire-label" id="flow-wire-request-banxico" data-wire="request-banxico" data-state="idle" hidden></div>
-    <div class="flow-wire-label" id="flow-wire-return-banxico" data-wire="return-banxico" data-state="idle" hidden></div>
-    <div class="flow-wire-label" id="flow-wire-request-wdi" data-wire="request-wdi" data-state="idle" hidden></div>
-    <div class="flow-wire-label" id="flow-wire-return-wdi" data-wire="return-wdi" data-state="idle" hidden></div>
-    <div class="flow-wire-label" id="flow-wire-validation" data-wire="validation" data-state="idle" hidden></div>
-    <div class="flow-wire-label" id="flow-wire-outcome" data-wire="outcome" data-state="idle" hidden></div>
+      <g id="flow-evidence-banxico" class="flow-node flow-evidence" data-trace-claim="banxico" data-state="idle" role="button" tabindex="0" aria-label="Rastrear la cita de Banxico">
+        <rect x="16" y="300" width="214" height="78" rx="9" class="node green" />
+        <text x="30" y="326" class="evidence-title">Cita · Banxico</text>
+        <text id="flow-evidence-banxico-text" x="30" y="354" class="evidence-data">—</text>
+      </g>
+
+      <g id="flow-evidence-wdi" class="flow-node flow-evidence" data-trace-claim="wdi" data-state="idle" role="button" tabindex="0" aria-label="Rastrear el dato WDI">
+        <rect x="250" y="300" width="214" height="78" rx="9" class="node green" />
+        <text x="264" y="326" class="evidence-title">Dato · WDI</text>
+        <text id="flow-evidence-wdi-text" x="264" y="354" class="evidence-data">—</text>
+      </g>
+
+      <g id="flow-check" class="flow-check" aria-hidden="true">
+        <circle cx="240" cy="414" r="12" class="node amber" />
+        <text x="240" y="419" class="check" text-anchor="middle">✓</text>
+      </g>
+      <g id="flow-validation" class="flow-node flow-validation" data-state="idle">
+        <rect x="150" y="430" width="180" height="46" rx="9" class="node amber" />
+        <text id="flow-validation-text" x="240" y="458" class="validation-title" text-anchor="middle">Validación</text>
+      </g>
+
+      <g id="flow-answer" class="flow-node flow-answer" data-state="idle">
+        <rect x="40" y="510" width="400" height="94" rx="12" class="node purple" />
+        <text id="flow-answer-title" x="240" y="538" class="answer-title" text-anchor="middle">Pendiente</text>
+        <text id="flow-answer-text" x="240" y="560" class="answer-text" text-anchor="middle">La respuesta aparece al cerrar la corrida.</text>
+        <text id="flow-answer-text-2" x="240" y="578" class="answer-text" text-anchor="middle"></text>
+      </g>
+
+      <g id="flow-pulse-layer" aria-hidden="true"></g>
+
+      <text id="flow-wire-return-banxico" class="wire-caption return" x="232" y="156" text-anchor="end" hidden>—</text>
+      <text id="flow-wire-return-wdi" class="wire-caption return" x="232" y="184" text-anchor="end" hidden>—</text>
+    </svg>
   </div>
+
+  <div class="flow-provenance" id="flow-provenance" hidden></div>
 
   <div class="flow-source-panel" id="flow-source-panel" hidden>
     <div class="flow-source-head">

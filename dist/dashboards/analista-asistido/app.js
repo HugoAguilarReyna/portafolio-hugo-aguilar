@@ -341,32 +341,37 @@
   function setWireState(wire, stateName) {
     const canvas = $('flow-canvas');
     if (canvas) {
-      const group = canvas.querySelector(`.flow-wire-group[data-wire="${wire}"]`);
-      if (group) group.dataset.state = stateName;
+      const path = canvas.querySelector(`[data-wire="${wire}"]`);
+      if (path) path.dataset.state = stateName;
     }
-    const label = $(`flow-wire-${wire}`);
-    if (label) label.dataset.state = stateName;
   }
 
-  function wireLabel(title, detail) {
-    return `<b>${escapeHtml(title)}</b><small>${escapeHtml(detail)}</small>`;
+  function shortWireData(detail) {
+    const match = String(detail || '').match(/\d+(?:\.\d+)?\s*%/);
+    return match ? match[0].replace(/\s+/g, '') : String(detail || '').slice(0, 12);
   }
 
   function setWireLabel(wire, title, detail) {
     const label = $(`flow-wire-${wire}`);
     if (!label) return;
-    label.innerHTML = wireLabel(title, detail);
-    label.hidden = false;
+    if (String(wire).startsWith('request-')) {
+      label.textContent = 'Solicitud';
+      label.removeAttribute('hidden');
+    } else if (String(wire).startsWith('return-')) {
+      const value = detail ? shortWireData(detail) : '';
+      label.textContent = value || '—';
+      if (value) label.removeAttribute('hidden');
+      else label.setAttribute('hidden', '');
+    }
   }
 
   function defaultWireLabels() {
-    setWireLabel('input', 'Entrada', 'Pregunta');
     setWireLabel('request-banxico', 'Solicitud', 'Banxico');
-    setWireLabel('return-banxico', 'Sin retorno', 'Banxico');
     setWireLabel('request-wdi', 'Solicitud', 'WDI');
-    setWireLabel('return-wdi', 'Sin retorno', 'WDI');
-    setWireLabel('validation', 'Validación', 'Cierre');
-    setWireLabel('outcome', 'Desenlace', 'Resultado');
+    const ban = $('flow-wire-return-banxico');
+    const wdi = $('flow-wire-return-wdi');
+    if (ban) { ban.textContent = '—'; ban.setAttribute('hidden', ''); }
+    if (wdi) { wdi.textContent = '—'; wdi.setAttribute('hidden', ''); }
   }
 
   function resetFlowVisuals() {
@@ -378,14 +383,15 @@
     });
     WIRE_IDS.forEach((wire) => setWireState(wire, 'idle'));
     defaultWireLabels();
-    const inbound = $('flow-inbound');
-    if (inbound) {
-      inbound.dataset.state = 'idle';
-      inbound.dataset.branch = '';
-    }
-    setText('flow-inbound-title', 'Sin evidencia todavía');
-    const detail = $('flow-evidence-detail');
-    if (detail) detail.innerHTML = '<p class="flow-evidence-empty">La evidencia aparece aquí al regresar de una herramienta.</p>';
+    setText('flow-llm-state', 'En espera');
+    setText('flow-validation-text', 'Validación');
+    setText('flow-answer-title', 'Pendiente');
+    setText('flow-answer-text', 'La respuesta aparece al cerrar la corrida.');
+    setText('flow-answer-text-2', '');
+    setText('flow-evidence-banxico-text', '—');
+    setText('flow-evidence-wdi-text', '—');
+    setNodeState('flow-evidence-banxico', 'idle');
+    setNodeState('flow-evidence-wdi', 'idle');
     const provenance = $('flow-provenance');
     if (provenance) {
       provenance.innerHTML = '';
@@ -427,28 +433,17 @@
   }
 
   function renderEvidence(branches, activeBranch) {
-    const host = $('flow-evidence-detail');
-    const inbound = $('flow-inbound');
-    if (!host) return;
-    host.innerHTML = '';
-    if (!branches.size) {
-      host.innerHTML = '<p class="flow-evidence-empty">La evidencia aparece aquí al regresar de una herramienta.</p>';
-    } else {
-      branches.forEach((branch) => {
-        const line = document.createElement('div');
-        line.className = 'flow-evidence-line';
-        line.dataset.branch = branch;
-        line.innerHTML = `<b>${escapeHtml(BRANCH_NAME[branch])}</b><span>${escapeHtml(branchReceived(state.current.result, branch))}</span>`;
-        host.appendChild(line);
-      });
+    ['banxico', 'wdi'].forEach((branch) => {
+      const used = branches.has(branch);
+      const active = activeBranch === branch;
+      setNodeState(`flow-evidence-${branch}`, active ? 'active' : used ? 'done' : 'idle');
+      setText(`flow-evidence-${branch}-text`, used ? branchReceived(state.current.result, branch) : '—');
+    });
+    if (activeBranch) {
+      setText('flow-llm-state', `Recibe ${BRANCH_NAME[activeBranch]}`);
+    } else if (branches.size) {
+      setText('flow-llm-state', 'Elige fuente');
     }
-    if (inbound) {
-      inbound.dataset.branch = activeBranch || '';
-      inbound.dataset.state = activeBranch ? 'active' : branches.size ? 'done' : 'idle';
-    }
-    setText('flow-inbound-title', activeBranch
-      ? `Entrada de ${BRANCH_NAME[activeBranch]}`
-      : branches.size ? 'Evidencia recibida' : 'Sin evidencia todavía');
   }
 
   /* --------------------------------------------------------- conector SVG */
@@ -456,6 +451,14 @@
   const wireNodes = new Map();
   const wirePoints = new Map();
   let wireFrame = 0;
+
+  function initWireNodes() {
+    wireNodes.clear();
+    WIRE_IDS.forEach((id) => {
+      const path = $(`wire-${id}`);
+      if (path) wireNodes.set(id, { path });
+    });
+  }
 
   function boxOf(id) {
     const canvas = $('flow-canvas');
@@ -785,7 +788,6 @@
     const has = branch === 'banxico' ? claimsOf(state.current && state.current.result, 'documental').length : claimsOf(state.current && state.current.result, 'numerico').length;
     if (!has) return;
     canvas.dataset.trace = branch;
-    drawTrace(branch);
     document.querySelectorAll('[data-trace-claim]').forEach((node) => {
       node.setAttribute('aria-pressed', String(node.getAttribute('data-trace-claim') === branch));
     });
@@ -873,8 +875,7 @@
         setNodeState('flow-answer', rep.mode === 'abstencion' ? 'abstain' : 'done');
         setWireState('outcome', 'active');
       }
-      setText('flow-next-title', currentStep.label);
-      setText('flow-next-text', currentStep.detail || 'Evento registrado en la corrida.');
+
     } else if (currentStep) {
       if (currentStep.route === 'input' || currentStep.route.startsWith('request-')) {
         setNodeState('flow-llm', 'active');
@@ -893,11 +894,7 @@
         setNodeState('flow-validation', 'active');
         setWireState('outcome', 'active');
       }
-      setText('flow-next-title', 'En tránsito');
-      setText('flow-next-text', `${currentStep.label}…`);
-    } else {
-      setText('flow-next-title', 'Pendiente de decisión');
-      setText('flow-next-text', 'La siguiente fuente aparece al recibir evidencia.');
+
     }
 
     if (arrived && position === last) {
@@ -918,11 +915,6 @@
       setText(`flow-tool-${branch}-state`, TOOL_STATE_LABEL[stateName] || TOOL_STATE_LABEL.idle);
     });
 
-    const inUse = [...new Set([...used, ...requested])];
-    setText('flow-tool-title', inUse.length ? inUse.map((branch) => BRANCH_NAME[branch]).join(' + ') : 'Ninguna todavía');
-    setText('flow-inbound-title', arrived && currentBranch && currentStep && currentStep.route.startsWith('return-')
-      ? `Entrada de ${BRANCH_NAME[currentBranch]}`
-      : used.size ? 'Evidencia recibida' : 'Sin evidencia todavía');
     renderEvidence(used, arrived && currentStep && currentStep.route.startsWith('return-') ? currentBranch : null);
 
     WIRE_IDS.forEach((wire) => {
@@ -932,10 +924,10 @@
         if (wire.startsWith('request-')) {
           setWireLabel(wire, 'Solicitud', BRANCH_NAME[branch]);
         } else if (enTransito) {
-          setWireLabel(wire, 'En tránsito', BRANCH_NAME[branch]);
+          setWireLabel(wire, 'En tránsito', 'En tránsito');
         } else {
           setWireLabel(wire, used.has(branch) ? 'Recibido' : 'Sin retorno',
-            used.has(branch) ? branchReceived(state.current.result, branch) : BRANCH_NAME[branch]);
+            used.has(branch) ? branchReceived(state.current.result, branch) : '');
         }
       }
     });
@@ -944,12 +936,12 @@
       const result = state.current && state.current.result;
       if (rep.mode === 'abstencion') {
         setText('flow-answer-title', 'Abstención');
-        setText('flow-answer-text', result && result.answer
+        setAnswer(result && result.answer
           ? result.answer
           : 'No se publican afirmaciones: la evidencia no alcanzó.');
       } else {
         setText('flow-answer-title', rep.local ? 'Respuesta de la simulación' : 'Respuesta publicada');
-        setText('flow-answer-text', result && result.answer
+        setAnswer(result && result.answer
           ? result.answer
           : 'La corrida cerró con la evidencia recibida.');
       }
@@ -963,11 +955,10 @@
           provenance.hidden = used.size === 0;
         }
       }
-      setText('flow-next-title', rep.mode === 'abstencion' ? 'Se abstiene' : 'Cierra la respuesta');
-      setText('flow-next-text', rep.mode === 'abstencion' ? 'No publica afirmaciones.' : 'Publica la respuesta con sus fuentes.');
+
     } else {
       setText('flow-answer-title', 'Pendiente');
-      setText('flow-answer-text', rep.mode === 'abstencion'
+      setAnswer(rep.mode === 'abstencion'
         ? 'La corrida aún no se ha cerrado.'
         : 'La respuesta aparece al cerrar la corrida.');
       const provenance = $('flow-provenance');
@@ -977,9 +968,21 @@
       }
     }
 
+    let estado = 'En espera';
+    if (currentStep) {
+      const branchName = currentBranch ? BRANCH_NAME[currentBranch] : '';
+      if (currentStep.route === 'input') estado = 'Recibe';
+      else if (currentStep.route === 'llm') estado = 'Decide';
+      else if (currentStep.route.startsWith('request-')) estado = `Solicita ${branchName}`;
+      else if (currentStep.route.startsWith('return-')) estado = arrived ? `Recibe ${branchName}` : `Espera ${branchName}`;
+      else if (currentStep.route === 'validation') estado = 'Valida';
+      else if (currentStep.route === 'outcome') estado = 'Cierra';
+    }
+    if (arrived && position === last && rep.mode === 'abstencion') estado = 'Se abstiene';
+    setText('flow-llm-state', estado);
+
     setControls();
     updateEventStates(position);
-    scheduleWires();
   }
 
   function prefersReducedMotion() {
@@ -1011,7 +1014,7 @@
   }
 
   function pulseLayer() {
-    const svg = $('flow-wires');
+    const svg = $('flow-svg') || $('flow-wires');
     if (!svg) return null;
     let layer = $('flow-pulse-layer');
     if (!layer) {
@@ -1124,7 +1127,6 @@
     rep.progress = 0;
     rep.lastTime = 0;
     applyReproduction(position, { arrived: false });
-    drawWires();
     const step = rep.steps[position];
     if (prefersReducedMotion() || step.route === 'llm') {
       rep.progress = 1;
@@ -1218,20 +1220,55 @@
     host.innerHTML = items.join('');
   }
 
+  function chipsFor(result, mode) {
+    const documental = claimsOf(result, 'documental');
+    const numerico = claimsOf(result, 'numerico');
+    if (mode === 'abstencion') return ['Francia', 'Sin evidencia', '0'];
+    if (documental.length && numerico.length) {
+      return ['Tasa', 'Inflación', String(numerico[0].year || '2022')];
+    }
+    if (documental.length) {
+      const date = documental[0].source && documental[0].source.date;
+      return ['Tasa', 'Banxico', date ? String(date).slice(0, 4) : '2026'];
+    }
+    if (numerico.length) {
+      return ['Inflación', 'México', String(numerico[0].year || '2022')];
+    }
+    return ['Consulta', 'Analista', '—'];
+  }
+
+  function answerLines(text) {
+    const value = String(text || '').trim();
+    if (value.length <= 58) return [value, ''];
+    let cut = value.lastIndexOf(' ', 58);
+    if (cut < 28) cut = 58;
+    return [value.slice(0, cut), value.slice(cut + 1)];
+  }
+
+  function setAnswer(text) {
+    const [line1, line2] = answerLines(text);
+    setText('flow-answer-text', line1);
+    setText('flow-answer-text-2', line2);
+  }
+
   function renderFlow(result, mode, local) {
     const flow = (result && result.flow) || {};
     const tools = Array.isArray(result && result.herramientas_usadas) ? result.herramientas_usadas : [];
     const calls = Number(result && result.llamadas_herramientas || tools.length || 0);
     const steps = Number(result && result.pasos || 0);
-    const question = String(result && result.pregunta || state.current && state.current.pregunta || '');
-    setText('flow-input-title', 'Pregunta validada');
-    setText('flow-input-text', question || 'La pregunta se normaliza antes de reservar cuota.');
-    setText('flow-llm-title', local ? 'Modelo analista · simulación' : 'Modelo analista');
-    setText('flow-llm-text', 'Recibe evidencia y decide la siguiente fuente.');
-    setText('flow-tool-title', 'Ninguna todavía');
-    setText('flow-validation-text', flow.validation || 'Cita y cifra contrastadas con su fuente.');
+    const [chipA, chipB, chipC] = chipsFor(result, mode);
+    setText('flow-chip-a', chipA);
+    setText('flow-chip-b', chipB);
+    setText('flow-chip-c', chipC);
+    setText('flow-llm-state', 'En espera');
+    setText('flow-tool-banxico-state', 'En espera');
+    setText('flow-tool-wdi-state', 'En espera');
+    setText('flow-evidence-banxico-text', '—');
+    setText('flow-evidence-wdi-text', '—');
+    setText('flow-validation-text', 'Validación');
     setText('flow-answer-title', 'Pendiente');
     setText('flow-answer-text', 'La respuesta aparece al cerrar la corrida.');
+    setText('flow-answer-text-2', '');
     setText('flow-meta', `${steps || '—'} pasos · ${calls} herramienta(s) · ${Number(result && result.llamadas_modelo || 0)} llamada(s) al modelo · 0 escrituras`);
     setText('flow-sub', local
       ? 'Reproducción local de una corrida simulada; sin proveedor.'
@@ -1283,23 +1320,17 @@
     state.reproduction.local = false;
     resetFlowVisuals();
     ['flow-llm', 'flow-validation', 'flow-answer'].forEach((id) => setNodeState(id, 'error'));
+    ['flow-tool-banxico', 'flow-tool-wdi'].forEach((id) => setNodeState(id, 'error'));
     WIRE_IDS.forEach((wire) => setWireState(wire, 'error'));
-    setText('flow-llm-title', 'Modelo analista');
-    setText('flow-llm-text', 'La corrida no llegó a una decisión publicable.');
-    setText('flow-tool-title', 'Sin herramienta confirmada');
-    setText('flow-next-title', 'Sin siguiente paso');
-    setText('flow-next-text', 'Corrige la consulta o espera antes de reintentar.');
-    setText('flow-validation-text', 'No aplica: no hubo una salida que validar.');
+    setText('flow-llm-state', 'Sin decisión');
+    setText('flow-tool-banxico-state', TOOL_STATE_LABEL.error);
+    setText('flow-tool-wdi-state', TOOL_STATE_LABEL.error);
+    setText('flow-validation-text', 'No aplica');
     setText('flow-answer-title', mode === 'cuota' ? 'Cuota agotada' : 'Error');
-    setText('flow-answer-text', message);
+    setAnswer(message);
     setHidden('reproduction-label', true);
     setHidden('flow-sim-label', true);
     setText('flow-progress', 'Sin corrida');
-    setText('flow-inbound-title', 'Sin evidencia publicable');
-    const detail = $('flow-evidence-detail');
-    if (detail) detail.innerHTML = '<p class="flow-evidence-empty">La corrida no devolvió evidencia.</p>';
-    const inbound = $('flow-inbound');
-    if (inbound) inbound.dataset.state = 'error';
     const provenance = $('flow-provenance');
     if (provenance) {
       provenance.innerHTML = '';
@@ -1313,7 +1344,6 @@
     setText('flow-sub', 'La API no entregó una traza: no hay una corrida que reproducir.');
     renderTech(null, mode);
     setControls();
-    scheduleWires();
   }
 
   function renderDocumental(result) {
@@ -1636,16 +1666,18 @@
       traceBranch(trigger.getAttribute('data-trace-claim'));
     });
     document.addEventListener('keydown', (event) => {
-      if (event.key === 'Escape') clearTrace();
+      if (event.key === 'Escape') {
+        clearTrace();
+        return;
+      }
+      if (event.key !== 'Enter' && event.key !== ' ') return;
+      const trigger = event.target.closest && event.target.closest('[data-trace-claim]');
+      if (!trigger || trigger.tagName === 'BUTTON') return;
+      event.preventDefault();
+      traceBranch(trigger.getAttribute('data-trace-claim'));
     });
+    initWireNodes();
     defaultWireLabels();
-    scheduleWires();
-    window.addEventListener('resize', scheduleWires);
-    if (window.ResizeObserver) {
-      const canvas = $('flow-canvas');
-      if (canvas) new ResizeObserver(scheduleWires).observe(canvas);
-    }
-    if (document.fonts && document.fonts.ready) document.fonts.ready.then(scheduleWires);
     updateCount();
     setMode('idle');
   }
