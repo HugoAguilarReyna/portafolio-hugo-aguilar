@@ -956,6 +956,7 @@ a:focus-visible {
 .flow-svg .evidence-title { font-size: 20px; font-weight: 800; }
 .flow-svg .evidence-data { font-size: 16.5px; font-weight: 600; fill: #3c5948; }
 .flow-svg .validation-title { font-size: 20px; font-weight: 750; }
+.flow-svg .answer-kicker { font-size: 12px; font-weight: 750; letter-spacing: 0.08em; fill: #5b4a80; }
 .flow-svg .answer-title { font-size: 20px; font-weight: 800; }
 .flow-svg .answer-text { font-size: 14.5px; font-weight: 550; fill: #3d3560; }
 .flow-svg .flow-wire {
