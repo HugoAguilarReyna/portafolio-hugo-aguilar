@@ -180,7 +180,7 @@
       "demo_url": "dashboards/analista-asistido/index.html",
       "resultados_declarados": "Demo local integrada y verificada en navegador a 390 y 1440 px con cuatro casos: Banxico solo (1 cita), indicador WDI solo (1 cifra), ambas fuentes (1 cita + 1 cifra) y abstención (0 afirmaciones). 3 corridas completadas, 1 abstención, 0 escrituras externas. La interfaz distingue simulación local, respuesta real, abstención, cuota agotada y error. La consulta real pública está desactivada por configuración en producción; la demo simulada no llama al proveedor. No se ejecutó una corrida real con modelo: faltan credenciales aisladas.",
       "limites_declarados": "La demo local reproduce evidencia simulada; no demuestra la calidad de un modelo real. La API real requiere configuración, cuota compartida y MongoDB para el contador; si no está disponible, la UI lo declara y no inventa una respuesta. La evidencia documental y las cifras WDI se muestran separadas: una coincidencia de tema no implica relación causal. La recuperación de Banxico es léxica, no vectorial. El piloto MCP sigue siendo independiente y no se usa en esta demo. La ficha permanece en desarrollo: no se declara una corrida real con modelo y la consulta real pública está desactivada por configuración.",
-      "demo_sha256": "a5a197736fe28dacd9b11123872c30c7aa23f3c72524132cc76713b429461e56"
+      "demo_sha256": "71c881b13f8404daf7e02e8b85f2a47c0729dd4fb5a983992a3e5b656a0fe6f5"
     }
   ]
 }
